@@ -1,4 +1,4 @@
-import { CONTACT_EMAIL } from "@/config/constants";
+import { CONTACT_EMAIL } from "../config/constants.js";
 
 export const isProductionSite = process.env.SITE_ENV === "production";
 
