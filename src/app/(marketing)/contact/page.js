@@ -1,5 +1,6 @@
 import { buildMetadata } from "@/lib/seo";
 import { ContactForm } from "@/components/marketing/ContactForm";
+import { brand } from "@/lib/brand";
 import { CONTACT_EMAIL } from "@/config/constants";
 
 export const metadata = buildMetadata({
