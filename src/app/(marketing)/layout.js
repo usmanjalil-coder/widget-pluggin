@@ -7,6 +7,7 @@ import MarketingSession from "@/components/marketing/MarketingSession";
 import { BrandWordmark } from "@/components/marketing/BrandWordmark";
 import { brand } from "@/lib/brand";
 import { publishedNiches } from "@/content/niches";
+import { CONTACT_EMAIL } from "@/config/constants";
 
 export const dynamic = "error";
 export const revalidate = 300;
@@ -75,7 +76,7 @@ export default function MarketingLayout({ children }) {
                 </li>
               ))}
               <li>
-                <a href={`mailto:${brand.supportEmail}`}>{brand.supportEmail}</a>
+                <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
               </li>
             </ul>
           </div>

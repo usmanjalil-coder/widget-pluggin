@@ -1,11 +1,11 @@
 import { buildMetadata } from "@/lib/seo";
 import { ContactForm } from "@/components/marketing/ContactForm";
-import { brand } from "@/lib/brand";
+import { CONTACT_EMAIL } from "@/config/constants";
 
 export const metadata = buildMetadata({
   title: "AI Chatbot Support, Billing & Contact Details",
   description:
-    "Contact Tellvira for AI chatbot support, billing or legal questions. Email support@tellvira.com or send our team a message through the website contact form.",
+    `Contact Tellvira for AI chatbot support, billing or legal questions. Email ${CONTACT_EMAIL} or send our team a message through the website contact form.`,
   path: "/contact",
 });
 
@@ -24,20 +24,20 @@ export default function ContactPage() {
           <div className="mt-6 space-y-3 text-sm text-foreground">
             <p>
               Billing:{" "}
-              <a href="mailto:billing@tellvira.com" className="text-primary">
-                billing@tellvira.com
+              <a href={`mailto:${CONTACT_EMAIL}`} className="text-primary">
+                {CONTACT_EMAIL}
               </a>
             </p>
             <p>
               Legal/privacy:{" "}
-              <a href="mailto:legal@tellvira.com" className="text-primary">
-                legal@tellvira.com
+              <a href={`mailto:${CONTACT_EMAIL}`} className="text-primary">
+                {CONTACT_EMAIL}
               </a>
             </p>
             <p>
               Support:{" "}
-              <a href={`mailto:${brand.supportEmail}`} className="text-primary">
-                {brand.supportEmail}
+              <a href={`mailto:${CONTACT_EMAIL}`} className="text-primary">
+                {CONTACT_EMAIL}
               </a>
             </p>
             <p>

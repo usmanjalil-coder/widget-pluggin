@@ -94,14 +94,14 @@ export default function PaddleCheckoutPage() {
   }, [router]);
 
   const message = {
-    loading: "Loading secure Paddle checkout…",
+    loading: "Loading secure checkout…",
     opening: "Opening checkout…",
-    ready: "Complete your payment in the secure Paddle window.",
+    ready: "Complete your payment in the secure checkout window.",
     completed: "Payment completed. Returning to billing…",
-    "missing-transaction": "This page opens Paddle checkout links. Start checkout from your billing page.",
+    "missing-transaction": "This page opens secure checkout links. Start checkout from your billing page.",
     "configuration-error": "Checkout is not configured. Please contact support.",
-    "load-error": "Paddle.js did not load. Check your connection to cdn.paddle.com, then retry checkout.",
-    "checkout-error": "Paddle could not open this checkout. Return to billing and try again.",
+    "load-error": "Secure checkout did not load. Check your connection, then retry checkout.",
+    "checkout-error": "Secure checkout could not open. Return to billing and try again.",
   }[state];
   const showActions = !["loading", "opening", "ready", "completed"].includes(state);
 

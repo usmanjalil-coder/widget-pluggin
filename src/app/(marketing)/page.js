@@ -137,7 +137,7 @@ export default function MarketingHome() {
             contactPoint: {
               "@type": "ContactPoint",
               contactType: "customer support",
-              email: "hello@tellvira.com",
+              email: siteConfig.supportEmail,
             },
             sameAs: ORGANIZATION_PROFILES,
           },

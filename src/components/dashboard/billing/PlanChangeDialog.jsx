@@ -50,7 +50,7 @@ function previewCopy(preview) {
     );
   }
   if (preview?.action === "checkout") {
-    return "You'll complete payment in Paddle's secure checkout.";
+    return "You'll complete payment in the secure checkout.";
   }
   if (preview?.action === "unchanged") {
     return "No billing change is required.";

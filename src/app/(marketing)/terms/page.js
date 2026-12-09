@@ -1,6 +1,7 @@
 import { buildMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { brand } from "@/lib/brand";
+import { CONTACT_EMAIL } from "@/config/constants";
 
 export const metadata = buildMetadata({
   title: "AI Chatbot Terms of Service & Account Rules",
@@ -61,16 +62,15 @@ export default function TermsPage() {
           <p className="mt-3">
             The plan and price shown at checkout govern your purchase. Paid subscriptions renew for
             the selected billing period until canceled.{" "}
-            <strong>Paddle is the merchant of record</strong> for paid purchases and handles
-            checkout, payment processing, taxes, receipts, and eligible refunds. Paddle&apos;s buyer
-            terms also apply to the transaction.
+            Creem is the Merchant of Record for all our orders. Creem handles checkout, payment
+            processing, taxes, receipts, and eligible refunds. Creem&apos;s buyer terms also apply to
+            the transaction.
           </p>
           <p className="mt-3">
-            Our order process is conducted by our online reseller Paddle.com. Paddle.com is the
-            Merchant of Record for all our orders.
+            Our order process is conducted by our online reseller Creem.
           </p>
           <p className="mt-3">
-            You can cancel from the dashboard or Paddle&apos;s customer portal. Cancellation takes
+            You can cancel from the dashboard or the billing portal. Cancellation takes
             effect at the end of the current paid period, and access continues until then. Paid plan
             upgrades may take effect immediately with a prorated charge. Paid plan downgrades are
             currently scheduled for the end of the billing period. Any charge or credit is shown
@@ -108,18 +108,18 @@ export default function TermsPage() {
           <h2 className="text-xl font-semibold">Law and contact</h2>
           <p className="mt-3">
             These terms are governed by the laws of Pakistan, subject to any mandatory rights that
-            apply where you live. Disputes concerning our service are subject to the courts, Pakistan. Paddle&apos;s buyer terms govern payment transactions with Paddle. For
+            apply where you live. Disputes concerning our service are subject to the courts, Pakistan. Creem&apos;s buyer terms govern payment transactions with Creem. For
             support email{" "}
-            <a className="text-primary underline" href={`mailto:${brand.supportEmail}`}>
-              {brand.supportEmail}
+            <a className="text-primary underline" href={`mailto:${CONTACT_EMAIL}`}>
+              {CONTACT_EMAIL}
             </a>
             ; for billing email{" "}
-            <a className="text-primary underline" href="mailto:billing@tellvira.com">
-              billing@tellvira.com
+            <a className="text-primary underline" href={`mailto:${CONTACT_EMAIL}`}>
+              {CONTACT_EMAIL}
             </a>
             ; for legal matters email{" "}
-            <a className="text-primary underline" href="mailto:legal@tellvira.com">
-              legal@tellvira.com
+            <a className="text-primary underline" href={`mailto:${CONTACT_EMAIL}`}>
+              {CONTACT_EMAIL}
             </a>
             .
           </p>

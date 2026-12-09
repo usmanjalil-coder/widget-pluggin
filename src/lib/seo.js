@@ -1,3 +1,5 @@
+import { CONTACT_EMAIL } from "@/config/constants";
+
 export const isProductionSite = process.env.SITE_ENV === "production";
 
 // Canonical URLs always identify the public site; staging remains noindex.
@@ -10,7 +12,7 @@ export const siteConfig = {
   tagline: "AI chatbot for small business websites",
   SITE_URL,
   locale: "en_US",
-  supportEmail: "support@tellvira.com",
+  supportEmail: CONTACT_EMAIL,
   logo: "/web-app-manifest-192x192.png",
   description:
     "Add an AI chatbot to your website in minutes. Answer visitor questions, capture leads and appointment requests 24/7. Start free.",

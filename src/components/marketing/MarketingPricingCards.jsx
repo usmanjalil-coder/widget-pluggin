@@ -2,6 +2,7 @@ import { MarketingAuthCta } from "./MarketingAuth";
 import { Check, Minus } from "lucide-react";
 import { dashboardFeatures, dashboardPrice, dashboardNumber, featureDisplay } from "@/lib/plan-display";
 import { PlanFeatureDisclosure } from "./PlanFeatureDisclosure";
+import { CONTACT_EMAIL } from "@/config/constants";
 
 function PlanCard({ plan, showAdditionalFeatures }) {
   const features = dashboardFeatures(plan);
@@ -54,7 +55,7 @@ export function MarketingPricingCards({ plans, showAdditionalFeatures = true }) 
         ))}
       </div>
       <p className="mt-6 text-center text-sm text-muted-foreground">
-        Fair use applies.
+        Fair use applies. Questions? <a className="text-primary underline" href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
       </p>
     </>
   );

@@ -11,6 +11,7 @@ import PasswordInput from "@/components/shared/PasswordInput";
 import PageHeader from "@/components/shared/PageHeader";
 import ApiKeysSection from "./ApiKeysSection";
 import BotSaveBar from "./BotSaveBar";
+import { CONTACT_EMAIL } from "@/config/constants";
 
 const sections = [
   { key: "profile", label: "Profile", icon: UserRound },
@@ -451,7 +452,7 @@ export default function AccountSettingsPanel({
                     </Button>
                     <p className="text-sm text-muted-foreground">
                       <a
-                        href="mailto:support@tellvira.com"
+                        href={`mailto:${CONTACT_EMAIL}`}
                         className="underline underline-offset-4 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                       >
                         Contact support to delete your account.

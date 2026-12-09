@@ -1,5 +1,6 @@
 import { buildMetadata } from "@/lib/seo";
 import { brand } from "@/lib/brand";
+import { CONTACT_EMAIL } from "@/config/constants";
 
 export const metadata = buildMetadata({
   title: "AI Chatbot Privacy Notice & Data Practices",
@@ -21,8 +22,8 @@ export default function PrivacyPage() {
           <p className="mt-3">
             Usman Jaleel, a sole proprietor in Pakistan, operates {brand.name}. For
             privacy questions or data requests, email{" "}
-            <a className="text-primary underline" href="mailto:legal@tellvira.com">
-              legal@tellvira.com
+            <a className="text-primary underline" href={`mailto:${CONTACT_EMAIL}`}>
+              {CONTACT_EMAIL}
             </a>
             .
           </p>
@@ -46,7 +47,7 @@ export default function PrivacyPage() {
             </li>
             <li>
               Usage and billing records, subscription status, invoices, and payment identifiers.
-              Paddle processes payment details at checkout.
+              Payments, taxes and billing are handled by Creem as Merchant of Record.
             </li>
             <li>
               Technical data needed to operate and protect the service, including website origin, a
@@ -82,8 +83,7 @@ export default function PrivacyPage() {
               <strong>Google</strong> receives marketing-site usage data through Google Analytics.
             </li>
             <li>
-              <strong>Paddle</strong>, our merchant of record for paid purchases, receives billing
-              and transaction information.
+              <strong>Creem</strong>, our Merchant of Record, handles payments, taxes and billing.
             </li>
             <li>
               <strong>Resend</strong> delivers service emails, including security, billing, lead,
@@ -128,11 +128,11 @@ export default function PrivacyPage() {
           <h2 className="text-xl font-semibold">Retention and deletion</h2>
           <p className="mt-3">
             You can ask us to delete your account and associated data at any time by emailing
-            legal@tellvira.com from your account email address. We will delete your account data
+            {CONTACT_EMAIL} from your account email address. We will delete your account data
             within 30 days of a verified request. Copies in encrypted backups may remain for up to
             30 additional days before they are overwritten. Where we are required to keep certain
             records (for example billing and tax records), we keep them for the period the law
-            requires. Billing records held by Paddle are governed by Paddle&apos;s own privacy notice.
+            requires. Billing records held by Creem are governed by Creem&apos;s own privacy notice.
           </p>
           <p className="mt-3">
             If you are a visitor who chatted with a bot on a customer&apos;s website, please contact
@@ -141,8 +141,8 @@ export default function PrivacyPage() {
           </p>
           <p className="mt-3">
             To request access or correction, email{" "}
-            <a className="text-primary underline" href="mailto:legal@tellvira.com">
-              legal@tellvira.com
+            <a className="text-primary underline" href={`mailto:${CONTACT_EMAIL}`}>
+              {CONTACT_EMAIL}
             </a>
             .
           </p>
@@ -159,12 +159,12 @@ export default function PrivacyPage() {
           <p className="mt-3">
             We may update this notice as the service changes. The date above shows the latest
             version. Contact{" "}
-            <a className="text-primary underline" href="mailto:legal@tellvira.com">
-              legal@tellvira.com
+            <a className="text-primary underline" href={`mailto:${CONTACT_EMAIL}`}>
+              {CONTACT_EMAIL}
             </a>{" "}
             for privacy or legal questions, or{" "}
-            <a className="text-primary underline" href={`mailto:${brand.supportEmail}`}>
-              {brand.supportEmail}
+            <a className="text-primary underline" href={`mailto:${CONTACT_EMAIL}`}>
+              {CONTACT_EMAIL}
             </a>{" "}
             for general support.
           </p>

@@ -147,13 +147,13 @@ export function PaymentMethodCard({ canManage, pending, onManage }) {
       </div>
       {canManage ? (
         <p className="text-sm leading-relaxed text-muted-foreground">
-          Update your card and billing details in Paddle&apos;s secure portal.
+          Update your card and billing details in the secure billing portal.
         </p>
       ) : (
         <div className="[&>div]:p-4 [&>div>span]:mb-2 [&>div>span]:size-8">
           <EmptyState
             title="No payment method yet"
-            body="A payment method is added securely during Paddle checkout."
+            body="A payment method is added securely during checkout."
           />
         </div>
       )}

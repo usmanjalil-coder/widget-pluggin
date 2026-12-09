@@ -1,6 +1,7 @@
 import { buildMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { brand } from "@/lib/brand";
+import { CONTACT_EMAIL } from "@/config/constants";
 
 export const metadata = buildMetadata({
   title: "AI Chatbot Refund Policy & Cancellations",
@@ -29,34 +30,27 @@ export default function RefundsPage() {
         <section>
           <h2 className="text-xl font-semibold">How to request a refund</h2>
           <p className="mt-3">
-            Paddle is the merchant of record for paid purchases and processes refunds. Submit a
-            request through{" "}
-            <a className="text-primary underline" href="https://paddle.net">
-              Paddle buyer support
-            </a>
-            , use the support link in your receipt, or email{" "}
-            <a className="text-primary underline" href="mailto:support@tellvira.com">
-              support@tellvira.com
+            Creem is the Merchant of Record for paid purchases and processes refunds. Submit a
+            request through Creem buyer support, use the support link in your receipt, or email{" "}
+            <a className="text-primary underline" href={`mailto:${CONTACT_EMAIL}`}>
+              {CONTACT_EMAIL}
             </a>{" "}
             and we will help route the request. For billing questions, email{" "}
-            <a className="text-primary underline" href="mailto:billing@tellvira.com">
-              billing@tellvira.com
+            <a className="text-primary underline" href={`mailto:${CONTACT_EMAIL}`}>
+              {CONTACT_EMAIL}
             </a>
             .
           </p>
           <p className="mt-3">
-            Approved refunds are issued by Paddle to the original payment method where possible.
-            Processing time depends on Paddle and your payment provider. Paddle&apos;s{" "}
-            <a className="text-primary underline" href="https://www.paddle.com/legal/refund-policy">
-              buyer refund policy
-            </a>{" "}
-            also applies.
+            Approved refunds are issued by Creem to the original payment method where possible.
+            Processing time depends on Creem and your payment provider. Creem&apos;s buyer refund
+            policy also applies.
           </p>
         </section>
         <section>
           <h2 className="text-xl font-semibold">Cancellation</h2>
           <p className="mt-3">
-            You can cancel from the dashboard or Paddle&apos;s customer portal. Cancellation stops
+            You can cancel from the dashboard or the billing portal. Cancellation stops
             future renewals and takes effect at the end of the current paid period. Access continues
             until then. Canceling does not itself submit a refund request; please use one of the
             methods above if you want a refund. See the{" "}

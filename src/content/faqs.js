@@ -36,11 +36,11 @@ export const billingFaq = [
   ],
   [
     "How does billing work?",
-    "Paid plans are billed monthly. Paddle handles payments and taxes as Merchant of Record; applicable taxes may be added at checkout depending on your location.",
+    "Paid plans are billed monthly. The payment provider handles payments and taxes as Merchant of Record; applicable taxes may be added at checkout depending on your location.",
   ],
   [
     "Can I cancel anytime?",
-    "Yes. Cancel anytime from the dashboard or Paddle portal. Your paid access continues until the end of the current billing period.",
+    "Yes. Cancel anytime from the dashboard or billing portal. Your paid access continues until the end of the current billing period.",
   ],
   [
     "What happens when I change plans?",
@@ -48,6 +48,6 @@ export const billingFaq = [
   ],
   [
     "Is there a money-back guarantee?",
-    "Yes. Request a refund within 30 days of a paid subscription charge. See the Refund Policy for how to request it through Paddle or our support team.",
+    "Yes. Request a refund within 30 days of a paid subscription charge. See the Refund Policy for how to request it through the billing portal or our support team.",
   ],
 ].map(([question, answer]) => ({ question, answer }));
