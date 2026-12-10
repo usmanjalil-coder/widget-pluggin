@@ -6,7 +6,7 @@ import { CheckCircle2, LoaderCircle, RefreshCw } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Button } from "@/components/ui";
-import { syncBilling } from "@/lib/api/billing.api";
+import { getBillingOverview } from "@/lib/api/billing.api";
 
 const POLL_INTERVAL = 3_000;
 const POLL_TIMEOUT = 30_000;
@@ -36,7 +36,7 @@ export default function CheckoutSyncStatus({ currentPlan }) {
 
   const isConfirmed = useCallback((overview) => {
     const plan = overview?.currentPlan;
-    return plan?.key !== "free" || plan?.subscriptionStatus === "active";
+    return plan?.key !== "free" && plan?.subscriptionStatus === "active";
   }, []);
 
   const finish = useCallback(async () => {
@@ -62,7 +62,7 @@ export default function CheckoutSyncStatus({ currentPlan }) {
       try {
         while (active && Date.now() < deadline) {
           try {
-            const overview = await syncBilling(controller.signal);
+            const overview = await getBillingOverview(controller.signal);
             if (isConfirmed(overview)) {
               completed = true;
               await finish();
@@ -112,7 +112,7 @@ export default function CheckoutSyncStatus({ currentPlan }) {
     setRefreshing(true);
 
     try {
-      const overview = await syncBilling(controller.signal);
+      const overview = await getBillingOverview(controller.signal);
       if (isConfirmed(overview)) {
         await finish();
       } else {
@@ -147,7 +147,7 @@ export default function CheckoutSyncStatus({ currentPlan }) {
           <CheckCircle2 className="size-4 text-primary" aria-hidden="true" />
         )}
         {state === "confirming"
-          ? "Confirming your payment…"
+          ? "Payment received, activating your plan..."
           : "Payment received. Your plan will update shortly."}
       </p>
       {state === "delayed" && (

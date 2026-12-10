@@ -24,7 +24,6 @@ import {
   getBillingOverview,
   getBillingPortalUrl,
   getInvoicePdfUrl,
-  getPaymentMethodUrl,
   resumeBillingPlan,
 } from "@/lib/api/billing.api";
 
@@ -138,8 +137,6 @@ function CurrentPlan({
   actionPending,
   onUpgrade,
   upgradeDisabled,
-  onPayment,
-  paymentPending,
 }) {
   const conversations = numericFeature(plan, "conversations");
   const bots = numericFeature(plan, "bots");
@@ -153,9 +150,7 @@ function CurrentPlan({
         plan={plan}
         onCancel={onCancel}
         onResume={onResume}
-        onPayment={onPayment}
         actionPending={actionPending}
-        paymentPending={paymentPending}
       />
       <PendingChangeBanner
         currentPlan={plan}
@@ -259,7 +254,7 @@ export default function BillingPage() {
   const query = useQuery({
     queryKey: ["billing", "overview"],
     queryFn: ({ signal }) => getBillingOverview(signal),
-    staleTime: 30_000,
+    staleTime: 0,
     retry: false,
   });
   useEffect(() => {
@@ -288,8 +283,9 @@ export default function BillingPage() {
   const changePlan = useMutation({
     mutationFn: changeBillingPlan,
     onSuccess: async (result) => {
-      if (result.action === "checkout" && result.checkoutUrl) {
-        window.location.assign(result.checkoutUrl);
+      const checkoutUrl = result.checkout_url || result.checkoutUrl;
+      if (result.action === "checkout" && checkoutUrl) {
+        window.location.assign(checkoutUrl);
         return;
       }
       setSelectedPlan(null);
@@ -321,23 +317,6 @@ export default function BillingPage() {
       }
     } catch (error) {
       toast.error(error.message || "Could not update billing settings.");
-    } finally {
-      setPendingAction("");
-    }
-  };
-
-  const managePayment = async () => {
-    setPendingAction("payment");
-    let paymentTab;
-    try {
-      paymentTab = window.open("about:blank", "_blank");
-      if (!paymentTab) throw new Error("Please allow pop-ups to open payment settings.");
-      paymentTab.opener = null;
-      const url = await getPaymentMethodUrl();
-      paymentTab.location.assign(url);
-    } catch (error) {
-      paymentTab?.close();
-      toast.error(error.message || "Could not open payment settings.");
     } finally {
       setPendingAction("");
     }
@@ -401,7 +380,9 @@ export default function BillingPage() {
     ? availablePlans.find((plan) => plan.key === currentPlan.pendingPlanChange.planKey)
     : null;
   const paidInvoices = invoicesQuery.data?.filter(
-    (invoice) => !invoice.status || ["paid", "completed"].includes(invoice.status),
+    (invoice) =>
+      !invoice.status ||
+      ["paid", "completed", "refunded", "disputed"].includes(invoice.status),
   ) ?? [];
 
   return (
@@ -416,7 +397,7 @@ export default function BillingPage() {
                 Refreshing...
               </span>
             )}
-            {currentPlan.canManageSubscription && (
+            {currentPlan.hasBillingPortal && (
               <Button
                 type="button"
                 variant="secondary"
@@ -424,7 +405,7 @@ export default function BillingPage() {
                 onClick={manageBillingAccount}
                 disabled={pendingAction === "portal"}
               >
-                {pendingAction === "portal" ? "Opening..." : "Open billing portal"}
+                {pendingAction === "portal" ? "Opening..." : "Manage billing"}
                 <ExternalLink className="size-4" aria-hidden="true" />
               </Button>
             )}
@@ -441,8 +422,6 @@ export default function BillingPage() {
         pendingChange={changePlan.isPending && changePlan.variables === currentPlan.key}
         onKeepCurrent={() => changePlan.mutate(currentPlan.key)}
         onCancel={() => setConfirmation({ trigger: document.activeElement })}
-        onPayment={managePayment}
-        paymentPending={pendingAction === "payment"}
         onResume={() =>
           runBillingAction(
             "resume",
@@ -515,19 +494,31 @@ export default function BillingPage() {
             Billing
           </h2>
           <p className="mt-1 text-[13px] text-muted-foreground">
-            Manage payment details and download your invoices.
+            Manage payment details and view your payment history.
           </p>
         </div>
         <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
           <PaymentMethodCard
             canManage={currentPlan.canManageSubscription}
-            pending={pendingAction === "payment"}
-            onManage={managePayment}
           />
           <Card className="min-w-0">
-            <div className="mb-5 flex items-center gap-2">
-              <FileText className="size-4 text-primary" aria-hidden="true" />
-              <h3 className="text-base font-semibold">Invoices</h3>
+            <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <FileText className="size-4 text-primary" aria-hidden="true" />
+                <h3 className="text-base font-semibold">Invoices</h3>
+              </div>
+              {currentPlan.hasBillingPortal && (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={manageBillingAccount}
+                  disabled={pendingAction === "portal"}
+                >
+                  {pendingAction === "portal" ? "Opening..." : "View receipts in billing portal"}
+                  <ExternalLink className="size-3.5" aria-hidden="true" />
+                </Button>
+              )}
             </div>
             {invoicesQuery.isPending ? (
               <Skeleton className="h-24 rounded-lg" />
@@ -577,7 +568,7 @@ export default function BillingPage() {
                 )}
               </div>
             ) : (
-              <EmptyState title="No invoices yet" body="Paid invoices will appear here." />
+              <EmptyState title="No invoices yet" body="Your invoices will appear here." />
             )}
           </Card>
         </div>

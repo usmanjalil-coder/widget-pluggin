@@ -8,7 +8,6 @@ import {
   Check,
   CreditCard,
   Download,
-  ExternalLink,
   LoaderCircle,
 } from "lucide-react";
 import { Badge, Button, Card, EmptyState } from "@/components/ui";
@@ -26,9 +25,7 @@ export { billingDate } from "@/lib/billing-date";
 export function SubscriptionBanner({
   plan,
   onResume,
-  onPayment,
   actionPending,
-  paymentPending,
 }) {
   const end = billingDate(plan.currentPeriodEnd);
   const failed = plan.subscriptionStatus === "past_due";
@@ -76,18 +73,11 @@ export function SubscriptionBanner({
           </div>
         )}
       </div>
-      {plan.canManageSubscription && (
+      {plan.canManageSubscription && ending && (
         <div className="flex flex-wrap gap-2">
-          {failed && (
-            <Button className="min-h-10" onClick={onPayment} disabled={paymentPending}>
-              {paymentPending ? "Opening…" : "Update payment method"}
-            </Button>
-          )}
-          {ending ? (
-            <Button className="min-h-10" onClick={onResume} disabled={actionPending}>
-              {actionPending ? "Updating…" : "Keep subscription"}
-            </Button>
-          ) : null}
+          <Button className="min-h-10" onClick={onResume} disabled={actionPending}>
+            {actionPending ? "Updating…" : "Keep subscription"}
+          </Button>
         </div>
       )}
     </div>
@@ -136,7 +126,7 @@ export function ConfirmCancellation({ confirmation, plan, onClose, onConfirm }) 
   );
 }
 
-export function PaymentMethodCard({ canManage, pending, onManage }) {
+export function PaymentMethodCard({ canManage }) {
   return (
     <Card id="payment-method" className="min-w-0 space-y-4 self-start scroll-mt-6">
       <div className="flex items-center gap-3">
@@ -147,7 +137,7 @@ export function PaymentMethodCard({ canManage, pending, onManage }) {
       </div>
       {canManage ? (
         <p className="text-sm leading-relaxed text-muted-foreground">
-          Update your card and billing details in the secure billing portal.
+          Use Manage billing above to update your card and billing details in the secure billing portal.
         </p>
       ) : (
         <div className="[&>div]:p-4 [&>div>span]:mb-2 [&>div>span]:size-8">
@@ -157,32 +147,26 @@ export function PaymentMethodCard({ canManage, pending, onManage }) {
           />
         </div>
       )}
-      <Button
-        type="button"
-        variant="secondary"
-        className="min-h-10 w-full"
-        disabled={!canManage || pending}
-        onClick={onManage}
-      >
-        {pending ? "Opening…" : "Manage payment method"}
-        <ExternalLink className="size-4" aria-hidden="true" />
-      </Button>
     </Card>
   );
 }
 
 export function InvoiceRow({ invoice, pending, onDownload }) {
   const date = billingDate(invoice.issuedAt);
-  // The current API also uses `number` for Paddle transaction IDs.
-  const invoiceNumber = invoice.number && !/^txn_/i.test(invoice.number) ? invoice.number : null;
-  const title = invoiceNumber || `Invoice${date ? ` - ${date}` : ""}`;
+  const title = invoice.description || `Invoice${date ? ` - ${date}` : ""}`;
+  const secondary = [date, invoice.number].filter(Boolean).join(" · ") || "Subscription billing";
+  const INVOICE_STATUS = {
+    paid: { label: "Paid", tone: "success" },
+    completed: { label: "Paid", tone: "success" },
+    refunded: { label: "Refunded", tone: "neutral" },
+    disputed: { label: "Disputed", tone: "warning" },
+  };
+  const statusInfo = INVOICE_STATUS[invoice?.status] ?? { label: "Paid", tone: "success" };
   return (
     <li className="flex min-w-0 flex-wrap items-center gap-3 py-4">
       <div className="min-w-0">
         <p className="break-words text-sm font-medium">{title}</p>
-        <p className="mt-1 text-xs text-muted-foreground">
-          {invoiceNumber && date ? date : "Subscription billing"}
-        </p>
+        <p className="mt-1 text-xs text-muted-foreground">{secondary}</p>
       </div>
       <div className="ml-auto flex flex-col items-end gap-1.5">
         <p className="text-sm font-semibold tabular-nums">
@@ -190,7 +174,7 @@ export function InvoiceRow({ invoice, pending, onDownload }) {
             invoice.amountCents / 100,
           )}
         </p>
-        <Badge tone="success">Paid</Badge>
+        <Badge tone={statusInfo.tone}>{statusInfo.label}</Badge>
       </div>
       {invoice.downloadUrl && <Button
         type="button"

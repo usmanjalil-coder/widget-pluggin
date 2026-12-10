@@ -3,107 +3,53 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { initializePaddle } from "@paddle/paddle-js";
+import { changeBillingPlan } from "@/lib/api/billing.api";
 
-let paddleInitialization;
-let currentHandler = () => {};
-
-function initializePaddleOnce(options) {
-  if (!paddleInitialization) {
-    paddleInitialization = initializePaddle({
-      ...options,
-      eventCallback: (event) => currentHandler(event),
-    }).catch((error) => {
-      paddleInitialization = undefined;
-      throw error;
-    });
-  }
-
-  return paddleInitialization;
-}
-
-export default function PaddleCheckoutPage() {
+export default function CheckoutRedirectPage() {
   const router = useRouter();
   const [state, setState] = useState("loading");
+  const [errorMessage, setErrorMessage] = useState("");
 
   useEffect(() => {
     let active = true;
-    let checkoutCompleted = false;
 
-    currentHandler = (event) => {
-      if (!active) return;
-
-      if (event?.name === "checkout.loaded") setState("ready");
-      if (event?.name === "checkout.error") setState("checkout-error");
-      if (event?.name === "checkout.completed") {
-        checkoutCompleted = true;
-        setState("completed");
-      }
-      if (event?.name === "checkout.closed" && !checkoutCompleted) {
-        router.replace("/dashboard/billing");
-      }
-    };
-
-    async function initializeCheckout() {
-      const transactionId = new URLSearchParams(window.location.search).get("_ptxn");
-      if (!transactionId) {
-        setState("missing-transaction");
-        return;
-      }
-
-      const token = process.env.NEXT_PUBLIC_PADDLE_CLIENT_TOKEN;
-      const environment = process.env.NEXT_PUBLIC_PADDLE_ENV || "sandbox";
-      if (!token || !["sandbox", "production"].includes(environment)) {
-        setState("configuration-error");
+    async function startCheckout() {
+      const params = new URLSearchParams(window.location.search);
+      const planKey = params.get("plan");
+      if (!planKey) {
+        if (active) setState("missing-plan");
         return;
       }
 
       try {
-        let timeoutId;
-        const paddle = await Promise.race([
-          initializePaddleOnce({
-            token,
-            environment,
-            checkout: {
-              settings: {
-                displayMode: "overlay",
-                successUrl: `${window.location.origin}/dashboard/billing?checkout=success`,
-              },
-            },
-          }),
-          new Promise((_, reject) => {
-            timeoutId = window.setTimeout(
-              () => reject(new Error("Timed out loading Paddle.js.")),
-              15_000,
-            );
-          }),
-        ]).finally(() => window.clearTimeout(timeoutId));
-        if (!paddle) throw new Error("Paddle.js did not initialize.");
-        if (active) setState((current) => (current === "loading" ? "opening" : current));
-      } catch {
-        if (active) setState("load-error");
+        const result = await changeBillingPlan(planKey);
+        const checkoutUrl = result?.checkout_url || result?.checkoutUrl;
+        if (result?.action === "checkout" && checkoutUrl) {
+          window.location.assign(checkoutUrl);
+          return;
+        }
+        router.replace("/dashboard/billing");
+      } catch (error) {
+        if (!active) return;
+        setErrorMessage(error?.message || "Could not start checkout.");
+        setState("error");
       }
     }
 
-    initializeCheckout();
+    startCheckout();
 
     return () => {
       active = false;
-      currentHandler = () => {};
     };
   }, [router]);
 
   const message = {
-    loading: "Loading secure checkout…",
-    opening: "Opening checkout…",
-    ready: "Complete your payment in the secure checkout window.",
-    completed: "Payment completed. Returning to billing…",
-    "missing-transaction": "This page opens secure checkout links. Start checkout from your billing page.",
-    "configuration-error": "Checkout is not configured. Please contact support.",
-    "load-error": "Secure checkout did not load. Check your connection, then retry checkout.",
-    "checkout-error": "Secure checkout could not open. Return to billing and try again.",
+    loading: "Preparing secure checkout…",
+    "missing-plan": "Select a plan from your billing page to continue to checkout.",
+    error: errorMessage || "Secure checkout could not open. Return to billing and try again.",
   }[state];
-  const showActions = !["loading", "opening", "ready", "completed"].includes(state);
+
+  const showActions = state !== "loading";
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-background px-4 py-12">
@@ -114,7 +60,7 @@ export default function PaddleCheckoutPage() {
         </p>
         {showActions && (
           <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
-            {state === "load-error" && (
+            {state === "error" && (
               <button
                 type="button"
                 onClick={() => window.location.reload()}
@@ -135,4 +81,3 @@ export default function PaddleCheckoutPage() {
     </main>
   );
 }
-
