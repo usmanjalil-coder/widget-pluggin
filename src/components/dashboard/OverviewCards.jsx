@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { Badge, Button, Card } from "@/components/ui";
 import useDelayedLoading from "./useDelayedLoading";
+import DelayedLoadingIndicator from "./DelayedLoadingIndicator";
 
 const number = new Intl.NumberFormat("en-US");
 
@@ -275,20 +276,6 @@ function leadAge(date) {
   if (minutes < 60) return `${minutes}m ago`;
   if (minutes < 1440) return `${Math.floor(minutes / 60)}h ago`;
   return `${Math.floor(minutes / 1440)}d ago`;
-}
-
-function DelayedLoadingIndicator({ visible }) {
-  if (!visible) return null;
-
-  return (
-    <div role="status" className="inline-flex items-center justify-center">
-      <span
-        aria-hidden="true"
-        className="size-4 animate-spin rounded-full border-2 border-muted-foreground/20 border-t-muted-foreground/60 motion-reduce:hidden"
-      />
-      <span className="hidden text-xs text-muted-foreground motion-reduce:inline">Loading...</span>
-    </div>
-  );
 }
 
 export const overviewMetrics = [

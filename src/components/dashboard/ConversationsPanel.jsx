@@ -14,6 +14,7 @@ import {
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { renderChatMessage } from "@/lib/render-chat-message";
 import useDelayedLoading from "./useDelayedLoading";
+import DelayedLoadingIndicator from "./DelayedLoadingIndicator";
 
 const relativeTime = (value, now) => {
   const minutes = Math.max(0, Math.floor((now - new Date(value).getTime()) / 60000));
@@ -50,20 +51,6 @@ function AssistantMessage({ text }) {
       ref={render}
       className="[&_p:not(:last-child)]:mb-2 [&_strong]:font-semibold [&_em]:italic [&_a]:font-medium [&_a]:underline [&_ul]:mt-[7px] [&_ul]:mb-[3px] [&_ul]:list-disc [&_ul]:pl-[18px]"
     />
-  );
-}
-
-function DelayedLoadingIndicator({ visible }) {
-  if (!visible) return null;
-
-  return (
-    <div role="status" className="inline-flex items-center justify-center">
-      <span
-        aria-hidden="true"
-        className="size-4 animate-spin rounded-full border-2 border-muted-foreground/20 border-t-muted-foreground/60 motion-reduce:hidden"
-      />
-      <span className="hidden text-xs text-muted-foreground motion-reduce:inline">Loading...</span>
-    </div>
   );
 }
 

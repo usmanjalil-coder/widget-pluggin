@@ -40,6 +40,7 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import useDelayedLoading from "./useDelayedLoading";
+import DelayedLoadingIndicator from "./DelayedLoadingIndicator";
 
 const statuses = ["all", "new", "confirmed", "done"];
 const relativeTime = (value, now) => {
@@ -69,20 +70,6 @@ const escapeCsv = (value) =>
   `"${String(value ?? "")
     .replace(/^(\s*[=+@-])/, "'$1")
     .replaceAll('"', '""')}"`;
-
-function DelayedLoadingIndicator({ visible }) {
-  if (!visible) return null;
-
-  return (
-    <div role="status" className="inline-flex items-center justify-center">
-      <span
-        aria-hidden="true"
-        className="size-4 animate-spin rounded-full border-2 border-muted-foreground/20 border-t-muted-foreground/60 motion-reduce:hidden"
-      />
-      <span className="hidden text-xs text-muted-foreground motion-reduce:inline">Loading...</span>
-    </div>
-  );
-}
 
 function Contact({ lead }) {
   if (!lead.email && !lead.phone) {

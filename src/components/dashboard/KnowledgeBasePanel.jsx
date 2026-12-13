@@ -15,9 +15,11 @@ import {
   Type,
 } from "lucide-react";
 import { toast } from "sonner";
-import { Badge, Button, Card, EmptyState, Input, Skeleton } from "@/components/ui";
+import { Badge, Button, Card, EmptyState, Input } from "@/components/ui";
 import PageHeader from "@/components/shared/PageHeader";
 import StatCard from "@/components/shared/StatCard";
+import useDelayedLoading from "./useDelayedLoading";
+import DelayedLoadingIndicator from "./DelayedLoadingIndicator";
 import StatusBadge from "@/components/bots/StatusBadge";
 import {
   Table,
@@ -125,6 +127,7 @@ export default function KnowledgeBasePanel({
   const [saving, setSaving] = useState(false);
   const [urlError, setUrlError] = useState("");
   const [fileError, setFileError] = useState("");
+  const showLoading = useDelayedLoading(loading);
   const add = async (payload) => {
     if (saving) return;
     if (payload.type === "url") {
@@ -181,14 +184,9 @@ export default function KnowledgeBasePanel({
 
   if (loading)
     return (
-      <div className="space-y-6">
-        <div className="grid gap-4 md:grid-cols-3">
-          {[1, 2, 3].map((item) => (
-            <Skeleton key={item} className="h-28 rounded-xl" />
-          ))}
-        </div>
-        <Skeleton className="h-80 rounded-xl" />
-      </div>
+      <Card className="flex min-h-72 items-center justify-center" aria-busy="true">
+        <DelayedLoadingIndicator visible={showLoading} />
+      </Card>
     );
   if (error)
     return (

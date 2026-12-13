@@ -17,20 +17,7 @@ import {
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { createApiKey, listApiKeys, revokeApiKey } from "@/lib/api/apiKeys.api";
 import useDelayedLoading from "./useDelayedLoading";
-
-function DelayedLoadingIndicator({ visible }) {
-  if (!visible) return null;
-
-  return (
-    <div role="status" className="inline-flex items-center justify-center">
-      <span
-        aria-hidden="true"
-        className="size-4 animate-spin rounded-full border-2 border-muted-foreground/20 border-t-muted-foreground/60 motion-reduce:hidden"
-      />
-      <span className="hidden text-xs text-muted-foreground motion-reduce:inline">Loading...</span>
-    </div>
-  );
-}
+import DelayedLoadingIndicator from "./DelayedLoadingIndicator";
 
 function formatDate(value, emptyLabel = "—") {
   if (!value) return emptyLabel;

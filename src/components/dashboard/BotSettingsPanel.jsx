@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { CircleHelp, Mail } from "lucide-react";
-import { Badge, Button, Card, Input, Label, Skeleton, Switch } from "@/components/ui";
+import { Badge, Button, Card, Input, Label, Switch } from "@/components/ui";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import AssistantRulesField from "@/components/shared/AssistantRulesField";
 import BotPurposeField, { botPurpose } from "@/components/shared/BotPurposeField";
@@ -10,6 +10,8 @@ import BotPurposeField, { botPurpose } from "@/components/shared/BotPurposeField
 import { domainHelp } from "./domain-help";
 import BotSaveBar from "./BotSaveBar";
 import BookingSettingsEditor from "./BookingSettingsEditor";
+import useDelayedLoading from "./useDelayedLoading";
+import DelayedLoadingIndicator from "./DelayedLoadingIndicator";
 
 function toList(value) {
   if (Array.isArray(value)) return value;
@@ -31,7 +33,14 @@ export default function BotSettingsPanel({
   settingsErrors = {},
 }) {
   const [domainText, setDomainText] = useState(null);
-  if (!draft) return <Skeleton className="h-72 w-full rounded-2xl" />;
+  const showLoading = useDelayedLoading(!draft);
+  if (!draft) {
+    return (
+      <Card className="flex min-h-72 items-center justify-center" aria-busy="true">
+        <DelayedLoadingIndicator visible={showLoading} />
+      </Card>
+    );
+  }
   const notificationEmails = toList(draft.settings?.notificationEmails);
   const allowedDomains = toList(draft.settings?.allowedDomains);
 

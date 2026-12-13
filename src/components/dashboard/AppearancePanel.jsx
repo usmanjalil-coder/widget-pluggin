@@ -5,7 +5,7 @@ import { brandColors } from "@/config/brand";
 import { useEffect, useRef } from "react";
 import { ArrowDown, ArrowUp, Check } from "lucide-react";
 import { RequiredIndicator } from "@/components/ui/label";
-import { Button, Card, Input, Label, Skeleton, Switch } from "@/components/ui";
+import { Button, Card, Input, Label, Switch } from "@/components/ui";
 import {
   Select,
   SelectContent,
@@ -19,6 +19,8 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/comp
 import CharLimitInput from "@/components/shared/CharLimitInput";
 import AppearancePreview from "@/components/dashboard/AppearancePreview";
 import LogoPicker from "@/components/dashboard/LogoPicker";
+import useDelayedLoading from "./useDelayedLoading";
+import DelayedLoadingIndicator from "./DelayedLoadingIndicator";
 import BotSaveBar from "./BotSaveBar";
 import { HEX_COLOR, TEXT_LIMITS } from "@/lib/limits";
 import { DEFAULT_CONFIG } from "../../../widget/src/config.js";
@@ -72,6 +74,7 @@ export default function AppearancePanel({
     errorSummaryRef.current?.focus({ preventScroll: true });
     errorSummaryRef.current?.scrollIntoView({ block: "start" });
   }, [appearanceErrors]);
+  const showLoading = useDelayedLoading(!draft || loading);
 
   if (detailError && !draft && !loading) {
     return (
@@ -85,9 +88,23 @@ export default function AppearancePanel({
   }
   if (!draft || loading) {
     return (
-      <div className="grid gap-6 xl:grid-cols-[1.1fr_0.9fr]">
-        <Skeleton className="h-96 w-full rounded-2xl" />
-        <Skeleton className="h-96 w-full rounded-2xl" />
+      <div className="grid items-start gap-6 pb-24 lg:grid-cols-[minmax(0,1.1fr)_minmax(360px,0.9fr)]">
+        <Card className="flex min-h-96 items-center justify-center" aria-busy="true">
+          <DelayedLoadingIndicator visible={showLoading} />
+        </Card>
+        <aside className="hidden self-start lg:sticky lg:top-[5px] lg:block">
+          <div
+            className="space-y-4 rounded-xl border border-border bg-card p-4 shadow-sm"
+            aria-busy="true"
+          >
+            <h3 className="text-sm font-semibold text-foreground">Live preview</h3>
+            <div className="rounded-xl border border-border bg-muted p-3">
+              <div className="flex h-[min(700px,calc(100dvh-11rem))] items-center justify-center rounded-xl border border-border bg-card">
+                <DelayedLoadingIndicator visible={showLoading} />
+              </div>
+            </div>
+          </div>
+        </aside>
       </div>
     );
   }

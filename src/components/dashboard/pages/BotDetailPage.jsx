@@ -4,9 +4,10 @@ import { lazy, Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
-import { Skeleton } from "@/components/ui";
 import DeleteBotDialog from "../DeleteBotDialog";
 import PageHeader from "@/components/shared/PageHeader";
+import useDelayedLoading from "../useDelayedLoading";
+import DelayedLoadingIndicator from "../DelayedLoadingIndicator";
 import { deleteBot } from "@/lib/api/bots.api";
 import { useDashboard } from "../dashboard-context";
 import { botTabs } from "../dashboard-navigation";
@@ -20,6 +21,16 @@ const AppearancePage = lazy(loadAppearancePage);
 const BotSettingsPage = lazy(loadBotSettingsPage);
 const KnowledgePage = lazy(loadKnowledgePage);
 const InstallPanel = lazy(loadInstallPanel);
+
+function TabContentFallback() {
+  const showLoading = useDelayedLoading(true);
+
+  return (
+    <div className="flex min-h-96 items-center justify-center" aria-busy="true">
+      <DelayedLoadingIndicator visible={showLoading} />
+    </div>
+  );
+}
 
 export default function BotDetailPage({ botId }) {
   const { bots, selectedBot, setBots, setSelectedBotId } = useDashboard();
@@ -98,7 +109,7 @@ export default function BotDetailPage({ botId }) {
           );
         })}
       </div>
-      <Suspense fallback={<Skeleton className="h-96 w-full rounded-xl" />}>
+      <Suspense fallback={<TabContentFallback />}>
         {tab === "knowledge" ? (
           <KnowledgePage key={botId} embedded />
         ) : tab === "settings" ? (
