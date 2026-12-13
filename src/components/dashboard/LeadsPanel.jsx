@@ -39,6 +39,7 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
+import useDelayedLoading from "./useDelayedLoading";
 
 const statuses = ["all", "new", "confirmed", "done"];
 const relativeTime = (value, now) => {
@@ -68,6 +69,20 @@ const escapeCsv = (value) =>
   `"${String(value ?? "")
     .replace(/^(\s*[=+@-])/, "'$1")
     .replaceAll('"', '""')}"`;
+
+function DelayedLoadingIndicator({ visible }) {
+  if (!visible) return null;
+
+  return (
+    <div role="status" className="inline-flex items-center justify-center">
+      <span
+        aria-hidden="true"
+        className="size-4 animate-spin rounded-full border-2 border-muted-foreground/20 border-t-muted-foreground/60 motion-reduce:hidden"
+      />
+      <span className="hidden text-xs text-muted-foreground motion-reduce:inline">Loading...</span>
+    </div>
+  );
+}
 
 function Contact({ lead }) {
   if (!lead.email && !lead.phone) {
@@ -143,6 +158,7 @@ export default function LeadsPanel({
   const [savingId, setSavingId] = useState(null);
   const [exporting, setExporting] = useState(false);
   const returnFocusRef = useRef(null);
+  const showLoading = useDelayedLoading(loading);
   const openLead = (id, event) => {
     returnFocusRef.current = event.currentTarget;
     onSelect(id);
@@ -190,14 +206,13 @@ export default function LeadsPanel({
     }
   };
 
-  if (loading)
+  if (loading) {
     return (
-      <Card className="space-y-4">
-        {Array.from({ length: 6 }, (_, index) => (
-          <Skeleton key={index} className="h-14 w-full" />
-        ))}
+      <Card className="flex min-h-72 items-center justify-center" aria-busy={loading}>
+        <DelayedLoadingIndicator visible={showLoading} />
       </Card>
     );
+  }
   if (error)
     return (
       <Card>

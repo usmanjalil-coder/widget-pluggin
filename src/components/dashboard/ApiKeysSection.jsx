@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AlertTriangle, Check, Copy, KeyRound, Lock, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
-import { Badge, Button, Card, EmptyState, Input, Label, Skeleton } from "@/components/ui";
+import { Badge, Button, Card, EmptyState, Input, Label } from "@/components/ui";
 import {
   Dialog,
   DialogContent,
@@ -16,6 +16,21 @@ import {
 } from "@/components/ui/dialog";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { createApiKey, listApiKeys, revokeApiKey } from "@/lib/api/apiKeys.api";
+import useDelayedLoading from "./useDelayedLoading";
+
+function DelayedLoadingIndicator({ visible }) {
+  if (!visible) return null;
+
+  return (
+    <div role="status" className="inline-flex items-center justify-center">
+      <span
+        aria-hidden="true"
+        className="size-4 animate-spin rounded-full border-2 border-muted-foreground/20 border-t-muted-foreground/60 motion-reduce:hidden"
+      />
+      <span className="hidden text-xs text-muted-foreground motion-reduce:inline">Loading...</span>
+    </div>
+  );
+}
 
 function formatDate(value, emptyLabel = "—") {
   if (!value) return emptyLabel;
@@ -56,6 +71,7 @@ export default function ApiKeysSection({ planKey, planLoading }) {
     staleTime: 30_000,
     retry: false,
   });
+  const showLoading = useDelayedLoading(planLoading || keysQuery.isPending);
 
   const createMutation = useMutation({
     mutationFn: (name) => createApiKey(name),
@@ -120,9 +136,8 @@ export default function ApiKeysSection({ planKey, planLoading }) {
     return (
       <section aria-label="API keys">
         <Card title="API keys" subtitle="Manage server-to-server keys for the direct chat API.">
-          <div className="space-y-3">
-            <Skeleton className="h-10 w-36" />
-            <Skeleton className="h-32 w-full" />
+          <div className="flex min-h-40 items-center justify-center" aria-busy={planLoading}>
+            <DelayedLoadingIndicator visible={showLoading} />
           </div>
         </Card>
       </section>
@@ -174,9 +189,8 @@ export default function ApiKeysSection({ planKey, planLoading }) {
           </div>
 
           {keysQuery.isPending ? (
-            <div className="space-y-2" aria-label="Loading API keys">
-              <Skeleton className="h-12 w-full" />
-              <Skeleton className="h-12 w-full" />
+            <div className="flex min-h-48 items-center justify-center" aria-busy={keysQuery.isPending}>
+              <DelayedLoadingIndicator visible={showLoading} />
             </div>
           ) : keysQuery.isError ? (
             <div className="rounded-xl border border-destructive/30 bg-destructive/5 p-4">

@@ -20,7 +20,7 @@ import { useDashboard } from "../dashboard-context";
 
 const EMPTY = [];
 
-function BotLeads({ botId }) {
+function BotLeads({ botId, botsLoading }) {
   const client = useQueryClient();
   const botQuery = useQuery({
     queryKey: botQueryKey(botId),
@@ -127,7 +127,7 @@ function BotLeads({ botId }) {
         leads={listQuery.data?.items ?? EMPTY}
         counts={listQuery.data?.counts}
         pagination={listQuery.data}
-        loading={Boolean(botId) && listQuery.isPending}
+        loading={botsLoading || (Boolean(botId) && listQuery.isPending)}
         refreshing={listQuery.isFetching && !listQuery.isPending}
         error={listQuery.error?.message ?? ""}
         onRetry={listQuery.refetch}
@@ -158,6 +158,6 @@ function BotLeads({ botId }) {
 }
 
 export default function LeadsPage() {
-  const { selectedBotId } = useDashboard();
-  return <BotLeads key={selectedBotId} botId={selectedBotId} />;
+  const { selectedBotId, botsLoading } = useDashboard();
+  return <BotLeads key={selectedBotId} botId={selectedBotId} botsLoading={botsLoading} />;
 }
