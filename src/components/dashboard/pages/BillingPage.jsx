@@ -254,7 +254,8 @@ export default function BillingPage() {
   const query = useQuery({
     queryKey: ["billing", "overview"],
     queryFn: ({ signal }) => getBillingOverview(signal),
-    staleTime: 0,
+    staleTime: 60_000,
+    refetchOnWindowFocus: false,
     retry: false,
   });
   useEffect(() => {
@@ -277,7 +278,8 @@ export default function BillingPage() {
   const invoicesQuery = useQuery({
     queryKey: ["billing", "invoices"],
     queryFn: ({ signal }) => getBillingInvoices(signal),
-    staleTime: 30_000,
+    staleTime: 60_000,
+    refetchOnWindowFocus: false,
     retry: false,
   });
   const changePlan = useMutation({

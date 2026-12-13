@@ -15,15 +15,16 @@ import {
   Sparkles,
   Users,
 } from "lucide-react";
-import { Badge, Button, Card, Skeleton } from "@/components/ui";
+import { Badge, Button, Card } from "@/components/ui";
+import useDelayedLoading from "./useDelayedLoading";
 
 const number = new Intl.NumberFormat("en-US");
 
-export function StatCard({ label, value, icon: Icon, href, helper }) {
+export function StatCard({ label, value, icon: Icon, href, helper, loading = false }) {
   return (
     <Link
       href={href}
-      aria-label={`${label}: ${number.format(value)}. ${helper}`}
+      aria-label={`${label}: ${loading ? "Loading" : number.format(value)}. ${helper}`}
       className="group block min-w-0 rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
     >
       <Card className="h-full min-w-0 p-5 transition-[border-color,box-shadow] group-hover:border-primary/40 group-hover:shadow-md group-focus-visible:border-primary motion-reduce:transition-none sm:p-6">
@@ -37,8 +38,8 @@ export function StatCard({ label, value, icon: Icon, href, helper }) {
             aria-hidden="true"
           />
         </div>
-        <p className="mt-5 text-3xl font-semibold tracking-tight tabular-nums text-foreground sm:text-4xl">
-          {number.format(value)}
+        <p className="mt-5 text-3xl font-semibold tracking-normal tabular-nums text-foreground sm:text-4xl">
+          {loading ? "—" : number.format(value)}
         </p>
         <p className="mt-2 text-[13px] text-muted-foreground">{helper}</p>
       </Card>
@@ -60,6 +61,7 @@ function cycleDate(period) {
 }
 
 export function UsageCard({ billing, billingLoading, billingError, usagePercent }) {
+  const showLoading = useDelayedLoading(billingLoading);
   const plan = billing?.currentPlan;
   const conversations = plan?.features?.find((item) => item.key === "conversations");
   const used = conversations?.used;
@@ -77,7 +79,7 @@ export function UsageCard({ billing, billingLoading, billingError, usagePercent 
   const start = cycleDate(billing?.period);
 
   return (
-    <Card className="min-w-0 space-y-6" aria-busy={billingLoading}>
+    <Card className="min-h-80 min-w-0 space-y-6" aria-busy={billingLoading}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 className="text-base font-semibold">Conversation usage</h2>
@@ -88,10 +90,8 @@ export function UsageCard({ billing, billingLoading, billingError, usagePercent 
         {start && <span className="text-xs text-muted-foreground">Cycle started {start}</span>}
       </div>
       {billingLoading ? (
-        <div role="status" aria-label="Loading usage" className="space-y-4">
-          <Skeleton className="h-9 w-56 motion-reduce:animate-none" />
-          <Skeleton className="h-3 w-full rounded-full motion-reduce:animate-none" />
-          <Skeleton className="h-4 w-24 motion-reduce:animate-none" />
+        <div className="flex min-h-48 items-center justify-center">
+          <DelayedLoadingIndicator visible={showLoading} />
         </div>
       ) : (
         <>
@@ -165,12 +165,13 @@ export function UsageCard({ billing, billingLoading, billingError, usagePercent 
 
 const sourceFilters = { page: 1, per_page: 10, search: "", status: "all" };
 
-export function GetStartedChecklist({ botId }) {
+export function GetStartedChecklist({ botId, loading: dashboardLoading = false }) {
   const sources = useQuery({
     queryKey: ["documents", botId, sourceFilters],
     queryFn: ({ signal }) => listDocuments(botId, sourceFilters, signal),
     enabled: Boolean(botId),
-    staleTime: 30_000,
+    staleTime: 60_000,
+    refetchOnWindowFocus: false,
     retry: false,
   });
   const botTab = (tab) => botId
@@ -184,43 +185,54 @@ export function GetStartedChecklist({ botId }) {
   ];
   const tracked = steps.filter((step) => typeof step.done === "boolean");
   const completed = tracked.filter((step) => step.done).length;
-  if (botId && sources.isPending) {
-    return <Skeleton className="h-80 rounded-xl" role="status" aria-label="Loading setup progress" />;
+  const loading = dashboardLoading || (Boolean(botId) && sources.isPending);
+  const showLoading = useDelayedLoading(loading);
+
+  if (completed === tracked.length && completed > 0 && !loading) {
+    return <LatestLeads botId={botId} />;
   }
-  if (completed === tracked.length && completed > 0) return <LatestLeads botId={botId} />;
+
   return (
-    <Card className="min-h-80 min-w-0">
+    <Card className="min-h-80 min-w-0" aria-busy={loading}>
       <h2 className="text-base font-semibold">Get started</h2>
-      <p className="mt-1 text-[13px] text-muted-foreground">
-        {sources.isError ? "Setup progress is unavailable." : `${completed} of 4 done`}
-      </p>
-      {!sources.isError && <progress aria-label="Setup progress" value={completed} max={4} className="mt-2 block h-1.5 w-full overflow-hidden rounded-full appearance-none [&::-webkit-progress-bar]:bg-muted [&::-webkit-progress-value]:bg-primary [&::-moz-progress-bar]:bg-primary" />}
-      <ul className="mt-5 divide-y">
-        {steps.map(({ label, href, done, icon: Icon }) => (
-          <li key={label}>
-            <Link
-              href={href}
-              className="group flex min-h-14 items-center gap-3 rounded-lg py-2 outline-none hover:text-primary focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              <span
-                className={`flex size-8 shrink-0 items-center justify-center rounded-lg ${done ? "bg-success-bg text-success-foreground" : "bg-primary/10 text-primary"}`}
-              >
-                {done ? (
-                  <Check className="size-4" aria-hidden="true" />
-                ) : (
-                  <Icon className="size-4" aria-hidden="true" />
-                )}
-              </span>
-              <span className="min-w-0 flex-1 text-sm font-medium">{label}</span>
-              {done && <span className="text-xs text-success-foreground">Done</span>}
-              <ChevronRight
-                className="size-4 shrink-0 text-muted-foreground group-hover:text-primary"
-                aria-hidden="true"
-              />
-            </Link>
-          </li>
-        ))}
-      </ul>
+      {loading ? (
+        <div className="flex min-h-64 items-center justify-center">
+          <DelayedLoadingIndicator visible={showLoading} />
+        </div>
+      ) : (
+        <>
+          <p className="mt-1 text-[13px] text-muted-foreground">
+            {sources.isError ? "Setup progress is unavailable." : `${completed} of 4 done`}
+          </p>
+          {!sources.isError && <progress aria-label="Setup progress" value={completed} max={4} className="mt-2 block h-1.5 w-full overflow-hidden rounded-full appearance-none [&::-webkit-progress-bar]:bg-muted [&::-webkit-progress-value]:bg-primary [&::-moz-progress-bar]:bg-primary" />}
+          <ul className="mt-5 divide-y">
+            {steps.map(({ label, href, done, icon: Icon }) => (
+              <li key={label}>
+                <Link
+                  href={href}
+                  className="group flex min-h-14 items-center gap-3 rounded-lg py-2 outline-none hover:text-primary focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  <span
+                    className={`flex size-8 shrink-0 items-center justify-center rounded-lg ${done ? "bg-success-bg text-success-foreground" : "bg-primary/10 text-primary"}`}
+                  >
+                    {done ? (
+                      <Check className="size-4" aria-hidden="true" />
+                    ) : (
+                      <Icon className="size-4" aria-hidden="true" />
+                    )}
+                  </span>
+                  <span className="min-w-0 flex-1 text-sm font-medium">{label}</span>
+                  {done && <span className="text-xs text-success-foreground">Done</span>}
+                  <ChevronRight
+                    className="size-4 shrink-0 text-muted-foreground group-hover:text-primary"
+                    aria-hidden="true"
+                  />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
     </Card>
   );
 }
@@ -229,15 +241,17 @@ function LatestLeads({ botId }) {
   const leads = useQuery({
     queryKey: ["leads", botId, 1, "", "all"],
     queryFn: ({ signal }) => listLeads(botId, { page: 1, search: "", status: "all" }, signal),
-    staleTime: 15_000,
+    staleTime: 60_000,
+    refetchOnWindowFocus: false,
     retry: false,
   });
   const items = leads.data?.items.slice(0, 5) ?? [];
+  const showLoading = useDelayedLoading(leads.isPending);
   return (
-    <Card className="min-h-80 min-w-0">
+    <Card className="min-h-80 min-w-0" aria-busy={leads.isPending}>
       <h2 className="text-base font-semibold">Latest leads</h2>
       <p className="mt-1 text-[13px] text-muted-foreground">For your selected bot</p>
-      {leads.isPending ? <Skeleton className="my-4 h-44" aria-label="Loading leads" /> : leads.isError ? (
+      {leads.isPending ? <div className="flex min-h-56 items-center justify-center"><DelayedLoadingIndicator visible={showLoading} /></div> : leads.isError ? (
         <p role="alert" className="my-4 text-sm text-destructive">Latest leads could not be loaded.</p>
       ) : items.length ? (
         <ul className="my-3 divide-y">
@@ -263,22 +277,16 @@ function leadAge(date) {
   return `${Math.floor(minutes / 1440)}d ago`;
 }
 
-export function OverviewSkeleton() {
+function DelayedLoadingIndicator({ visible }) {
+  if (!visible) return null;
+
   return (
-    <div className="space-y-8" aria-label="Loading overview" role="status">
-      <div className="space-y-2">
-        <Skeleton className="h-8 w-64 motion-reduce:animate-none" />
-        <Skeleton className="h-5 w-80 max-w-full motion-reduce:animate-none" />
-      </div>
-      <div className="grid gap-4 md:grid-cols-3">
-        {[0, 1, 2].map((item) => (
-          <Skeleton key={item} className="h-40 rounded-xl motion-reduce:animate-none" />
-        ))}
-      </div>
-      <div className="grid gap-6 lg:grid-cols-2">
-        <Skeleton className="h-80 rounded-xl motion-reduce:animate-none" />
-        <Skeleton className="h-80 rounded-xl motion-reduce:animate-none" />
-      </div>
+    <div role="status" className="inline-flex items-center justify-center">
+      <span
+        aria-hidden="true"
+        className="size-4 animate-spin rounded-full border-2 border-muted-foreground/20 border-t-muted-foreground/60 motion-reduce:hidden"
+      />
+      <span className="hidden text-xs text-muted-foreground motion-reduce:inline">Loading...</span>
     </div>
   );
 }

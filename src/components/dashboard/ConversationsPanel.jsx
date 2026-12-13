@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/select";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { renderChatMessage } from "@/lib/render-chat-message";
+import useDelayedLoading from "./useDelayedLoading";
 
 const relativeTime = (value, now) => {
   const minutes = Math.max(0, Math.floor((now - new Date(value).getTime()) / 60000));
@@ -49,6 +50,20 @@ function AssistantMessage({ text }) {
       ref={render}
       className="[&_p:not(:last-child)]:mb-2 [&_strong]:font-semibold [&_em]:italic [&_a]:font-medium [&_a]:underline [&_ul]:mt-[7px] [&_ul]:mb-[3px] [&_ul]:list-disc [&_ul]:pl-[18px]"
     />
+  );
+}
+
+function DelayedLoadingIndicator({ visible }) {
+  if (!visible) return null;
+
+  return (
+    <div role="status" className="inline-flex items-center justify-center">
+      <span
+        aria-hidden="true"
+        className="size-4 animate-spin rounded-full border-2 border-muted-foreground/20 border-t-muted-foreground/60 motion-reduce:hidden"
+      />
+      <span className="hidden text-xs text-muted-foreground motion-reduce:inline">Loading...</span>
+    </div>
   );
 }
 
@@ -189,6 +204,7 @@ export default function ConversationsPanel({
     () => Boolean(selectedId && typeof window !== "undefined" && window.innerWidth < 768),
   );
   const filtersActive = Boolean(query || status !== "all" || range !== "all");
+  const showLoading = useDelayedLoading(loading);
   useEffect(() => {
     const closeOnDesktop = () => {
       if (window.innerWidth >= 768) setMobileOpen(false);
@@ -197,14 +213,6 @@ export default function ConversationsPanel({
     return () => window.removeEventListener("resize", closeOnDesktop);
   }, []);
 
-  if (loading) {
-    return (
-      <div className="grid gap-4 md:min-h-0 md:flex-1 md:grid-cols-[minmax(300px,36%)_minmax(0,1fr)] md:grid-rows-[minmax(0,1fr)]">
-        <Skeleton className="h-[600px] rounded-xl md:h-full" />
-        <Skeleton className="hidden h-[600px] rounded-xl md:block md:h-full" />
-      </div>
-    );
-  }
   if (error) {
     return (
       <Card>
@@ -228,11 +236,12 @@ export default function ConversationsPanel({
                 placeholder="Search conversations"
                 value={query}
                 onChange={(event) => onQueryChange(event.target.value)}
+                disabled={loading}
                 className="pl-9"
               />
             </div>
             <div className="flex gap-2">
-              <Select value={status} onValueChange={onStatusChange}>
+              <Select value={status} onValueChange={onStatusChange} disabled={loading}>
                 <SelectTrigger aria-label="Filter by status" className="w-[132px]">
                   <SelectValue />
                 </SelectTrigger>
@@ -243,7 +252,7 @@ export default function ConversationsPanel({
                   <SelectItem value="resolved">Resolved</SelectItem>
                 </SelectContent>
               </Select>
-              <Select value={range} onValueChange={onRangeChange}>
+              <Select value={range} onValueChange={onRangeChange} disabled={loading}>
                 <SelectTrigger aria-label="Filter by date" className="w-[112px]">
                   <SelectValue />
                 </SelectTrigger>
@@ -256,7 +265,7 @@ export default function ConversationsPanel({
             </div>
             </div>
             {filtersActive && (
-              <button type="button" onClick={onClearFilters}
+              <button type="button" onClick={onClearFilters} disabled={loading}
                 className="mt-2 text-xs text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >Clear filters</button>
             )}
@@ -270,8 +279,15 @@ export default function ConversationsPanel({
               </span>
             )}
           </div>
-          <div className="min-h-0 flex-1 divide-y divide-border overflow-y-auto">
-            {conversations.map((item) => (
+          <div
+            className="flex min-h-0 flex-1 flex-col overflow-y-auto"
+            aria-busy={loading}
+          >
+            {loading ? (
+              <div className="flex flex-1 items-center justify-center">
+                <DelayedLoadingIndicator visible={showLoading} />
+              </div>
+            ) : conversations.length ? conversations.map((item) => (
               <button
                 key={item.id}
                 type="button"
@@ -306,13 +322,22 @@ export default function ConversationsPanel({
                   </span>
                 </div>
               </button>
-            ))}
-            {!conversations.length && (filtersActive || page > 1
-              ? <EmptyState title="No results" body="Try changing or clearing your filters." />
-              : <EmptyState title="No conversations yet"
+            )) : filtersActive || page > 1 ? (
+              <div className="flex flex-1 items-center justify-center p-4">
+                <EmptyState
+                  title="No conversations match your filters"
+                  action={<Button variant="outline" onClick={onClearFilters}>Clear filters</Button>}
+                />
+              </div>
+            ) : (
+              <div className="flex flex-1 items-center justify-center p-4">
+                <EmptyState
+                  title="No conversations yet"
                   body="Conversations will appear here once visitors chat with your bot."
                   action={<Button asChild><Link href={`/dashboard/bots/${botId}?tab=install`}>Open Install tab</Link></Button>}
-                />)}
+                />
+              </div>
+            )}
           </div>
           <div className="flex items-center justify-between border-t border-border px-4 py-3 text-sm">
             <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => onPageChange(page - 1)}>
@@ -326,8 +351,8 @@ export default function ConversationsPanel({
         </Card>
         <Card className="hidden min-h-0 min-w-0 overflow-hidden p-0 md:block">
           <Transcript
-            conversation={conversation}
-            loading={detailLoading}
+            conversation={loading ? null : conversation}
+            loading={loading ? false : detailLoading}
             error={detailError}
             onRetry={onDetailRetry}
             onStatusChange={onConversationStatusChange}
@@ -349,8 +374,8 @@ export default function ConversationsPanel({
           </Button>
           <div className="min-h-0 flex-1">
             <Transcript
-              conversation={conversation}
-              loading={detailLoading}
+              conversation={loading ? null : conversation}
+              loading={loading ? false : detailLoading}
               error={detailError}
               onRetry={onDetailRetry}
               onStatusChange={onConversationStatusChange}

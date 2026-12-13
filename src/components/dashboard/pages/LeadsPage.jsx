@@ -26,7 +26,7 @@ function BotLeads({ botId }) {
     queryKey: botQueryKey(botId),
     queryFn: () => getBot(botId),
     enabled: Boolean(botId),
-    staleTime: 5 * 60 * 1000,
+    staleTime: 60_000,
     gcTime: 30 * 60 * 1000,
     refetchOnWindowFocus: false,
     refetchOnReconnect: false,
@@ -48,14 +48,16 @@ function BotLeads({ botId }) {
     queryFn: ({ signal }) => listLeads(botId, { page, search, status }, signal),
     enabled: Boolean(botId),
     placeholderData: keepPreviousData,
-    staleTime: 15000,
+    staleTime: 60_000,
+    refetchOnWindowFocus: false,
     retry: false,
   });
   const detailQuery = useQuery({
     queryKey: ["lead", botId, selectedId],
     queryFn: ({ signal }) => getLead(botId, selectedId, signal),
     enabled: Boolean(botId && selectedId),
-    staleTime: 15000,
+    staleTime: 60_000,
+    refetchOnWindowFocus: false,
     retry: false,
   });
   const updateMutation = useMutation({

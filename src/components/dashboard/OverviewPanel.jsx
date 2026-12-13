@@ -4,7 +4,6 @@ import { Button, Card } from "@/components/ui";
 import PageHeader from "@/components/shared/PageHeader";
 import {
   GetStartedChecklist,
-  OverviewSkeleton,
   overviewMetrics,
   StatCard,
   UsageCard,
@@ -22,12 +21,11 @@ export default function OverviewPanel({
   selectedBotId,
   firstName,
 }) {
-  if (loading) return <OverviewSkeleton />;
-
   const counts = overviewMetrics.map((metric) => ({
     ...metric,
     value: Number(account?.[metric.key] ?? 0),
   }));
+  const statsLoading = loading || (Boolean(error) && !account);
 
   return (
     <section aria-label="Overview" className="space-y-8">
@@ -42,31 +40,32 @@ export default function OverviewPanel({
           </Button>
         </Card>
       )}
-      {!error && (
-        <>
-          <div className="grid gap-4 md:grid-cols-3" aria-label="Account statistics">
-            {counts.map((metric) => (
-              <StatCard
-                key={metric.key}
-                label={metric.label}
-                value={metric.value}
-                icon={metric.icon}
-                href={metric.href}
-                helper={metric.value === 0 ? metric.zero : metric.helper}
-              />
-            ))}
-          </div>
-          <div className="grid items-stretch gap-6 lg:grid-cols-2">
-            <UsageCard
-              billing={billing}
-              billingLoading={billingLoading}
-              billingError={billingError}
-              usagePercent={usage?.percent}
-            />
-            <GetStartedChecklist botId={selectedBotId} />
-          </div>
-        </>
-      )}
+      <div
+        className="grid gap-4 md:grid-cols-3"
+        aria-label="Account statistics"
+        aria-busy={loading}
+      >
+        {counts.map((metric) => (
+          <StatCard
+            key={metric.key}
+            label={metric.label}
+            value={metric.value}
+            icon={metric.icon}
+            href={metric.href}
+            helper={statsLoading ? metric.helper : metric.value === 0 ? metric.zero : metric.helper}
+            loading={statsLoading}
+          />
+        ))}
+      </div>
+      <div className="grid items-stretch gap-6 lg:grid-cols-2">
+        <UsageCard
+          billing={billing}
+          billingLoading={billingLoading}
+          billingError={billingError}
+          usagePercent={usage?.percent}
+        />
+        <GetStartedChecklist botId={selectedBotId} loading={loading} />
+      </div>
     </section>
   );
 }

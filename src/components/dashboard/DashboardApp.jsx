@@ -9,14 +9,13 @@ import { Menu } from "lucide-react";
 import { Button } from "@/components/ui";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { getDashboard } from "@/lib/api/dashboard.api";
 import DashboardSidebar from "./DashboardSidebar";
 import { DashboardContext } from "./dashboard-context";
 import { botTabs, dashboardPages } from "./dashboard-navigation";
-import useDashboardResource from "./useDashboardResource";
+import useBotsQuery from "./useBotsQuery";
+import useAccount from "./useAccount";
 
 const EMPTY_BOTS = [];
-const EMPTY_DASHBOARD = { bots: EMPTY_BOTS, usage: null, account: null };
 
 // Shared chrome only. Route content is supplied by Next.js through children.
 export default function DashboardApp({ children }) {
@@ -24,18 +23,10 @@ export default function DashboardApp({ children }) {
   const pathname = usePathname();
   const params = useParams();
   const searchParams = useSearchParams();
-  const dashboardResource = useDashboardResource(getDashboard);
-  const {
-    data: dashboardData,
-    loading: dashboardLoading,
-    error: dashboardError,
-    reload: reloadDashboard,
-    setData: setDashboardData,
-  } = dashboardResource;
-  const dashboard = dashboardData || EMPTY_DASHBOARD;
-  const bots = dashboard.bots;
-  const usage = dashboard.usage;
-  const account = dashboard.account;
+  const botsResource = useBotsQuery();
+  const accountResource = useAccount();
+  const bots = botsResource.data ?? EMPTY_BOTS;
+  const { data: account, setData: setAccountData } = accountResource;
   const [storedBotId, setStoredBotId] = useState("");
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const closeHandlers = useMobileMenuClose(mobileNavOpen, setMobileNavOpen, 1024, searchParams.toString());
@@ -101,64 +92,42 @@ export default function DashboardApp({ children }) {
       if (navigationGuard.current === guard) navigationGuard.current = null;
     };
   }, []);
-  const setBots = useCallback(
-    (update) => {
-      setDashboardData((current) => {
-        const currentDashboard = current || EMPTY_DASHBOARD;
-        const nextBots = typeof update === "function" ? update(currentDashboard.bots) : update;
-        return {
-          ...currentDashboard,
-          bots: nextBots,
-        };
-      });
-    },
-    [setDashboardData],
-  );
+  const setBots = botsResource.setData;
   const setAccount = useCallback(
-    (update) => {
-      setDashboardData((current) => {
-        const currentDashboard = current || EMPTY_DASHBOARD;
-        return {
-          ...currentDashboard,
-          account: typeof update === "function" ? update(currentDashboard.account) : update,
-        };
-      });
-    },
-    [setDashboardData],
+    (update) => setAccountData(typeof update === "function" ? update(account) : update),
+    [account, setAccountData],
   );
   const context = useMemo(
     () => ({
       bots,
-      botsLoading: dashboardLoading,
-      botsError: dashboardError,
-      loadBots: reloadDashboard,
+      botsLoading: botsResource.loading,
+      botsError: botsResource.error,
+      loadBots: botsResource.reload,
       setBots,
       selectedBotId,
       setSelectedBotId: setStoredBotId,
       selectedBot,
       selectBot,
-      usage,
-      usageLoading: dashboardLoading,
-      usageError: dashboardError,
-      loadUsage: reloadDashboard,
       account,
-      accountLoading: dashboardLoading,
-      accountError: dashboardError,
-      loadAccount: reloadDashboard,
+      accountLoading: accountResource.loading,
+      accountError: accountResource.error,
+      loadAccount: accountResource.reload,
       setAccount,
       registerNavigationGuard,
     }),
     [
       bots,
-      dashboardLoading,
-      dashboardError,
-      reloadDashboard,
+      botsResource.loading,
+      botsResource.error,
+      botsResource.reload,
       setBots,
       selectedBotId,
       selectedBot,
       selectBot,
-      usage,
       account,
+      accountResource.loading,
+      accountResource.error,
+      accountResource.reload,
       setAccount,
       registerNavigationGuard,
     ],

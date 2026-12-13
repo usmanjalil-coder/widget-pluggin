@@ -12,7 +12,8 @@ export default function AccountPage() {
   const billing = useQuery({
     queryKey: ["billing", "overview"],
     queryFn: ({ signal }) => getBillingOverview(signal),
-    staleTime: 30_000,
+    staleTime: 60_000,
+    refetchOnWindowFocus: false,
     retry: false,
   });
   const onSave = useCallback(

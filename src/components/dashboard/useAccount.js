@@ -11,7 +11,7 @@ export default function useAccount() {
   const query = useQuery({
     queryKey: ACCOUNT_QUERY_KEY,
     queryFn: getAccount,
-    staleTime: 5 * 60 * 1000,
+    staleTime: 60_000,
     gcTime: 30 * 60 * 1000,
     refetchOnWindowFocus: false,
     retry: false,

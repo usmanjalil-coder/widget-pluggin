@@ -16,7 +16,7 @@ const toBotOptions = (bots) =>
 
 export default function BotsPage() {
   const { selectedBotId, selectBot, setBots: setDashboardBots, setSelectedBotId } = useDashboard();
-  const botsResource = useBotsQuery();
+  const botsResource = useBotsQuery({ refetchOnMount: "always" });
   const {
     data: botsData,
     loading: botsLoading,

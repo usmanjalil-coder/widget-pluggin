@@ -35,7 +35,8 @@ function BotConversations({ botId, linkedConversationId }) {
     queryFn: ({ signal }) => listConversations(botId, { page, search, status, range }, signal),
     enabled: Boolean(botId),
     placeholderData: keepPreviousData,
-    staleTime: 15000,
+    staleTime: 60_000,
+    refetchOnWindowFocus: false,
     retry: false,
   });
   const conversations = listQuery.data?.items ?? EMPTY;
@@ -44,7 +45,8 @@ function BotConversations({ botId, linkedConversationId }) {
     queryKey: ["conversation", botId, activeId],
     queryFn: ({ signal }) => getConversation(botId, activeId, signal),
     enabled: Boolean(botId && activeId),
-    staleTime: 15000,
+    staleTime: 60_000,
+    refetchOnWindowFocus: false,
     retry: false,
   });
   const statusMutation = useMutation({
@@ -105,7 +107,7 @@ function BotConversations({ botId, linkedConversationId }) {
         onDetailRetry={detailQuery.refetch}
         onConversationStatusChange={changeConversationStatus}
         statusSaving={statusMutation.isPending}
-        loading={Boolean(botId) && listQuery.isPending}
+        loading={listQuery.isPending}
         refreshing={listQuery.isFetching && !listQuery.isPending}
         error={listQuery.error?.message ?? ""}
         onRetry={listQuery.refetch}
