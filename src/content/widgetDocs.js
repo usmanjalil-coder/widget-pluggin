@@ -1,5 +1,6 @@
 import { domainHelp } from "@/components/dashboard/domain-help";
 import { getWidgetSnippet } from "@/lib/widget-script-url";
+import { WIDGET_SCRIPT_URL } from "@/lib/widget-url";
 
 export const docsSidebarGroups = [
   {
@@ -159,7 +160,7 @@ import { WebView } from 'react-native-webview';
 
 // Replace these values
 const BOT_ID = 'YOUR_BOT_ID';
-const WIDGET_SCRIPT_URL = 'YOUR_WIDGET_URL';
+const WIDGET_SCRIPT_URL = '${WIDGET_SCRIPT_URL}';
 const API_BASE = 'YOUR_API_HOST';
 const SITE_URL = 'YOUR_ALLOWED_SITE_URL'; // must be one of your bot's Allowed domains
 const html = \`<!DOCTYPE html>
@@ -294,7 +295,7 @@ export const javascriptApiDoc = {
       value: "Text, maximum 40 characters.",
     },
   ],
-  dataAttributesExample: `<script src="YOUR_WIDGET_URL" defer data-bot-id="YOUR_BOT_ID" data-primary-color="#0F766E" data-greeting="Hello!"></script>`,
+  dataAttributesExample: `<script src="${WIDGET_SCRIPT_URL}" defer data-bot-id="YOUR_BOT_ID" data-primary-color="#0F766E" data-greeting="Hello!"></script>`,
   methodsIntro:
     "ChatbotWidget.init(options) returns a Promise that resolves to a widget instance, or null if setup fails (it never throws). Always check the result.",
   methods: [

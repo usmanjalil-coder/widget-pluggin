@@ -46,9 +46,9 @@ export default function ReactNativeDocsPage() {
           </li>
           <li>
             <strong className="font-semibold text-foreground">Add the screen.</strong> Paste the
-            component into your screen file and replace the four placeholder values (
-            <code>YOUR_BOT_ID</code>, <code>YOUR_WIDGET_URL</code>, <code>YOUR_API_HOST</code>,
-            and <code>YOUR_ALLOWED_SITE_URL</code>).
+            component into your screen file and replace the three placeholder values (
+            <code>YOUR_BOT_ID</code>, <code>YOUR_API_HOST</code>, and{" "}
+            <code>YOUR_ALLOWED_SITE_URL</code>).
           </li>
         </ol>
         <ApiCodeBlock label="React Native component" code={reactNativeDoc.code} />

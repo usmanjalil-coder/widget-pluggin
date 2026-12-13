@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { GoogleAnalytics } from "@next/third-parties/google";
-import { WIDGET_SCRIPT_URL } from "@/lib/widget-script-url";
+import { WIDGET_SCRIPT_URL } from "@/lib/widget-url";
 import Script from "next/script";
 import { MarketingNav } from "@/components/marketing/MarketingNav";
 import MarketingSession from "@/components/marketing/MarketingSession";

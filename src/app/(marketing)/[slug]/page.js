@@ -117,7 +117,7 @@ export default async function PlatformPage({ params }) {
           ))}
         </ol>
         <div className="mt-8 max-w-3xl">
-          <InstallExample scriptUrl="https://tellvira.com/widget.js" />
+          <InstallExample />
         </div>
       </section>
 

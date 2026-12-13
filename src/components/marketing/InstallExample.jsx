@@ -4,11 +4,11 @@ import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { getWidgetSnippet } from "@/lib/widget-script-url";
 
-export default function InstallExample({ scriptUrl }) {
+export default function InstallExample() {
   const code = useRef(null);
   const timer = useRef(null);
   const [status, setStatus] = useState("Copy");
-  const snippet = getWidgetSnippet("YOUR_BOT_ID", scriptUrl);
+  const snippet = getWidgetSnippet("YOUR_BOT_ID");
   useEffect(() => () => clearTimeout(timer.current), []);
 
   async function copy() {
