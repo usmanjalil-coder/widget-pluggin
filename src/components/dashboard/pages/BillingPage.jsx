@@ -4,7 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AlertTriangle, ExternalLink, FileText } from "lucide-react";
 import { Suspense, useEffect, useState } from "react";
 import { toast } from "sonner";
-import { Button, Card, EmptyState, Skeleton } from "@/components/ui";
+import { Button, Card, EmptyState } from "@/components/ui";
 import {
   ConfirmCancellation,
   InvoiceRow,
@@ -17,6 +17,9 @@ import dynamic from "next/dynamic";
 import UsageByBot from "../billing/UsageByBot";
 import PageHeader from "@/components/shared/PageHeader";
 import { PricingCards } from "@/components/marketing/PricingCards";
+import useDelayedLoading from "../useDelayedLoading";
+import DelayedLoadingIndicator from "../DelayedLoadingIndicator";
+import planFallback from "@/content/plan-fallback.json";
 import {
   cancelBillingPlan,
   changeBillingPlan,
@@ -28,6 +31,7 @@ import {
 } from "@/lib/api/billing.api";
 
 const number = new Intl.NumberFormat("en-US");
+const FALLBACK_PLANS = planFallback.plans;
 const PlanChangeDialog = dynamic(() => import("../billing/PlanChangeDialog"), {
   ssr: false,
   loading: () => <p role="status" className="sr-only">Loading plan preview…</p>,
@@ -227,21 +231,57 @@ function CurrentPlan({
   );
 }
 
-function BillingSkeleton() {
+function CurrentPlanPlaceholder() {
   return (
-    <div className="mx-auto max-w-6xl space-y-8" aria-label="Loading billing information">
-      <Skeleton className="h-16 rounded-xl" />
-      <Skeleton className="h-96 rounded-xl" />
-      <div className="grid gap-4 lg:grid-cols-3">
-        {[0, 1, 2].map((item) => (
-          <Skeleton key={item} className="h-72 rounded-xl" />
+    <Card className="min-w-0 space-y-6 border-l-4 border-l-primary bg-primary/5" aria-busy="true">
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div className="space-y-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <h2 className="text-3xl font-semibold tracking-tight">Current plan</h2>
+          </div>
+          <p className="pt-2 text-3xl font-semibold tracking-tight">—</p>
+        </div>
+      </div>
+      <div className="space-y-4">
+        <div className="flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <p className="text-[13px] font-medium text-muted-foreground">
+              Conversations this billing cycle
+            </p>
+            <p className="mt-1 text-3xl font-semibold tracking-tight sm:text-4xl">—</p>
+          </div>
+          <p className="text-sm font-medium text-muted-foreground">—</p>
+        </div>
+        <div
+          role="progressbar"
+          aria-label="Conversation usage this billing cycle"
+          aria-valuemin={0}
+          aria-valuemax={0}
+          aria-valuenow={0}
+          className="h-2.5 overflow-hidden rounded-full bg-primary/15 ring-1 ring-inset ring-primary/10"
+        >
+          <div className="h-full rounded-full bg-primary" style={{ width: "0%" }} />
+        </div>
+      </div>
+      <div className="grid gap-4 border-t pt-5 sm:grid-cols-3">
+        {["Bots", "Max messages per conversation", "Powered-by badge"].map((label) => (
+          <div key={label}>
+            <p className="text-[13px] text-muted-foreground">{label}</p>
+            <p className="mt-1 text-lg font-semibold">—</p>
+          </div>
         ))}
       </div>
-      <div className="grid gap-6 lg:grid-cols-2">
-        <Skeleton className="h-48 rounded-xl" />
-        <Skeleton className="h-72 rounded-xl" />
+      <div className="flex flex-wrap justify-end border-t pt-5">
+        <Button
+          type="button"
+          variant="secondary"
+          disabled
+          className="min-h-10 hover:border-destructive/30 hover:bg-destructive-bg hover:text-destructive focus-visible:border-destructive/30 focus-visible:text-destructive focus-visible:ring-destructive/20"
+        >
+          Cancel subscription
+        </Button>
       </div>
-    </div>
+    </Card>
   );
 }
 
@@ -282,6 +322,7 @@ export default function BillingPage() {
     refetchOnWindowFocus: false,
     retry: false,
   });
+  const showInvoicesLoading = useDelayedLoading(invoicesQuery.isPending);
   const changePlan = useMutation({
     mutationFn: changeBillingPlan,
     onSuccess: async (result) => {
@@ -341,7 +382,6 @@ export default function BillingPage() {
     }
   };
 
-  if (query.isPending) return <BillingSkeleton />;
   if (query.isError) {
     return (
       <div className="mx-auto max-w-6xl space-y-8">
@@ -362,8 +402,9 @@ export default function BillingPage() {
     );
   }
 
+  const loading = query.isPending;
   const { currentPlan, availablePlans = [], period, usageByBot } = query.data || {};
-  if (!currentPlan) {
+  if (!loading && !currentPlan) {
     return (
       <div className="mx-auto max-w-6xl space-y-8">
         <PageHeader
@@ -378,7 +419,8 @@ export default function BillingPage() {
     );
   }
 
-  const pendingTargetPlan = currentPlan.pendingPlanChange
+  const plans = loading ? FALLBACK_PLANS : availablePlans;
+  const pendingTargetPlan = currentPlan?.pendingPlanChange
     ? availablePlans.find((plan) => plan.key === currentPlan.pendingPlanChange.planKey)
     : null;
   const paidInvoices = invoicesQuery.data?.filter(
@@ -393,73 +435,81 @@ export default function BillingPage() {
         title="Usage & Billing"
         description="Your plan and conversation usage this billing cycle."
         actions={
-          <div className="flex flex-wrap items-center gap-3">
-            {query.isFetching && (
-              <span role="status" className="text-[13px] text-muted-foreground">
-                Refreshing...
-              </span>
-            )}
-            {currentPlan.hasBillingPortal && (
-              <Button
-                type="button"
-                variant="secondary"
-                className="min-h-10"
-                onClick={manageBillingAccount}
-                disabled={pendingAction === "portal"}
-              >
-                {pendingAction === "portal" ? "Opening..." : "Manage billing"}
-                <ExternalLink className="size-4" aria-hidden="true" />
-              </Button>
-            )}
-          </div>
+          currentPlan ? (
+            <div className="flex flex-wrap items-center gap-3">
+              {query.isFetching && (
+                <span role="status" className="text-[13px] text-muted-foreground">
+                  Refreshing...
+                </span>
+              )}
+              {currentPlan.hasBillingPortal && (
+                <Button
+                  type="button"
+                  variant="secondary"
+                  className="min-h-10"
+                  onClick={manageBillingAccount}
+                  disabled={pendingAction === "portal"}
+                >
+                  {pendingAction === "portal" ? "Opening..." : "Manage billing"}
+                  <ExternalLink className="size-4" aria-hidden="true" />
+                </Button>
+              )}
+            </div>
+          ) : undefined
         }
       />
-      <Suspense fallback={null}>
-        <CheckoutSyncStatus currentPlan={currentPlan} />
-      </Suspense>
-      <CurrentPlan
-        plan={currentPlan}
-        period={period}
-        pendingTargetPlan={pendingTargetPlan}
-        pendingChange={changePlan.isPending && changePlan.variables === currentPlan.key}
-        onKeepCurrent={() => changePlan.mutate(currentPlan.key)}
-        onCancel={() => setConfirmation({ trigger: document.activeElement })}
-        onResume={() =>
-          runBillingAction(
-            "resume",
-            resumeBillingPlan,
-            "Your subscription will continue.",
-            (overview) =>
-              overview
-                ? {
-                    ...overview,
-                    currentPlan: {
-                      ...overview.currentPlan,
-                      cancelAtPeriodEnd: false,
-                    },
-                  }
-                : overview,
-          )
-        }
-        actionPending={pendingAction === "cancel" || pendingAction === "resume"}
-        upgradeDisabled={
-          !availablePlans.some(
-            (plan) => plan.canCheckout && plan.priceCents > currentPlan.priceCents,
-          )
-        }
-        onUpgrade={() => {
-          const plan = availablePlans.find(
-            (candidate) => candidate.canCheckout && candidate.priceCents > currentPlan.priceCents,
-          );
-          if (plan) setSelectedPlan({ ...plan, trigger: document.activeElement });
-        }}
-      />
+      {currentPlan ? (
+        <>
+          <Suspense fallback={null}>
+            <CheckoutSyncStatus currentPlan={currentPlan} />
+          </Suspense>
+          <CurrentPlan
+            plan={currentPlan}
+            period={period}
+            pendingTargetPlan={pendingTargetPlan}
+            pendingChange={changePlan.isPending && changePlan.variables === currentPlan.key}
+            onKeepCurrent={() => changePlan.mutate(currentPlan.key)}
+            onCancel={() => setConfirmation({ trigger: document.activeElement })}
+            onResume={() =>
+              runBillingAction(
+                "resume",
+                resumeBillingPlan,
+                "Your subscription will continue.",
+                (overview) =>
+                  overview
+                    ? {
+                        ...overview,
+                        currentPlan: {
+                          ...overview.currentPlan,
+                          cancelAtPeriodEnd: false,
+                        },
+                      }
+                    : overview,
+              )
+            }
+            actionPending={pendingAction === "cancel" || pendingAction === "resume"}
+            upgradeDisabled={
+              !availablePlans.some(
+                (plan) => plan.canCheckout && plan.priceCents > currentPlan.priceCents,
+              )
+            }
+            onUpgrade={() => {
+              const plan = availablePlans.find(
+                (candidate) => candidate.canCheckout && candidate.priceCents > currentPlan.priceCents,
+              );
+              if (plan) setSelectedPlan({ ...plan, trigger: document.activeElement });
+            }}
+          />
 
-      {numericFeature(currentPlan, "bots")?.used >= 2 && (
-        <UsageByBot
-          items={usageByBot}
-          conversationTotal={numericFeature(currentPlan, "conversations")?.used}
-        />
+          {numericFeature(currentPlan, "bots")?.used >= 2 && (
+            <UsageByBot
+              items={usageByBot}
+              conversationTotal={numericFeature(currentPlan, "conversations")?.used}
+            />
+          )}
+        </>
+      ) : (
+        <CurrentPlanPlaceholder />
       )}
 
       <section aria-labelledby="plans-heading" className="space-y-4">
@@ -472,11 +522,12 @@ export default function BillingPage() {
             switching to Free take effect at period end.
           </p>
         </div>
-        {availablePlans.length ? (
+        {plans.length ? (
           <PricingCards
             mode="dashboard"
-            plans={availablePlans}
+            plans={plans}
             currentPlan={currentPlan}
+            loading={loading}
             onSelectPlan={(plan) =>
               setSelectedPlan({ ...plan, trigger: document.activeElement })
             }
@@ -501,7 +552,8 @@ export default function BillingPage() {
         </div>
         <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
           <PaymentMethodCard
-            canManage={currentPlan.canManageSubscription}
+            canManage={currentPlan?.canManageSubscription}
+            loading={loading}
           />
           <Card className="min-w-0">
             <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
@@ -509,7 +561,7 @@ export default function BillingPage() {
                 <FileText className="size-4 text-primary" aria-hidden="true" />
                 <h3 className="text-base font-semibold">Invoices</h3>
               </div>
-              {currentPlan.hasBillingPortal && (
+              {currentPlan?.hasBillingPortal && (
                 <Button
                   type="button"
                   variant="ghost"
@@ -523,7 +575,9 @@ export default function BillingPage() {
               )}
             </div>
             {invoicesQuery.isPending ? (
-              <Skeleton className="h-24 rounded-lg" />
+              <div className="flex min-h-24 items-center justify-center" aria-busy="true">
+                <DelayedLoadingIndicator visible={showInvoicesLoading} />
+              </div>
             ) : invoicesQuery.isError ? (
               <EmptyState
                 title="Invoices unavailable"
@@ -575,7 +629,7 @@ export default function BillingPage() {
           </Card>
         </div>
       </section>
-      {selectedPlan && (
+      {selectedPlan && currentPlan && (
         <PlanChangeDialog
           plan={selectedPlan}
           currentPlan={currentPlan}
@@ -584,22 +638,24 @@ export default function BillingPage() {
           onConfirm={(plan) => changePlan.mutateAsync(plan.key)}
         />
       )}
-      <ConfirmCancellation
-        confirmation={confirmation}
-        plan={currentPlan}
-        onClose={() => setConfirmation(null)}
-        onConfirm={() => {
-          const selected = confirmation?.plan;
-          setConfirmation(null);
-          if (selected) changePlan.mutate(selected.key);
-          else
-            runBillingAction(
-              "cancel",
-              cancelBillingPlan,
-              "Cancellation scheduled for the end of this billing period.",
-            );
-        }}
-      />
+      {currentPlan && (
+        <ConfirmCancellation
+          confirmation={confirmation}
+          plan={currentPlan}
+          onClose={() => setConfirmation(null)}
+          onConfirm={() => {
+            const selected = confirmation?.plan;
+            setConfirmation(null);
+            if (selected) changePlan.mutate(selected.key);
+            else
+              runBillingAction(
+                "cancel",
+                cancelBillingPlan,
+                "Cancellation scheduled for the end of this billing period.",
+              );
+          }}
+        />
+      )}
     </div>
   );
 }

@@ -22,30 +22,38 @@ function DashboardFeatureRow({ feature }) {
   );
 }
 
-function DashboardPlanCard({ plan, currentPlan, onSelectPlan, pending, highestPrice }) {
-  const isCurrent = plan.key === currentPlan.key;
-  const isDowngrade = plan.priceCents < currentPlan.priceCents;
+function DashboardPlanCard({ plan, currentPlan, onSelectPlan, pending, highestPrice, loading }) {
+  const isCurrent = !loading && plan.key === currentPlan?.key;
+  const isDowngrade =
+    !loading && Boolean(currentPlan) && plan.priceCents < currentPlan.priceCents;
   const isPaidDowngrade = isDowngrade && plan.priceCents > 0;
   const scheduled =
-    currentPlan.pendingPlanChange?.planKey === plan.key ||
-    (plan.key === "free" && currentPlan.cancelAtPeriodEnd);
-  const paymentBlocked = ["past_due", "paused"].includes(currentPlan.subscriptionStatus);
-  const cancellationBlocksDowngrade = currentPlan.cancelAtPeriodEnd && isPaidDowngrade;
+    !loading &&
+    (currentPlan?.pendingPlanChange?.planKey === plan.key ||
+      (plan.key === "free" && currentPlan?.cancelAtPeriodEnd));
+  const paymentBlocked =
+    !loading && ["past_due", "paused"].includes(currentPlan?.subscriptionStatus);
+  const cancellationBlocksDowngrade =
+    !loading && currentPlan?.cancelAtPeriodEnd && isPaidDowngrade;
   const features = dashboardFeatures(plan);
   const featured = features.slice(0, 6);
-  const effectiveDate = billingDate(
-    currentPlan.pendingPlanChange?.effectiveAt || currentPlan.currentPeriodEnd,
-  );
+  const effectiveDate = loading
+    ? null
+    : billingDate(currentPlan?.pendingPlanChange?.effectiveAt || currentPlan?.currentPeriodEnd);
   const price = dashboardPrice(plan);
-  const action = isCurrent
-    ? "Current plan"
-    : plan.priceCents > currentPlan.priceCents
-      ? "Upgrade"
-      : plan.key === "free"
-        ? "Switch to Free"
-        : isDowngrade
-          ? "Downgrade"
-        : "Change plan";
+  const action = loading
+    ? plan.key === "free"
+      ? "Switch to Free"
+      : "Change plan"
+    : isCurrent
+      ? "Current plan"
+      : plan.priceCents > currentPlan.priceCents
+        ? "Upgrade"
+        : plan.key === "free"
+          ? "Switch to Free"
+          : isDowngrade
+            ? "Downgrade"
+            : "Change plan";
   const cardClassName =
     "flex min-w-0 flex-col rounded-xl border p-6 shadow-sm " +
     (isCurrent
@@ -83,7 +91,13 @@ function DashboardPlanCard({ plan, currentPlan, onSelectPlan, pending, highestPr
           <DashboardFeatureRow key={feature.key} feature={feature} />
         ))}
       </div>
-      {isCurrent ? (
+      {loading ? (
+        <div className="mt-7 space-y-2 text-center">
+          <Button type="button" variant="secondary" disabled className="min-h-10 w-full">
+            {action}
+          </Button>
+        </div>
+      ) : isCurrent ? (
         <p className="mt-7 flex min-h-10 items-center justify-center gap-2 text-sm font-medium text-primary">
           <Check className="size-4" aria-hidden="true" />
           Your current plan
@@ -137,6 +151,7 @@ export const PricingCards = memo(function PricingCards({
   currentPlan,
   onSelectPlan,
   pendingPlanKey,
+  loading = false,
 }) {
   if (mode === "dashboard") {
     return (
@@ -150,6 +165,7 @@ export const PricingCards = memo(function PricingCards({
               currentPlan={currentPlan}
               onSelectPlan={onSelectPlan}
               pending={pendingPlanKey === plan.key}
+              loading={loading}
             />
           ))}
         </div>

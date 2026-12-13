@@ -11,6 +11,8 @@ import {
   LoaderCircle,
 } from "lucide-react";
 import { Badge, Button, Card, EmptyState } from "@/components/ui";
+import useDelayedLoading from "../useDelayedLoading";
+import DelayedLoadingIndicator from "../DelayedLoadingIndicator";
 import {
   Dialog,
   DialogContent,
@@ -126,7 +128,9 @@ export function ConfirmCancellation({ confirmation, plan, onClose, onConfirm }) 
   );
 }
 
-export function PaymentMethodCard({ canManage }) {
+export function PaymentMethodCard({ canManage, loading = false }) {
+  const showLoading = useDelayedLoading(loading);
+
   return (
     <Card id="payment-method" className="min-w-0 space-y-4 self-start scroll-mt-6">
       <div className="flex items-center gap-3">
@@ -135,7 +139,11 @@ export function PaymentMethodCard({ canManage }) {
         </span>
         <h3 className="text-base font-semibold">Payment method</h3>
       </div>
-      {canManage ? (
+      {loading ? (
+        <div className="flex min-h-24 items-center justify-center" aria-busy="true">
+          <DelayedLoadingIndicator visible={showLoading} />
+        </div>
+      ) : canManage ? (
         <p className="text-sm leading-relaxed text-muted-foreground">
           Use Manage billing above to update your card and billing details in the secure billing portal.
         </p>

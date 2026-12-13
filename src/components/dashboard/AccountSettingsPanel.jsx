@@ -5,7 +5,9 @@ import Link from "next/link";
 import { Bell, KeyRound, Shield, Trash2, UserRound } from "lucide-react";
 import { toast } from "sonner";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { Button, Card, EmptyState, Input, Label, Skeleton, Switch } from "@/components/ui";
+import { Button, Card, EmptyState, Input, Label, Switch } from "@/components/ui";
+import useDelayedLoading from "./useDelayedLoading";
+import DelayedLoadingIndicator from "./DelayedLoadingIndicator";
 import { forgotPassword } from "@/lib/api/auth.api";
 import PasswordInput from "@/components/shared/PasswordInput";
 import PageHeader from "@/components/shared/PageHeader";
@@ -20,6 +22,32 @@ const sections = [
   { key: "api-keys", label: "API keys", icon: KeyRound },
   { key: "danger", label: "Danger zone", icon: Trash2 },
 ];
+
+function SettingsNav({ active, onChange }) {
+  return (
+    <nav
+      aria-label="Settings sections"
+      className="flex min-w-0 gap-2 overflow-x-auto pb-2 md:flex-col md:self-start md:overflow-visible md:pb-0"
+    >
+      {sections.map(({ key, label, icon: Icon }) => (
+        <a
+          key={key}
+          href={`#${key}`}
+          aria-current={active === key ? "page" : undefined}
+          onClick={(event) => {
+            event.preventDefault();
+            window.history.pushState(null, "", `#${key}`);
+            onChange(key);
+          }}
+          className={`flex shrink-0 items-center gap-2 rounded-full px-4 py-2.5 text-sm font-medium transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:rounded-lg ${active === key ? "bg-primary/10 text-primary" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}
+        >
+          <Icon className="size-4 shrink-0" aria-hidden="true" />
+          {label}
+        </a>
+      ))}
+    </nav>
+  );
+}
 const preferences = [
   {
     key: "newLead",
@@ -77,6 +105,7 @@ export default function AccountSettingsPanel({
   const [passwordSaving, setPasswordSaving] = useState(false);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState("");
+  const showLoading = useDelayedLoading(loading);
 
   useEffect(() => {
     const syncHash = () => {
@@ -169,12 +198,11 @@ export default function AccountSettingsPanel({
         description="Manage your account and notification preferences."
       />
       {loading ? (
-        <div
-          className="grid gap-6 md:grid-cols-[12rem_minmax(0,1fr)]"
-          aria-label="Loading account settings"
-        >
-          <Skeleton className="h-12 md:h-52" />
-          <Skeleton className="h-96" />
+        <div className="grid min-w-0 gap-6 md:grid-cols-[12rem_minmax(0,1fr)]">
+          <SettingsNav active={active} onChange={setActive} />
+          <Card className="flex min-h-96 items-center justify-center" aria-busy="true">
+            <DelayedLoadingIndicator visible={showLoading} />
+          </Card>
         </div>
       ) : error ? (
         <Card>
@@ -189,27 +217,7 @@ export default function AccountSettingsPanel({
         <EmptyState title="Account unavailable" body="Please retry loading your account." />
       ) : (
         <div className="grid min-w-0 gap-6 md:grid-cols-[12rem_minmax(0,1fr)]">
-          <nav
-            aria-label="Settings sections"
-            className="flex min-w-0 gap-2 overflow-x-auto pb-2 md:flex-col md:self-start md:overflow-visible md:pb-0"
-          >
-            {sections.map(({ key, label, icon: Icon }) => (
-              <a
-                key={key}
-                href={`#${key}`}
-                aria-current={active === key ? "page" : undefined}
-                onClick={(event) => {
-                  event.preventDefault();
-                  window.history.pushState(null, "", `#${key}`);
-                  setActive(key);
-                }}
-                className={`flex shrink-0 items-center gap-2 rounded-full px-4 py-2.5 text-sm font-medium transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:rounded-lg ${active === key ? "bg-primary/10 text-primary" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}
-              >
-                <Icon className="size-4 shrink-0" aria-hidden="true" />
-                {label}
-              </a>
-            ))}
-          </nav>
+          <SettingsNav active={active} onChange={setActive} />
           <div className="min-w-0">
             {active === "profile" && (
               <section aria-label="Profile" className="space-y-4">
@@ -264,7 +272,9 @@ export default function AccountSettingsPanel({
                     </div>
                     <div className="flex min-h-10 flex-wrap items-center justify-between gap-3 border-t pt-5">
                       {planLoading ? (
-                        <Skeleton className="h-5 w-28" />
+                        <p className="text-sm text-muted-foreground">
+                          Plan: <span className="font-medium text-foreground">—</span>
+                        </p>
                       ) : (
                         <p className="text-sm text-muted-foreground">
                           {planName ? (
@@ -470,10 +480,11 @@ export default function AccountSettingsPanel({
           </div>
         </div>
       )}
-      {editableSection && data && !loading && !error && (
+      {editableSection && !error && (
         <BotSaveBar
           dirty={dirty}
           saving={saving}
+          loading={loading || !data}
           invalid={!profileValid}
           onDiscard={() => {
             setDraft(null);
