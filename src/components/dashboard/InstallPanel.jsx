@@ -20,6 +20,7 @@ export default function InstallPanel({ selectedBotId }) {
     enabled: Boolean(selectedBotId),
     staleTime: 5 * 60 * 1000,
     refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
   });
   const safeBotId = (bot?.public_id || selectedBotId).replace(/[^a-zA-Z0-9_-]/g, "");
   const apiBase = (process.env.NEXT_PUBLIC_API_BASE_URL || "")

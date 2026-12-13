@@ -69,6 +69,8 @@ export default function ApiKeysSection({ planKey, planLoading }) {
     queryFn: ({ signal }) => listApiKeys(signal),
     enabled: !planLoading && !isFreePlan,
     staleTime: 30_000,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
     retry: false,
   });
   const showLoading = useDelayedLoading(planLoading || keysQuery.isPending);

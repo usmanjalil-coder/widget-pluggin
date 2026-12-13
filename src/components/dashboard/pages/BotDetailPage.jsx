@@ -7,7 +7,7 @@ import { toast } from "sonner";
 import { Skeleton } from "@/components/ui";
 import DeleteBotDialog from "../DeleteBotDialog";
 import PageHeader from "@/components/shared/PageHeader";
-import { deleteBot, getBots } from "@/lib/api/bots.api";
+import { deleteBot } from "@/lib/api/bots.api";
 import { useDashboard } from "../dashboard-context";
 import { botTabs } from "../dashboard-navigation";
 
@@ -22,7 +22,7 @@ const KnowledgePage = lazy(loadKnowledgePage);
 const InstallPanel = lazy(loadInstallPanel);
 
 export default function BotDetailPage({ botId }) {
-  const { selectedBot, setBots, setSelectedBotId } = useDashboard();
+  const { bots, selectedBot, setBots, setSelectedBotId } = useDashboard();
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const router = useRouter();
@@ -56,8 +56,10 @@ export default function BotDetailPage({ botId }) {
     setDeleting(true);
     try {
       await deleteBot(botId);
-      const nextBots = await getBots();
-      setBots(nextBots.map(({ public_id, id, name, status }) => ({ id: public_id ?? id, name, status })));
+      const nextBots = bots.filter(
+        (item) => String(item.public_id ?? item.id) !== String(botId),
+      );
+      setBots(nextBots);
       setSelectedBotId(nextBots[0]?.public_id ?? nextBots[0]?.id ?? "");
       toast("Bot deleted.");
       router.push("/dashboard/bots");

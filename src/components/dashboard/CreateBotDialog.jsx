@@ -15,7 +15,7 @@ import {
 import CharLimitInput from "@/components/shared/CharLimitInput";
 import BotPurposeField from "@/components/shared/BotPurposeField";
 import { TEXT_LIMITS } from "@/lib/limits";
-import { createBot, getBots } from "@/lib/api/bots.api";
+import { createBot } from "@/lib/api/bots.api";
 
 export default function CreateBotDialog({ createDialogOpen, setCreateDialogOpen, onCreated }) {
   const router = useRouter();
@@ -34,8 +34,7 @@ export default function CreateBotDialog({ createDialogOpen, setCreateDialogOpen,
 
     try {
       const created = await createBot({ name: newBotName.trim(), purpose });
-      const nextBots = await getBots();
-      onCreated(created, nextBots);
+      onCreated(created);
       setNewBotName("");
       setPurpose("support");
       setCreateDialogOpen(false);

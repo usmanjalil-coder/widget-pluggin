@@ -4,7 +4,7 @@ import { useCallback, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 import DeleteBotDialog from "../DeleteBotDialog";
-import { deleteBot, getBots, toggleBotStatus } from "@/lib/api/bots.api";
+import { deleteBot, toggleBotStatus } from "@/lib/api/bots.api";
 import BotsPanel from "../BotsPanel";
 import CreateBotDialog from "../CreateBotDialog";
 import { useDashboard } from "../dashboard-context";
@@ -16,7 +16,7 @@ const toBotOptions = (bots) =>
 
 export default function BotsPage() {
   const { selectedBotId, selectBot, setBots: setDashboardBots, setSelectedBotId } = useDashboard();
-  const botsResource = useBotsQuery({ refetchOnMount: "always" });
+  const botsResource = useBotsQuery();
   const {
     data: botsData,
     loading: botsLoading,
@@ -39,23 +39,30 @@ export default function BotsPage() {
     [fromQuery, router],
   );
   const onCreated = useCallback(
-    (created, nextBots) => {
-      setBots(nextBots);
-      setDashboardBots(toBotOptions(nextBots));
-      setSelectedBotId(created.public_id ?? created.id);
+    (created) => {
+      const createdId = created.public_id ?? created.id;
+      setBots((current) => [
+        { ...created, conversations_count: 0, leads_count: 0 },
+        ...(current ?? EMPTY_BOTS).filter(
+          (bot) => String(bot.public_id ?? bot.id) !== String(createdId),
+        ),
+      ]);
+      setSelectedBotId(createdId);
     },
-    [setBots, setDashboardBots, setSelectedBotId],
+    [setBots, setSelectedBotId],
   );
   const handleDelete = useCallback(async () => {
     if (!botToDelete) return;
 
+    const deletedId = botToDelete.public_id ?? botToDelete.id;
     setDeletingBot(true);
     try {
-      await deleteBot(botToDelete.public_id ?? botToDelete.id);
-      const nextBots = await getBots();
+      await deleteBot(deletedId);
+      const nextBots = bots.filter(
+        (item) => String(item.public_id ?? item.id) !== String(deletedId),
+      );
       setBots(nextBots);
-      setDashboardBots(toBotOptions(nextBots));
-      if (String(selectedBotId) === String(botToDelete.public_id ?? botToDelete.id)) {
+      if (String(selectedBotId) === String(deletedId)) {
         setSelectedBotId(nextBots[0]?.public_id ?? nextBots[0]?.id ?? "");
       }
       setBotToDelete(null);
@@ -65,7 +72,7 @@ export default function BotsPage() {
     } finally {
       setDeletingBot(false);
     }
-  }, [botToDelete, selectedBotId, setBots, setDashboardBots, setSelectedBotId]);
+  }, [botToDelete, bots, selectedBotId, setBots, setSelectedBotId]);
   const handleToggleStatus = useCallback(
     async (bot) => {
       try {
