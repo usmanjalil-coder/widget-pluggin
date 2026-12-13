@@ -7,6 +7,7 @@ import MarketingSession from "@/components/marketing/MarketingSession";
 import { BrandWordmark } from "@/components/marketing/BrandWordmark";
 import { brand } from "@/lib/brand";
 import { publishedNiches } from "@/content/niches";
+import { publishedPlatforms } from "@/content/platforms";
 import { CONTACT_EMAIL } from "@/config/constants";
 
 export const dynamic = "error";
@@ -51,6 +52,11 @@ export default function MarketingLayout({ children }) {
               <li>
                 <Link href="/wordpress-chatbot">WordPress chatbot</Link>
               </li>
+              {publishedPlatforms.map((platform) => (
+                <li key={platform.slug}>
+                  <Link href={`/${platform.slug}`}>{platform.platform} chatbot</Link>
+                </li>
+              ))}
               <li>
                 <Link href="/docs">Docs</Link>
               </li>

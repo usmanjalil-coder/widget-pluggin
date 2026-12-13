@@ -6,7 +6,6 @@ import {
   Globe,
   MessagesSquare,
   Palette,
-  SearchX,
   Check,
   Smile,
   Home,
@@ -71,11 +70,6 @@ const features = [
     title: "Conversation history",
     icon: MessagesSquare,
     description: "Review web chat bot conversations and follow up with visitors.",
-  },
-  {
-    title: "Unanswered question insights",
-    icon: SearchX,
-    description: "See which questions your content leaves unanswered.",
   },
 ];
 

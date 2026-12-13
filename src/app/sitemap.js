@@ -1,5 +1,6 @@
 import { publishedNiches } from "@/content/niches";
 import { publishedPosts } from "@/content/posts";
+import { publishedPlatforms } from "@/content/platforms";
 import { absoluteUrl, isProductionSite } from "@/lib/seo";
 
 // Content review dates, updated only when the corresponding page changes.
@@ -37,6 +38,10 @@ export default function sitemap() {
     ...publishedPosts.map((post) => ({
       url: absoluteUrl(`/blog/${post.slug}`),
       lastModified: post.updatedAt,
+    })),
+    ...publishedPlatforms.map((platform) => ({
+      url: absoluteUrl(`/${platform.slug}`),
+      lastModified: platform.updatedAt,
     })),
   ];
 }

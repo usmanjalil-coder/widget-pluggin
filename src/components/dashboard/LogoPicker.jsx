@@ -22,6 +22,7 @@ function LocalLogoPreview({ file }) {
 export default function LogoPicker({ value = "", file, onFileChange, onUrlChange }) {
   const [choice, setChoice] = useState(null);
   const [error, setError] = useState("");
+  const fileInput = useRef(null);
   const mode = file ? "upload" : choice || (!value || value.includes("/bot-logos/") ? "upload" : "link");
   const source = dashboardAvatarUrl(value);
 
@@ -42,6 +43,7 @@ export default function LogoPicker({ value = "", file, onFileChange, onUrlChange
             onClick={() => {
               setChoice(key);
               setError("");
+              if (key === "upload") fileInput.current?.click();
               if (key === "link") onFileChange(null);
             }}
           >
@@ -49,39 +51,40 @@ export default function LogoPicker({ value = "", file, onFileChange, onUrlChange
             {label}
           </Button>
         ))}
+        {mode === "upload" && file && (
+          <span className="min-w-0 self-center break-all text-sm">{file.name}</span>
+        )}
       </div>
+      <Input
+        ref={fileInput}
+        id="appearance-logo-file"
+        type="file"
+        className="hidden"
+        tabIndex={-1}
+        aria-hidden="true"
+        accept="image/png,image/jpeg,image/webp"
+        onChange={(event) => {
+          const next = event.target.files?.[0];
+          event.target.value = "";
+          if (!next) return;
+          if (!["image/png", "image/jpeg", "image/webp"].includes(next.type)) {
+            setError("Choose a PNG, JPG or WebP image.");
+            return;
+          }
+          if (next.size > 2 * 1024 * 1024) {
+            setError("Choose an image smaller than 2 MB.");
+            return;
+          }
+          setError("");
+          onFileChange(next);
+        }}
+      />
       {mode === "upload" ? (
         <div className="space-y-2">
-          <Label htmlFor="appearance-logo-file">Choose logo image</Label>
-          <Input
-            id="appearance-logo-file"
-            type="file"
-            accept="image/png,image/jpeg,image/webp"
-            aria-invalid={Boolean(error)}
-            aria-describedby={
-              error ? "appearance-logo-error appearance-logo-help" : "appearance-logo-help"
-            }
-            onChange={(event) => {
-              const next = event.target.files?.[0];
-              event.target.value = "";
-              if (!next) return;
-              if (!["image/png", "image/jpeg", "image/webp"].includes(next.type)) {
-                setError("Choose a PNG, JPG or WebP image.");
-                return;
-              }
-              if (next.size > 2 * 1024 * 1024) {
-                setError("Choose an image smaller than 2 MB.");
-                return;
-              }
-              setError("");
-              onFileChange(next);
-            }}
-          />
           <p id="appearance-logo-help" className="text-xs text-muted-foreground">
             PNG, JPG or WebP. Maximum 2 MB and 2048 × 2048 pixels. Your upload replaces the logo
             link when you save.
           </p>
-          {file && <p className="break-all text-sm">{file.name} · Ready to save</p>}
         </div>
       ) : (
         <CharLimitInput

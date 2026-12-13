@@ -17,8 +17,8 @@ const MarketingMobileMenu = dynamic(() => import("./MarketingMobileMenu"), { ssr
 
 const navigation = [
   { href: "/#features", label: "Features" },
-  { href: "/#how-it-works", label: "How it works" },
   { href: "/pricing", label: "Pricing" },
+  { href: "/docs", label: "Docs" },
   { href: "/blog", label: "Blog" },
   { href: "/#faq", label: "FAQ" },
 ];
