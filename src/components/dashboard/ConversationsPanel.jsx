@@ -147,7 +147,7 @@ function Transcript({
               >
                 {message.role === "assistant" ? <AssistantMessage text={message.text} /> : <p>{message.text}</p>}
                 <p
-                  className={`mt-1 text-[11px] ${message.role === "user" ? "text-primary-foreground" : "text-muted-foreground"}`}
+                  className={`mt-1 text-xs ${message.role === "user" ? "text-primary-foreground" : "text-muted-foreground"}`}
                 >
                   {new Date(message.time).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
                 </p>

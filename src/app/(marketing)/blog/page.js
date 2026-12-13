@@ -41,7 +41,7 @@ export default function BlogPage() {
         <h1 className="mt-4 text-4xl font-semibold text-foreground sm:text-5xl">
           Practical guides for small business websites
         </h1>
-        <p className="mt-6 text-lg leading-8 text-muted-foreground">
+        <p className="mt-6 text-base leading-[1.6] text-muted-foreground">
           Learn how to answer visitor questions and handle inquiries. Explore{" "}
           <Link href="/solutions" className="text-primary">
             solutions by industry
@@ -64,12 +64,12 @@ export default function BlogPage() {
               <time dateTime={post.publishedAt}>{formatDate(post.publishedAt)}</time> ·{" "}
               {readingMinutes(post)} min read
             </p>
-            <h2 className="mt-3 text-xl font-semibold text-foreground">
+            <h2 className="mt-3 text-3xl font-semibold text-foreground">
               <Link href={`/blog/${post.slug}`} className="hover:text-primary">
                 {post.title}
               </Link>
             </h2>
-            <p className="mt-3 text-sm leading-7 text-muted-foreground">{post.excerpt}</p>
+            <p className="mt-3 text-sm leading-[1.5] text-muted-foreground">{post.excerpt}</p>
             <Link
               href={`/blog/${post.slug}`}
               className="mt-5 inline-flex font-semibold text-primary"

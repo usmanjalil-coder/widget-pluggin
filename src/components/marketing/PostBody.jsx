@@ -50,7 +50,7 @@ export function PostBody({ blocks }) {
   const ids = buildHeadingIds(blocks);
 
   return (
-    <div className="space-y-5 text-base leading-8 text-muted-foreground">
+    <div className="space-y-5 text-base leading-[1.6] text-muted-foreground">
       {blocks.map((block, index) => {
         if (block.type === "h2")
           return (
@@ -67,7 +67,7 @@ export function PostBody({ blocks }) {
             <h3
               key={index}
               id={ids[index]}
-              className="scroll-mt-24 pt-4 text-xl font-semibold text-foreground"
+              className="scroll-mt-24 pt-4 text-xl font-semibold text-foreground sm:text-2xl"
             >
               {block.text}
             </h3>

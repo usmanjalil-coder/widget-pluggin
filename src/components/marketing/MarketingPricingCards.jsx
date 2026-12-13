@@ -17,11 +17,11 @@ function PlanCard({ plan, showAdditionalFeatures }) {
       className="flex min-w-0 flex-col rounded-xl border border-border bg-card p-6 shadow-sm"
     >
       <div className="flex items-center justify-between gap-3">
-        <h3 className="text-xl font-semibold text-foreground">{plan.name}</h3>
+        <h3 className="text-xl font-semibold text-foreground sm:text-2xl">{plan.name}</h3>
         {plan.key === "starter" && <span className="rounded-full bg-accent px-2 py-1 text-xs font-medium text-primary">Most popular</span>}
       </div>
       {plan.description && (
-        <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{plan.description}</p>
+        <p className="mt-3 text-[15px] leading-[1.6] text-muted-foreground">{plan.description}</p>
       )}
       <div className="mt-5 flex flex-wrap items-end gap-2">
         {price && <span className="text-4xl font-semibold text-foreground">{price}</span>}
@@ -64,7 +64,7 @@ export function MarketingPricingCards({ plans, showAdditionalFeatures = true }) 
 function DashboardFeatureRow({ feature }) {
   const { text, enabled } = featureDisplay(feature);
   return (
-    <div className="flex items-start gap-2 text-sm">
+    <div className="flex items-start gap-2 text-sm leading-[1.5]">
       {enabled ? (
         <Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
       ) : (
@@ -86,7 +86,7 @@ export function PricingComparison({ plans }) {
 
   return (
     <section className="mt-20">
-      <h2 className="text-2xl font-semibold text-foreground">Compare plan limits</h2>
+      <h2 className="text-3xl font-semibold text-foreground">Compare plan limits</h2>
       <div className="mt-6 overflow-x-auto rounded-xl border border-border bg-card">
         <table className="w-full min-w-[620px] text-left text-sm">
           <thead className="border-b bg-muted/30">

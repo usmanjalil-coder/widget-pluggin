@@ -26,12 +26,12 @@ export function UseCaseTabs({ items }) {
             className="col-start-1 row-start-1 grid content-start items-start gap-3 rounded-xl border border-border bg-card p-3 shadow-sm data-[state=inactive]:invisible md:grid-cols-[1fr_2fr]">
             <div>
               <span className="text-primary">{item.icon}</span>
-              <h3 className="mt-2 text-lg font-semibold">{item.label}</h3>
-              <p className="mt-2 text-sm text-muted-foreground">{item.description}</p>
+              <h3 className="mt-2 text-xl font-semibold sm:text-2xl">{item.label}</h3>
+              <p className="mt-2 text-[15px] leading-[1.6] text-muted-foreground">{item.description}</p>
             </div>
             <div className="space-y-2 rounded-xl bg-muted/30 p-3">
               {item.questions.map((question, index) => (
-                <div key={question} className="space-y-1.5 text-sm">
+                <div key={question} className="space-y-1.5 text-[15px]">
                   <p className="ml-auto w-fit max-w-[90%] rounded-xl bg-primary px-3 py-2 text-primary-foreground">{question}</p>
                   <p className="w-fit max-w-[90%] rounded-xl bg-muted px-3 py-2">{answers[item.label][index]}</p>
                 </div>

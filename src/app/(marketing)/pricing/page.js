@@ -27,16 +27,16 @@ export default function PricingPage() {
         <p className="text-sm font-medium uppercase tracking-[0.16em] text-muted-foreground">
           Pricing
         </p>
-        <h1 className="mt-3 text-4xl font-semibold text-foreground">
+        <h1 className="mt-3 text-4xl font-semibold text-foreground sm:text-5xl">
           Choose a plan that fits your traffic
         </h1>
-        <p className="mt-4 text-lg text-muted-foreground">
+        <p className="mt-4 text-base leading-[1.6] text-muted-foreground">
           Simple tiers with a clear monthly cap and no hidden fees.
         </p>
       </div>
 
       <section className="mt-10" aria-labelledby="plans-heading">
-        <h2 id="plans-heading" className="text-2xl font-semibold">
+        <h2 id="plans-heading" className="text-3xl font-semibold">
           Monthly plans
         </h2>
         <MarketingPlans compare />
@@ -63,7 +63,7 @@ export default function PricingPage() {
         .
       </p>
       <section className="mx-auto mt-20 max-w-4xl">
-        <h2 className="text-center text-2xl font-semibold text-foreground">
+        <h2 className="text-center text-3xl font-semibold text-foreground">
           Frequently asked questions
         </h2>
         <div className="mt-6">

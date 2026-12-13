@@ -68,7 +68,7 @@ export default function WordPressPage() {
         <h1 className="mt-4 text-4xl font-semibold leading-tight sm:text-5xl">
           Add an AI chatbot to <span className="text-highlight">WordPress</span>
         </h1>
-        <p className="mt-6 text-lg leading-8 text-muted-foreground">
+        <p className="mt-6 text-base leading-[1.6] text-muted-foreground">
           A WordPress chatbot answers visitor questions from your content and captures leads while
           your team is away. Install Tellvira with one snippet, without a dedicated chatbot plugin
           to maintain.
@@ -88,7 +88,7 @@ export default function WordPressPage() {
       </div>
       <section className="mt-16 max-w-3xl">
         <h2 className="text-3xl font-semibold">A snippet that works with your theme</h2>
-        <p className="mt-5 leading-8 text-muted-foreground">
+        <p className="mt-5 text-[15px] leading-[1.6] text-muted-foreground">
           Tellvira runs as a hosted website widget. There is no dedicated WordPress chatbot plugin
           to update or run on your server. It works independently of your theme when custom scripts
           are allowed. The widget still uses browser resources, so check your pages after
@@ -100,10 +100,10 @@ export default function WordPressPage() {
         <ol className="mt-8 grid gap-5 md:grid-cols-2">
           {steps.map((step, index) => (
             <li key={step.title} className="rounded-xl border border-border bg-card p-6 shadow-sm">
-              <h3 className="text-lg font-semibold">
+              <h3 className="text-xl font-semibold sm:text-2xl">
                 {index + 1}. {step.title}
               </h3>
-              <p className="mt-3 text-sm leading-7 text-muted-foreground">{step.text}</p>
+              <p className="mt-3 text-[15px] leading-[1.6] text-muted-foreground">{step.text}</p>
             </li>
           ))}
         </ol>
@@ -111,7 +111,7 @@ export default function WordPressPage() {
           <InstallExample />
         </div>
       </section>
-      <p className="mt-8 text-sm leading-7 text-muted-foreground">
+      <p className="mt-8 text-[15px] leading-[1.6] text-muted-foreground">
         For platform-specific installation details, read our{" "}
         <Link href="/blog/how-to-add-an-ai-chatbot-to-wordpress-or-shopify" className="text-primary">
           WordPress and Shopify installation guide
@@ -123,7 +123,7 @@ export default function WordPressPage() {
           <FaqAccordion items={faq} />
         </div>
       </section>
-      <p className="mt-10 text-muted-foreground">
+      <p className="mt-10 text-[15px] leading-[1.6] text-muted-foreground">
         Need help adding the snippet?{" "}
         <Link href="/contact" className="text-primary">
           Contact Tellvira

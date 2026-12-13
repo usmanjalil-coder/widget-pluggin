@@ -33,7 +33,7 @@ export default function MarketingLayout({ children }) {
             </p>
           </div>
           <div>
-            <h2 className="text-sm font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+            <h2 className="text-base font-semibold uppercase tracking-[0.14em] text-muted-foreground">
               Product
             </h2>
             <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
@@ -63,7 +63,7 @@ export default function MarketingLayout({ children }) {
             </ul>
           </div>
           <div>
-            <h2 className="text-sm font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+            <h2 className="text-base font-semibold uppercase tracking-[0.14em] text-muted-foreground">
               Company
             </h2>
             <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
@@ -87,7 +87,7 @@ export default function MarketingLayout({ children }) {
             </ul>
           </div>
           <div>
-            <h2 className="text-sm font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+            <h2 className="text-base font-semibold uppercase tracking-[0.14em] text-muted-foreground">
               Legal
             </h2>
             <ul className="mt-3 space-y-2 text-sm text-muted-foreground">

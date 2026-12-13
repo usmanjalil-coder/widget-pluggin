@@ -30,7 +30,7 @@ export function FaqAccordion({ items = homeFaq }) {
             forceMount
             hidden={expanded !== `faq-${index}`}
             data-faq-answer
-            className="text-sm leading-6 text-muted-foreground"
+            className="text-base leading-[1.6] text-muted-foreground"
           >
             {answer}
           </AccordionContent>

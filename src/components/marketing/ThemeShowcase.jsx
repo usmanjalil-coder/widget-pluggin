@@ -64,7 +64,7 @@ export const ThemeShowcase = memo(function ThemeShowcase() {
         </div>
         <div className="mt-3 flex items-center gap-3">
           <Input type="color" value={validColor ? primaryColor : brandColors.lightPrimary} onChange={handleColorChange} className="h-12 w-16 cursor-pointer rounded-xl border border-border bg-card p-1" />
-          <Input type="text" value={primaryColor} onChange={handleColorChange} maxLength={7} aria-invalid={!validColor} className="w-full rounded-xl border border-border bg-card px-3 py-2.5 text-sm text-foreground" aria-label="Primary color" />
+          <Input type="text" value={primaryColor} onChange={handleColorChange} maxLength={7} aria-invalid={!validColor} className="w-full rounded-xl border border-border bg-card px-3 py-2.5 text-foreground" aria-label="Primary color" />
         </div>
         {!validColor && <p className="mt-2 text-xs text-destructive">Enter a six-digit hex color, such as #4F46E5.</p>}
         <div className="mt-5">
@@ -75,7 +75,7 @@ export const ThemeShowcase = memo(function ThemeShowcase() {
           </div>
         </div>
         <Label className="mt-5 block text-sm font-medium text-foreground">Greeting</Label>
-        <Textarea value={greeting} onChange={handleGreetingChange} rows={3} className="mt-3 w-full rounded-xl border border-border bg-card px-3 py-2.5 text-sm text-foreground" />
+        <Textarea value={greeting} onChange={handleGreetingChange} rows={3} className="mt-3 w-full rounded-xl border border-border bg-card px-3 py-2.5 text-foreground" />
       </div>
       <div className="min-h-[420px] rounded-xl border border-border bg-muted p-3 shadow-sm">
         <AppearancePreview compact botId="demo-customization" config={previewConfig} />

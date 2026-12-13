@@ -21,10 +21,10 @@ export default function SolutionsPage() {
       />
       <div className="max-w-2xl">
         <p className="text-sm font-medium uppercase tracking-[0.16em] text-primary">Solutions</p>
-        <h1 className="mt-3 text-4xl font-semibold text-foreground">
+        <h1 className="mt-3 text-4xl font-semibold text-foreground sm:text-5xl">
           AI chatbot solutions by industry
         </h1>
-        <p className="mt-4 text-lg text-muted-foreground">
+        <p className="mt-4 text-base leading-[1.6] text-muted-foreground">
           See how a website assistant can answer routine questions and pass inquiries to your team.
           {" "}Explore <Link href="/pricing" className="text-primary">AI chatbot pricing</Link>
           {" "}or <Link href="/contact" className="text-primary">contact Tellvira</Link> for help.
@@ -36,8 +36,8 @@ export default function SolutionsPage() {
             key={niche.slug}
             className="rounded-xl border border-border bg-card p-6 shadow-sm"
           >
-            <h2 className="text-xl font-semibold text-foreground">{niche.name}</h2>
-            <p className="mt-3 text-sm leading-7 text-muted-foreground">{niche.summary || niche.intro}</p>
+            <h2 className="text-3xl font-semibold text-foreground">{niche.name}</h2>
+            <p className="mt-3 text-[15px] leading-[1.6] text-muted-foreground">{niche.summary || niche.intro}</p>
             <Link
               href={`/solutions/${niche.slug}`}
               className="mt-6 inline-flex text-sm font-semibold text-primary underline-offset-4 hover:underline"
@@ -47,7 +47,7 @@ export default function SolutionsPage() {
           </article>
         ))}
       </div>
-      <p className="mt-8 text-sm text-muted-foreground">Also works for salons and online stores: answer service or policy questions from your content and pass inquiries to your team.</p>
+      <p className="mt-8 text-[15px] leading-[1.6] text-muted-foreground">Also works for salons and online stores: answer service or policy questions from your content and pass inquiries to your team.</p>
     </main>
   );
 }

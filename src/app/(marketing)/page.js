@@ -147,10 +147,10 @@ export default function MarketingHome() {
       <section className="mx-auto flex h-auto min-h-0 max-w-7xl items-center px-4 pb-2 pt-12 text-foreground sm:px-6">
         <div className="grid w-full min-w-0 items-center gap-10 lg:grid-cols-[1.05fr_0.95fr]">
           <div className="min-w-0">
-            <h1 className="max-w-xl text-4xl font-semibold leading-tight text-foreground sm:text-5xl lg:text-6xl">
+            <h1 className="max-w-xl text-4xl font-semibold leading-tight text-foreground sm:text-5xl lg:text-[3.5rem]">
               AI chatbot for <span className="text-highlight">your website</span>
             </h1>
-            <p className="mt-6 max-w-xl text-lg text-muted-foreground">
+            <p className="mt-6 max-w-xl text-base leading-[1.6] text-muted-foreground">
               An AI chatbot for small businesses that answers visitor questions 24/7 from your content and captures leads. Add it to your website with one script tag.
             </p>
             <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
@@ -192,10 +192,10 @@ export default function MarketingHome() {
                 {index + 1}
               </span>
               <div className="mb-4 min-w-0 md:h-44 lg:h-36"><step.Visual /></div>
-              <h3 className="text-xl font-semibold text-foreground md:min-h-[2lh] xl:min-h-0">
+              <h3 className="text-xl font-semibold text-foreground md:min-h-[2lh] xl:min-h-0 sm:text-2xl">
                 <span className="sr-only">Step {index + 1}. </span>{step.title}
               </h3>
-              <p className="mt-3 text-sm leading-6 text-muted-foreground">{step.text}</p>
+              <p className="mt-3 text-[15px] leading-[1.6] text-muted-foreground">{step.text}</p>
             </div>
           ))}
         </div>
@@ -211,8 +211,8 @@ export default function MarketingHome() {
             {features.map(({ title, description, icon: Icon }) => (
               <article key={title} className="rounded-xl border border-border bg-card p-5 shadow-sm">
                 <Icon className="size-5 text-primary" aria-hidden="true" />
-                <h3 className="mt-3 font-semibold">{title}</h3>
-                <p className="mt-1 text-sm text-muted-foreground">{description}</p>
+                <h3 className="mt-3 text-xl font-semibold sm:text-2xl">{title}</h3>
+                <p className="mt-1 text-[15px] leading-[1.6] text-muted-foreground">{description}</p>
               </article>
             ))}
           </div>

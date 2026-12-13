@@ -22,7 +22,7 @@ button {
 .cb-root {
   font-family: var(--cb-font);
   color: var(--cb-text);
-  line-height: 1.4;
+  line-height: 1.5;
 }
 :host(.cb-embedded-host) { position: absolute; inset: 0; display: block; container-type: size; }
 .cb-embedded { position: absolute; bottom: calc(16px + var(--cb-offset-y, 0px)); right: calc(16px + var(--cb-offset-x, 0px)); }
@@ -126,7 +126,7 @@ button {
   background: var(--cb-bg);
   color: var(--cb-text);
   box-shadow: 0 5px 18px rgba(15, 23, 42, .13);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 500;
   white-space: nowrap;
 }
@@ -270,10 +270,10 @@ button {
   align-items: center;
   gap: 5px;
   margin-top: 2px;
-  font-size: 11px;
+  font-size: 12px;
   flex-wrap: wrap;
 }
-.cb-reply-time { margin-top: 2px; font-size: 11px; line-height: 1.5; }
+.cb-reply-time { margin-top: 2px; font-size: 12px; line-height: 1.5; }
 .cb-online {
   width: 7px;
   height: 7px;
@@ -341,7 +341,7 @@ button {
   border-radius: 50%;
   background: var(--cb-primary);
   color: var(--cb-on-primary);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 600;
   margin-top: 8px;
 }
@@ -368,7 +368,7 @@ button {
   background: var(--cb-bg);
   color: var(--cb-text);
   box-shadow: 0 1px 1px rgba(15, 23, 42, .025);
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.5;
   overflow-wrap: anywhere;
 }
@@ -402,12 +402,13 @@ button {
   border-radius: 50%;
   background: var(--cb-danger);
   color: white;
-  font-size: 11px;
+  font-size: 12px;
+  line-height: 1;
   font-weight: 700;
 }
 .cb-error-text { overflow-wrap: anywhere; }
 .cb-timestamp {
-  display: block; padding: 4px 2px 0; color: var(--cb-muted); font-size: 11px;
+  display: block; padding: 4px 2px 0; color: var(--cb-muted); font-size: 12px;
 }
 .cb-user-row .cb-timestamp {
   text-align: right;
@@ -475,7 +476,7 @@ button {
   padding: 5px 9px;
   color: var(--cb-text);
   background: var(--cb-bg);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 500;
   transition:
     background .15s,
@@ -487,7 +488,7 @@ button {
   background: var(--cb-primary);
   transform: translateY(-1px);
 }
-.cb-counter { flex: none; color: var(--cb-muted); font-size: 10px; padding-bottom: 7px; }
+.cb-counter { flex: none; color: var(--cb-muted); font-size: 12px; padding-bottom: 7px; }
 .cb-counter-limit { color: var(--cb-danger); }
 .cb-usage {
   flex: none;
@@ -495,7 +496,7 @@ button {
   color: var(--cb-muted);
   background: var(--cb-bg);
   text-align: right;
-  font-size: 10px;
+  font-size: 12px;
 }
 .cb-usage-limit { color: var(--cb-danger); font-weight: 600; }
 .cb-limit-notice {
@@ -519,7 +520,7 @@ button {
   padding: 6px 9px;
   color: var(--cb-on-primary);
   background: var(--cb-primary);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
 }
 .cb-compose {
@@ -592,7 +593,7 @@ button {
   align-items: center;
   justify-content: center;
   gap: 5px;
-  font-size: 11px;
+  font-size: 12px;
 }
 .cb-footer a { color: inherit; text-decoration: underline; }
 .cb-form button:disabled { cursor: wait; }
@@ -644,7 +645,7 @@ button {
   color: var(--cb-danger);
 }
 .cb-field-error {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 400;
 }
 .cb-form input {
@@ -762,6 +763,11 @@ button {
   .cb-form,
   .cb-form-success {
     margin-left: 0;
+  }
+}
+@media (max-width: 767px) {
+  .cb-input {
+    font-size: 16px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

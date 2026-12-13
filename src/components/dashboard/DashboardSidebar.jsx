@@ -74,7 +74,7 @@ function DashboardSidebar({
       <nav className="flex-1 space-y-7 px-3" aria-label="Main navigation">
         {["Menu", "Manage"].map((group) => (
           <div key={group} className="space-y-1">
-            <p className="px-3 pb-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+            <p className="px-3 pb-2 text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">
               {group}
             </p>
             {navItems

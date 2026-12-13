@@ -59,7 +59,7 @@ export default async function PlatformPage({ params }) {
           <span className="text-highlight">{platform.highlight}</span>
           {afterHighlight}
         </h1>
-        <p className="mt-6 text-lg leading-8 text-muted-foreground">{platform.intro}</p>
+        <p className="mt-6 text-base leading-[1.6] text-muted-foreground">{platform.intro}</p>
         <div className="mt-8 flex flex-wrap gap-4">
           <MarketingAuthCta
             loggedOutLabel="Start free"
@@ -81,8 +81,8 @@ export default async function PlatformPage({ params }) {
         <ul className="mt-8 grid gap-5 md:grid-cols-3">
           {platform.painPoints.map((point) => (
             <li key={point.title} className="rounded-xl border border-border bg-card p-6 shadow-sm">
-              <h3 className="text-lg font-semibold">{point.title}</h3>
-              <p className="mt-3 text-sm leading-7 text-muted-foreground">{point.body}</p>
+              <h3 className="text-xl font-semibold sm:text-2xl">{point.title}</h3>
+              <p className="mt-3 text-[15px] leading-[1.6] text-muted-foreground">{point.body}</p>
             </li>
           ))}
         </ul>
@@ -95,8 +95,8 @@ export default async function PlatformPage({ params }) {
         <ul className="mt-8 grid gap-5 md:grid-cols-3">
           {platform.useCases.map((useCase) => (
             <li key={useCase.title} className="rounded-xl border border-border bg-card p-6 shadow-sm">
-              <h3 className="text-lg font-semibold">{useCase.title}</h3>
-              <p className="mt-3 text-sm leading-7 text-muted-foreground">{useCase.body}</p>
+              <h3 className="text-xl font-semibold sm:text-2xl">{useCase.title}</h3>
+              <p className="mt-3 text-[15px] leading-[1.6] text-muted-foreground">{useCase.body}</p>
             </li>
           ))}
         </ul>
@@ -109,10 +109,10 @@ export default async function PlatformPage({ params }) {
         <ol className="mt-8 grid gap-5 md:grid-cols-3">
           {platform.howItWorks.map((step, index) => (
             <li key={step.title} className="rounded-xl border border-border bg-card p-6 shadow-sm">
-              <h3 className="text-lg font-semibold">
+              <h3 className="text-xl font-semibold sm:text-2xl">
                 {index + 1}. {step.title}
               </h3>
-              <p className="mt-3 text-sm leading-7 text-muted-foreground">{step.body}</p>
+              <p className="mt-3 text-[15px] leading-[1.6] text-muted-foreground">{step.body}</p>
             </li>
           ))}
         </ol>
@@ -128,7 +128,7 @@ export default async function PlatformPage({ params }) {
             {platform.sampleConversation.map((message, index) => (
               <div
                 key={`${message.from}-${index}`}
-                className={`max-w-[88%] rounded-2xl px-4 py-3 text-sm leading-6 ${
+                className={`max-w-[88%] rounded-2xl px-4 py-3 text-[15px] leading-[1.6] ${
                   message.from === "visitor"
                     ? "ml-auto bg-primary text-primary-foreground"
                     : "bg-card text-foreground"
@@ -141,7 +141,7 @@ export default async function PlatformPage({ params }) {
         </div>
         <div>
           <h2 className="text-3xl font-semibold">Knowledge to add</h2>
-          <ul className="mt-6 list-disc space-y-3 pl-5 text-sm leading-7 text-muted-foreground">
+          <ul className="mt-6 list-disc space-y-3 pl-5 text-[15px] leading-[1.6] text-muted-foreground">
             {platform.knowledgeChecklist.map((item) => (
               <li key={item}>{item}</li>
             ))}
@@ -150,8 +150,8 @@ export default async function PlatformPage({ params }) {
       </section>
 
       <aside className="mt-12 rounded-xl border border-border bg-muted/30 p-6">
-        <h2 className="text-lg font-semibold">A note before you install</h2>
-        <p className="mt-2 text-sm leading-7 text-muted-foreground">{platform.safetyNote}</p>
+        <h2 className="text-3xl font-semibold">A note before you install</h2>
+        <p className="mt-2 text-[15px] leading-[1.6] text-muted-foreground">{platform.safetyNote}</p>
       </aside>
 
       <section className="mt-16 max-w-4xl" aria-labelledby="faq-heading">
@@ -165,7 +165,7 @@ export default async function PlatformPage({ params }) {
 
       {relatedPlatforms.length > 0 && (
         <nav className="mt-16" aria-label="Related platform chatbot pages">
-          <h2 className="text-2xl font-semibold">Chatbots for other platforms</h2>
+          <h2 className="text-3xl font-semibold">Chatbots for other platforms</h2>
           <ul className="mt-4 flex flex-wrap gap-3">
             {relatedPlatforms.map((related) => (
               <li key={related.slug}>
@@ -183,7 +183,7 @@ export default async function PlatformPage({ params }) {
 
       <section className="mt-16 rounded-2xl bg-foreground px-6 py-10 text-center text-background sm:px-10">
         <h2 className="text-3xl font-semibold">Add Tellvira to your {platform.platform} site</h2>
-        <p className="mx-auto mt-3 max-w-2xl text-sm leading-7 text-background/75">
+        <p className="mx-auto mt-3 max-w-2xl text-[15px] leading-[1.6] text-background/75">
           Set up your knowledge base, appearance, and allowed domains, then add the widget to your
           site.
         </p>

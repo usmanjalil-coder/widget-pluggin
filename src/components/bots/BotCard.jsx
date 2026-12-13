@@ -167,7 +167,7 @@ function BotCard({ bot, current, onSwitch, onDelete, onToggleStatus }) {
               {statusLoading ? "Updating..." : isActive ? "Active" : "Paused"}
             </span>
             {bot?.last_activity && (
-              <span className="block truncate text-[11px] text-muted-foreground">
+              <span className="block truncate text-xs text-muted-foreground">
                 Last active {relativeTime(bot.last_activity)}
               </span>
             )}
