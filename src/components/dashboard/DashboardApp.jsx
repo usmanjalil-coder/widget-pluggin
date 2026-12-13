@@ -14,8 +14,10 @@ import { DashboardContext } from "./dashboard-context";
 import { botTabs, dashboardPages } from "./dashboard-navigation";
 import useBotsQuery from "./useBotsQuery";
 import useAccount from "./useAccount";
+import { LAST_BOT_STORAGE_KEY } from "@/lib/auth-storage";
 
 const EMPTY_BOTS = [];
+const botIdOf = (bot) => String(bot.public_id ?? bot.id);
 
 // Shared chrome only. Route content is supplied by Next.js through children.
 export default function DashboardApp({ children }) {
@@ -32,13 +34,17 @@ export default function DashboardApp({ children }) {
   const closeHandlers = useMobileMenuClose(mobileNavOpen, setMobileNavOpen, 1024, searchParams.toString());
   const navigationGuard = useRef(null);
   const routeBotId = typeof params.id === "string" ? params.id : "";
-  const selectedBotId =
-    routeBotId ||
-    (bots.some((bot) => String(bot.public_id ?? bot.id) === String(storedBotId))
+  const storedBotInList = bots.some((bot) => botIdOf(bot) === String(storedBotId));
+  const firstBotId = bots.length ? botIdOf(bots[0]) : "";
+  // The route param and the last selection are known before /bots resolves, so
+  // per-bot pages can start their queries in parallel with the bots request.
+  const selectedBotId = routeBotId
+    ? routeBotId
+    : storedBotId && (storedBotInList || botsResource.loading)
       ? storedBotId
-      : (bots[0]?.public_id ?? bots[0]?.id ?? ""));
+      : firstBotId;
   const selectedBot = useMemo(
-    () => bots.find((bot) => String(bot.public_id ?? bot.id) === String(selectedBotId)),
+    () => bots.find((bot) => botIdOf(bot) === String(selectedBotId)),
     [bots, selectedBotId],
   );
   const isBotDetailPage = Boolean(routeBotId);
@@ -51,11 +57,11 @@ export default function DashboardApp({ children }) {
   useEffect(() => {
     // Read browser persistence only after hydration.
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    setStoredBotId(window.localStorage.getItem("chatbot-current-bot") || "");
+    setStoredBotId(window.localStorage.getItem(LAST_BOT_STORAGE_KEY) || "");
   }, []);
   useEffect(() => {
     if (!selectedBotId) return;
-    window.localStorage.setItem("chatbot-current-bot", selectedBotId);
+    window.localStorage.setItem(LAST_BOT_STORAGE_KEY, selectedBotId);
   }, [selectedBotId]);
   useEffect(() => {
     if (routeBotId) {
@@ -64,12 +70,20 @@ export default function DashboardApp({ children }) {
       setStoredBotId(routeBotId);
     }
   }, [routeBotId]);
+  useEffect(() => {
+    if (routeBotId || botsResource.loading || !storedBotId) return;
+    if (bots.some((bot) => botIdOf(bot) === String(storedBotId))) return;
+    // The saved bot is gone (deleted); forget it and fall back to the first bot.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setStoredBotId(firstBotId);
+    if (!firstBotId) window.localStorage.removeItem(LAST_BOT_STORAGE_KEY);
+  }, [routeBotId, botsResource.loading, bots, storedBotId, firstBotId]);
 
   const selectBot = useCallback(
     (id) => {
       if (navigationGuard.current && !navigationGuard.current()) return false;
       setStoredBotId(id);
-      window.localStorage.setItem("chatbot-current-bot", id);
+      window.localStorage.setItem(LAST_BOT_STORAGE_KEY, id);
       router.push("/dashboard/bots/" + id + "?tab=knowledge");
       setMobileNavOpen(false);
       return true;
