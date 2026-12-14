@@ -30,6 +30,7 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
   const [forgotOpen, setForgotOpen] = useState(false);
   const [checkingSession, setCheckingSession] = useState(true);
 
@@ -37,6 +38,9 @@ export default function LoginPage() {
     const params = new URLSearchParams(window.location.search);
     const nextPlan = params.get("plan") || "free";
     setPlan(nextPlan);
+    setNotice(
+      params.get("deleted") === "1" ? "Your account deletion has started" : "",
+    );
     const rawNext = params.get("next");
     const destination = rawNext === null ? null : getSafeNext(rawNext);
     setNext(destination);
@@ -102,6 +106,15 @@ export default function LoginPage() {
               </Link>
             </div>
           </div>
+
+          {notice && (
+            <p
+              role="status"
+              className="mb-4 rounded-xl border border-success/20 bg-success-bg px-3 py-2 text-sm text-success-foreground"
+            >
+              {notice}
+            </p>
+          )}
 
           <GoogleSignIn destination={getSafeNext(next)} />
           <form onSubmit={handleSubmit} className="space-y-4">

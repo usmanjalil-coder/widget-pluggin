@@ -1,0 +1,117 @@
+"use client";
+
+import { useState } from "react";
+import { Button, Input, Label } from "@/components/ui";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import PasswordInput from "@/components/shared/PasswordInput";
+
+const NOTICE =
+  "Your subscription will be cancelled immediately, you will not be refunded for the remaining period, and your data will be permanently deleted within 30 days. Invoices are retained where required by law.";
+
+export default function DeleteAccountDialog({ open, email, onOpenChange, onDelete }) {
+  const [password, setPassword] = useState("");
+  const [confirmation, setConfirmation] = useState("");
+  const [error, setError] = useState("");
+  const [deleting, setDeleting] = useState(false);
+
+  const emailMatches =
+    Boolean(email) &&
+    confirmation.trim().toLowerCase() === email.trim().toLowerCase();
+  const canSubmit = Boolean(password) && emailMatches && !deleting;
+
+  const close = () => {
+    if (deleting) return;
+    setPassword("");
+    setConfirmation("");
+    setError("");
+    onOpenChange(false);
+  };
+
+  const submit = async (event) => {
+    event.preventDefault();
+    if (!canSubmit) return;
+    setDeleting(true);
+    setError("");
+    try {
+      await onDelete(password);
+    } catch (requestError) {
+      setError(
+        requestError?.errors?.current_password?.[0] ||
+          requestError?.message ||
+          "Could not delete your account. Please try again.",
+      );
+      setDeleting(false);
+    }
+  };
+
+  return (
+    <Dialog
+      open={open}
+      onOpenChange={(next) => {
+        if (!next) close();
+      }}
+    >
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Delete account?</DialogTitle>
+          <DialogDescription>{NOTICE}</DialogDescription>
+        </DialogHeader>
+        <form className="space-y-4" onSubmit={submit}>
+          <div className="space-y-2">
+            <Label htmlFor="delete-account-password">Current password</Label>
+            <PasswordInput
+              id="delete-account-password"
+              autoComplete="current-password"
+              value={password}
+              disabled={deleting}
+              onChange={(event) => {
+                setPassword(event.target.value);
+                setError("");
+              }}
+            />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="delete-account-confirm">Type {email} to confirm</Label>
+            <Input
+              id="delete-account-confirm"
+              type="email"
+              autoComplete="off"
+              inputMode="email"
+              value={confirmation}
+              disabled={deleting}
+              placeholder={email}
+              aria-describedby="delete-account-confirm-help"
+              onChange={(event) => {
+                setConfirmation(event.target.value);
+                setError("");
+              }}
+            />
+            <p id="delete-account-confirm-help" className="text-xs text-muted-foreground">
+              This action cannot be undone.
+            </p>
+          </div>
+          {error && (
+            <p role="alert" className="rounded-xl border border-destructive/20 bg-destructive-bg px-3 py-2 text-sm text-destructive">
+              {error}
+            </p>
+          )}
+          <DialogFooter>
+            <Button type="button" variant="secondary" disabled={deleting} onClick={close}>
+              Cancel
+            </Button>
+            <Button type="submit" variant="destructive" disabled={!canSubmit}>
+              {deleting ? "Deleting…" : "Delete account"}
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}

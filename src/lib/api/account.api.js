@@ -14,3 +14,8 @@ export const updatePassword = (data) =>
       password_confirmation: data.confirmPassword,
     },
   });
+export const deleteAccount = (data) =>
+  request("account", {
+    method: "DELETE",
+    data: { current_password: data.password },
+  });

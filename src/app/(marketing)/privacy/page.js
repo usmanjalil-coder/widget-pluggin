@@ -127,12 +127,19 @@ export default function PrivacyPage() {
         <section>
           <h2 className="text-xl font-semibold">Retention and deletion</h2>
           <p className="mt-3">
-            You can ask us to delete your account and associated data at any time by emailing
-            {CONTACT_EMAIL} from your account email address. We will delete your account data
-            within 30 days of a verified request. Copies in encrypted backups may remain for up to
-            30 additional days before they are overwritten. Where we are required to keep certain
-            records (for example billing and tax records), we keep them for the period the law
-            requires. Billing records held by Creem are governed by Creem&apos;s own privacy notice.
+            Account deletion is permanent. When you confirm deletion, your paid subscription is
+            cancelled immediately and you will not be charged again. We begin deleting your account
+            right away and permanently remove your bots, knowledge sources and uploaded files,
+            conversations, messages, leads, API keys and usage records within 30 days. We retain a
+            limited record of invoices and tax information where required by law. Payment data held
+            by our payment provider is subject to that provider&apos;s retention policy.
+          </p>
+          <p className="mt-3">
+            You can also request deletion by emailing{" "}
+            <a className="text-primary underline" href={`mailto:${CONTACT_EMAIL}`}>
+              {CONTACT_EMAIL}
+            </a>{" "}
+            from your account email address.
           </p>
           <p className="mt-3">
             If you are a visitor who chatted with a bot on a customer&apos;s website, please contact

@@ -13,7 +13,7 @@ import PasswordInput from "@/components/shared/PasswordInput";
 import PageHeader from "@/components/shared/PageHeader";
 import ApiKeysSection from "./ApiKeysSection";
 import BotSaveBar from "./BotSaveBar";
-import { CONTACT_EMAIL } from "@/config/constants";
+import DeleteAccountDialog from "./DeleteAccountDialog";
 
 const sections = [
   { key: "profile", label: "Profile", icon: UserRound },
@@ -95,9 +95,11 @@ export default function AccountSettingsPanel({
   onRetry,
   onSave,
   onPassword,
+  onDeleteAccount,
 }) {
   const [active, setActive] = useState("profile");
   const [draft, setDraft] = useState(null);
+  const [deleteOpen, setDeleteOpen] = useState(false);
   const [passwords, setPasswords] = useState(emptyPasswords);
   const [passwordErrors, setPasswordErrors] = useState({});
   const [passwordSuccess, setPasswordSuccess] = useState("");
@@ -455,20 +457,18 @@ export default function AccountSettingsPanel({
                     <h2 className="text-base font-semibold">Delete account</h2>
                     <p className="text-sm leading-relaxed text-muted-foreground">
                       Deleting your account cancels your subscription and permanently removes your
-                      bots, conversations and leads.
+                      bots, knowledge sources, conversations and leads. This cannot be undone.
                     </p>
-                    <Button variant="destructive" disabled>
+                    <Button variant="destructive" onClick={() => setDeleteOpen(true)}>
                       Delete account
                     </Button>
-                    <p className="text-sm text-muted-foreground">
-                      <a
-                        href={`mailto:${CONTACT_EMAIL}`}
-                        className="underline underline-offset-4 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                      >
-                        Contact support to delete your account.
-                      </a>
-                    </p>
                   </div>
+                  <DeleteAccountDialog
+                    open={deleteOpen}
+                    email={account?.email || ""}
+                    onOpenChange={setDeleteOpen}
+                    onDelete={onDeleteAccount}
+                  />
                 </Card>
               </section>
             )}

@@ -4,8 +4,10 @@ import { useCallback } from "react";
 import { useQuery } from "@tanstack/react-query";
 import AccountSettingsPanel from "../AccountSettingsPanel";
 import useAccount from "../useAccount";
-import { updateAccount, updatePassword } from "@/lib/api/account.api";
+import { deleteAccount, updateAccount, updatePassword } from "@/lib/api/account.api";
 import { getBillingOverview } from "@/lib/api/billing.api";
+import { removeAuthToken } from "@/lib/auth-storage";
+import { clearQueryCache } from "@/lib/query-client";
 
 export default function AccountPage() {
   const { data: account, loading, error, reload, setData } = useAccount();
@@ -24,6 +26,12 @@ export default function AccountPage() {
     },
     [setData],
   );
+  const onDeleteAccount = useCallback(async (password) => {
+    await deleteAccount({ password });
+    clearQueryCache();
+    removeAuthToken();
+    window.location.replace("/login?deleted=1");
+  }, []);
   return (
     <AccountSettingsPanel
       account={account}
@@ -35,6 +43,7 @@ export default function AccountPage() {
       onRetry={reload}
       onSave={onSave}
       onPassword={updatePassword}
+      onDeleteAccount={onDeleteAccount}
     />
   );
 }
