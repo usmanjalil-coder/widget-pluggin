@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { GoogleAnalytics } from "@next/third-parties/google";
-import { WIDGET_SCRIPT_URL } from "@/lib/widget-url";
-import Script from "next/script";
+import DemoWidgetScript from "@/components/marketing/DemoWidgetScript";
 import { MarketingNav } from "@/components/marketing/MarketingNav";
 import MarketingSession from "@/components/marketing/MarketingSession";
 import { BrandWordmark } from "@/components/marketing/BrandWordmark";
@@ -9,8 +8,6 @@ import { brand } from "@/lib/brand";
 import { publishedNiches } from "@/content/niches";
 import { publishedPlatforms } from "@/content/platforms";
 import { CONTACT_EMAIL } from "@/config/constants";
-
-const DEMO_BOT_ID = (process.env.NEXT_PUBLIC_DEMO_BOT_ID || "").trim();
 
 export const dynamic = "error";
 export const revalidate = 300;
@@ -28,7 +25,7 @@ export default function MarketingLayout({ children }) {
         <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:px-6 lg:grid-cols-[1.4fr_0.8fr_0.8fr_0.8fr]">
           <div>
             <Link href="/" aria-label="Tellvira homepage" className="inline-flex">
-              <BrandWordmark size="footer" />
+              <BrandWordmark />
             </Link>
             <p className="mt-4 max-w-sm text-sm text-muted-foreground">
               AI chatbot for small business websites. Answers visitor questions and captures leads.
@@ -113,14 +110,7 @@ export default function MarketingLayout({ children }) {
           </div>
         </div>
       </footer>
-      {DEMO_BOT_ID && (
-        <Script
-          src={WIDGET_SCRIPT_URL}
-          strategy="afterInteractive"
-          defer
-          data-bot-id={DEMO_BOT_ID}
-        />
-      )}
+      <DemoWidgetScript />
     </div>
   );
 }

@@ -2,10 +2,10 @@
 
 import { Button, Card } from "@/components/ui";
 import PageHeader from "@/components/shared/PageHeader";
+import StatCard from "@/components/shared/StatCard";
 import {
   GetStartedChecklist,
   overviewMetrics,
-  StatCard,
   UsageCard,
 } from "./OverviewCards";
 

@@ -2,20 +2,15 @@
 
 import { useState } from "react";
 import { Check, Copy } from "lucide-react";
+import { useCopyToClipboard } from "@/hooks/useCopyToClipboard";
 
 export function ApiExampleTabs({ examples }) {
   const [activeId, setActiveId] = useState(examples[0].id);
-  const [copied, setCopied] = useState(false);
   const current = examples.find((example) => example.id === activeId) || examples[0];
+  const { copied, copy } = useCopyToClipboard({ resetDelay: 1500 });
 
-  const handleCopy = async () => {
-    try {
-      await navigator.clipboard.writeText(current.code);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1500);
-    } catch {
-      setCopied(false);
-    }
+  const handleCopy = () => {
+    void copy(current.code);
   };
 
   return (

@@ -5,7 +5,6 @@ import { listDocuments } from "@/lib/api/bots.api";
 import { listLeads } from "@/lib/api/leads.api";
 import Link from "next/link";
 import {
-  ArrowRight,
   BarChart3,
   BookOpen,
   Check,
@@ -20,33 +19,6 @@ import useDelayedLoading from "./useDelayedLoading";
 import DelayedLoadingIndicator from "./DelayedLoadingIndicator";
 
 const number = new Intl.NumberFormat("en-US");
-
-export function StatCard({ label, value, icon: Icon, href, helper, loading = false }) {
-  return (
-    <Link
-      href={href}
-      aria-label={`${label}: ${loading ? "Loading" : number.format(value)}. ${helper}`}
-      className="group block min-w-0 rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-    >
-      <Card className="h-full min-w-0 p-5 transition-[border-color,box-shadow] group-hover:border-primary/40 group-hover:shadow-md group-focus-visible:border-primary motion-reduce:transition-none sm:p-6">
-        <div className="flex items-center justify-between gap-3">
-          <span className="flex min-w-0 items-center gap-2 text-sm font-medium text-muted-foreground">
-            <Icon className="size-4 shrink-0 text-primary" aria-hidden="true" />
-            {label}
-          </span>
-          <ArrowRight
-            className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-1 motion-reduce:transition-none"
-            aria-hidden="true"
-          />
-        </div>
-        <p className="mt-5 text-3xl font-semibold tracking-normal tabular-nums text-foreground sm:text-4xl">
-          {loading ? "—" : number.format(value)}
-        </p>
-        <p className="mt-2 text-[13px] text-muted-foreground">{helper}</p>
-      </Card>
-    </Link>
-  );
-}
 
 function cycleDate(period) {
   if (!/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(period || "")) return null;

@@ -51,6 +51,10 @@ const pickerColor = (hex) =>
       : hex
     : brandColors.lightPrimary;
 
+let starterIdCounter = 0;
+const createStarterId = () =>
+  globalThis.crypto?.randomUUID?.() ?? `starter-${++starterIdCounter}`;
+
 export default function AppearancePanel({
   detailError,
   draft,
@@ -68,6 +72,36 @@ export default function AppearancePanel({
   appearanceErrors = {},
 }) {
   const errorSummaryRef = useRef(null);
+  const starterIdsRef = useRef([]);
+
+  const starterQuestions = draft?.texts?.starterQuestions ?? [];
+  if (starterIdsRef.current.length !== starterQuestions.length) {
+    starterIdsRef.current = starterQuestions.map(() => createStarterId());
+  }
+
+  const moveStarterQuestion = (index, direction) => {
+    const target = index + direction;
+    const next = [...starterQuestions];
+    [next[index], next[target]] = [next[target], next[index]];
+    const ids = [...starterIdsRef.current];
+    [ids[index], ids[target]] = [ids[target], ids[index]];
+    starterIdsRef.current = ids;
+    updateDraftField("texts", "starterQuestions", next);
+  };
+
+  const removeStarterQuestion = (index) => {
+    starterIdsRef.current = starterIdsRef.current.filter((_, i) => i !== index);
+    updateDraftField(
+      "texts",
+      "starterQuestions",
+      starterQuestions.filter((_, i) => i !== index),
+    );
+  };
+
+  const addStarterQuestion = () => {
+    starterIdsRef.current = [...starterIdsRef.current, createStarterId()];
+    updateDraftField("texts", "starterQuestions", [...starterQuestions, ""]);
+  };
 
   useEffect(() => {
     if (Object.keys(appearanceErrors).length === 0) return;
@@ -300,84 +334,68 @@ export default function AppearancePanel({
             />
             <div className="space-y-3">
               <Label>
-                Starter questions ({(draft.texts.starterQuestions || []).length}/
+                Starter questions ({starterQuestions.length}/
                 {TEXT_LIMITS.starterQuestions})
               </Label>
-              {(draft.texts.starterQuestions || []).map((question, index) => (
-                <div key={index} className="flex items-start gap-2">
-                  <CharLimitInput
-                    id={`starter-${index}`}
-                    label={`Question ${index + 1}`}
-                    maxLength={TEXT_LIMITS.starterQuestion}
-                    value={question}
-                    className="min-w-0 flex-1"
-                    onChange={(event) =>
-                      updateDraftField(
-                        "texts",
-                        "starterQuestions",
-                        draft.texts.starterQuestions.map((item, i) =>
-                          i === index ? event.target.value : item,
-                        ),
-                      )
-                    }
-                  />
-                  <div className="mt-6 flex shrink-0 gap-1">
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon"
-                      aria-label={`Move question ${index + 1} up`}
-                      disabled={index === 0}
-                      onClick={() => {
-                        const next = [...draft.texts.starterQuestions];
-                        [next[index - 1], next[index]] = [next[index], next[index - 1]];
-                        updateDraftField("texts", "starterQuestions", next);
-                      }}
-                    >
-                      <ArrowUp className="size-4" />
-                    </Button>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon"
-                      aria-label={`Move question ${index + 1} down`}
-                      disabled={index === draft.texts.starterQuestions.length - 1}
-                      onClick={() => {
-                        const next = [...draft.texts.starterQuestions];
-                        [next[index + 1], next[index]] = [next[index], next[index + 1]];
-                        updateDraftField("texts", "starterQuestions", next);
-                      }}
-                    >
-                      <ArrowDown className="size-4" />
-                    </Button>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      onClick={() =>
+              {starterQuestions.map((question, index) => {
+                const questionId = starterIdsRef.current[index];
+                return (
+                  <div key={questionId} className="flex items-start gap-2">
+                    <CharLimitInput
+                      id={`starter-${questionId}`}
+                      label={`Question ${index + 1}`}
+                      maxLength={TEXT_LIMITS.starterQuestion}
+                      value={question}
+                      className="min-w-0 flex-1"
+                      onChange={(event) =>
                         updateDraftField(
                           "texts",
                           "starterQuestions",
-                          draft.texts.starterQuestions.filter((_, i) => i !== index),
+                          starterQuestions.map((item, i) =>
+                            i === index ? event.target.value : item,
+                          ),
                         )
                       }
-                    >
-                      Remove
-                    </Button>
+                    />
+                    <div className="mt-6 flex shrink-0 gap-1">
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        aria-label={`Move question ${index + 1} up`}
+                        disabled={index === 0}
+                        onClick={() => moveStarterQuestion(index, -1)}
+                      >
+                        <ArrowUp className="size-4" />
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        aria-label={`Move question ${index + 1} down`}
+                        disabled={index === starterQuestions.length - 1}
+                        onClick={() => moveStarterQuestion(index, 1)}
+                      >
+                        <ArrowDown className="size-4" />
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => removeStarterQuestion(index)}
+                      >
+                        Remove
+                      </Button>
+                    </div>
                   </div>
-                </div>
-              ))}
-              {(draft.texts.starterQuestions || []).length < TEXT_LIMITS.starterQuestions && (
+                );
+              })}
+              {starterQuestions.length < TEXT_LIMITS.starterQuestions && (
                 <Button
                   type="button"
                   variant="outline"
                   size="sm"
-                  onClick={() =>
-                    updateDraftField("texts", "starterQuestions", [
-                      ...(draft.texts.starterQuestions || []),
-                      "",
-                    ])
-                  }
+                  onClick={addStarterQuestion}
                 >
                   Add question
                 </Button>

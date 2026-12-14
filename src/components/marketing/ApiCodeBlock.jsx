@@ -1,20 +1,18 @@
 "use client";
 
-import { useState } from "react";
 import { Check, Copy } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui";
+import { useCopyToClipboard } from "@/hooks/useCopyToClipboard";
 
 export function ApiCodeBlock({ code, label = "Code" }) {
-  const [copied, setCopied] = useState(false);
+  const { copied, copy } = useCopyToClipboard({ resetDelay: 1800 });
 
   const handleCopy = async () => {
-    try {
-      await navigator.clipboard.writeText(code);
-      setCopied(true);
+    const ok = await copy(code);
+    if (ok) {
       toast.success(`${label} copied.`);
-      setTimeout(() => setCopied(false), 1800);
-    } catch {
+    } else {
       toast.error("Copy failed. Select the code block instead.");
     }
   };

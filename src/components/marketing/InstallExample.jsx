@@ -1,38 +1,29 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { getWidgetSnippet } from "@/lib/widget-script-url";
+import { useCopyToClipboard } from "@/hooks/useCopyToClipboard";
 
 export default function InstallExample() {
   const code = useRef(null);
-  const timer = useRef(null);
-  const [status, setStatus] = useState("Copy");
   const snippet = getWidgetSnippet("YOUR_BOT_ID");
-  useEffect(() => () => clearTimeout(timer.current), []);
+  const { copied, failed, copy } = useCopyToClipboard({ resetDelay: 2000 });
+  const status = copied ? "Copied" : failed ? "Copy selected text" : "Copy";
 
-  async function copy() {
-    let copied = false;
+  function fallbackCopy() {
+    if (!code.current) return false;
+    const selection = window.getSelection();
+    const range = document.createRange();
+    range.selectNodeContents(code.current);
+    selection?.removeAllRanges();
+    selection?.addRange(range);
     try {
-      await navigator.clipboard.writeText(snippet);
-      copied = true;
+      return document.execCommand("copy");
     } catch {
-      if (!code.current) return;
-      const selection = window.getSelection();
-      const range = document.createRange();
-      range.selectNodeContents(code.current);
-      selection?.removeAllRanges();
-      selection?.addRange(range);
-      try {
-        copied = document.execCommand("copy");
-      } catch {
-        // The snippet stays selected for manual copying.
-      }
+      // The snippet stays selected for manual copying.
+      return false;
     }
-    if (!code.current) return;
-    setStatus(copied ? "Copied" : "Copy selected text");
-    clearTimeout(timer.current);
-    timer.current = setTimeout(() => setStatus("Copy"), 2000);
   }
 
   return (
@@ -42,7 +33,7 @@ export default function InstallExample() {
         <Button
           size="xs"
           variant="outline"
-          onClick={copy}
+          onClick={() => void copy(snippet, { fallback: fallbackCopy })}
           className="motion-reduce:transition-none"
         >
           <span aria-live="polite">{status}</span>
