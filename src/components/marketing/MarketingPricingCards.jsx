@@ -9,6 +9,12 @@ function PlanCard({ plan, showAdditionalFeatures }) {
   const featured = features.slice(0, 7);
   const extra = features.slice(7);
   const price = dashboardPrice(plan);
+  const ctaBase =
+    "mt-7 inline-flex w-full items-center justify-center rounded-lg px-4 py-2.5 text-sm font-semibold motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+  const ctaClass =
+    plan.key === "starter"
+      ? `${ctaBase} btn-primary-gradient text-primary-foreground`
+      : `${ctaBase} border border-primary bg-transparent text-primary hover:bg-primary/10`;
 
   return (
     <article
@@ -40,7 +46,7 @@ function PlanCard({ plan, showAdditionalFeatures }) {
         loggedInHref="/dashboard/billing"
         loggedOutLabel={plan.key === "free" ? "Start free" : `Choose ${plan.name}`}
         loggedInLabel="Manage plan"
-        className="mt-7 inline-flex w-full items-center justify-center rounded-lg btn-primary-gradient px-4 py-2.5 text-sm font-semibold text-primary-foreground motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className={ctaClass}
       />
     </article>
   );

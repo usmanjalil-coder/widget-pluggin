@@ -18,48 +18,28 @@ const javascriptCode = `const res = await fetch("${endpoint}", {
   body: JSON.stringify({ bot_id: "01J...", message: "Hello" }),
 });`;
 
-const pythonCode = `import os
-import requests
+const pythonCode = `import os, requests
 
-response = requests.post(
+res = requests.post(
     "${endpoint}",
-    headers={
-        "Authorization": f"Bearer {os.environ['TELLVIRA_API_KEY']}",
-        "Content-Type": "application/json",
-        "Accept": "text/event-stream",
-    },
+    headers={"Authorization": f"Bearer {os.environ['TELLVIRA_API_KEY']}",
+             "Content-Type": "application/json", "Accept": "text/event-stream"},
     json={"bot_id": "01J...", "message": "Hello"},
     stream=True,
 )`;
 
 export const apiSection = {
-  title: "Building your own? Use the API.",
+  eyebrow: "FOR DEVELOPERS",
+  title: "Building a custom flow? Use the Chat API.",
   description:
-    "Send visitor messages from your own app and get answers from your bot. Available on Starter and Pro.",
-  items: [
-    {
-      icon: "chat",
-      title: "Chat API",
-      text: "Send a message and stream the bot's answer in real time.",
-    },
-    {
-      icon: "key",
-      title: "API keys per account",
-      text: "Create and revoke keys in your dashboard.",
-    },
-    {
-      icon: "book",
-      title: "Same bot, same knowledge",
-      text: "Your content and rules apply everywhere.",
-    },
-    {
-      icon: "stack",
-      title: "Works with any stack",
-      text: "Plain HTTP and JSON, so it fits any language or framework.",
-    },
+    "Stream answers from your Tellvira knowledge base into your own app or backend via REST and SSE. Available on Starter and Pro.",
+  checklist: [
+    "SSE streaming for real-time responses",
+    "Same bot, same knowledge, your own API keys",
+    "Works with curl, JavaScript and Python",
   ],
   links: [
-    { label: "API reference", href: "/docs" },
+    { label: "Read API docs", href: "/docs" },
     { label: "Get an API key", href: "/dashboard/account#api-keys" },
   ],
   examples: [

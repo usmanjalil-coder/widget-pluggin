@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 
 import {
   Accordion,
@@ -21,7 +22,7 @@ export function FaqAccordion({ items = homeFaq }) {
       onValueChange={setExpanded}
       className="rounded-xl border border-border bg-card px-5 shadow-sm"
     >
-      {items.map(({ question, answer }, index) => (
+      {items.map(({ question, answer, links }, index) => (
         <AccordionItem data-faq-item key={question} value={`faq-${index}`}>
           <AccordionTrigger data-faq-question className="text-base">
             {question}
@@ -32,7 +33,20 @@ export function FaqAccordion({ items = homeFaq }) {
             data-faq-answer
             className="text-base leading-[1.6] text-muted-foreground"
           >
-            {answer}
+            <span className="block">{answer}</span>
+            {Array.isArray(links) && links.length > 0 ? (
+              <span className="mt-3 flex flex-wrap gap-x-4 gap-y-1">
+                {links.map((link) => (
+                  <Link
+                    key={link.href}
+                    href={link.href}
+                    className="font-semibold text-primary hover:underline"
+                  >
+                    {link.label}
+                  </Link>
+                ))}
+              </span>
+            ) : null}
           </AccordionContent>
         </AccordionItem>
       ))}
