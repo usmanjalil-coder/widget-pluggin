@@ -3,8 +3,11 @@ import {
   ArrowRight,
   BookOpen,
   CalendarCheck,
+  Code2,
   Globe,
   MessagesSquare,
+  KeyRound,
+  Layers,
   Palette,
   Check,
   Smile,
@@ -18,6 +21,8 @@ import InstallExample from "@/components/marketing/InstallExample";
 import HeroDemo from "@/components/marketing/HeroDemo";
 import { buildMetadata, absoluteUrl, siteConfig, faqSchema, ORGANIZATION_PROFILES } from "@/lib/seo";
 import { homeFaq } from "@/content/faqs";
+import { apiSection } from "@/content/apiSection";
+import { ApiExampleTabs } from "@/components/marketing/ApiExampleTabs";
 import { JsonLd } from "@/components/marketing/JsonLd";
 
 export const metadata = buildMetadata({
@@ -49,12 +54,12 @@ const features = [
   {
     title: "Trained on your content",
     icon: BookOpen,
-    description: "A chatbot for small business that answers from your website and documents.",
+    description: "Answers come from your website, FAQs and files.",
   },
   {
     title: "Your brand, your look",
     icon: Palette,
-    description: "Preview your colors, fonts, and greeting.",
+    description: "Match colors, greeting and position to your site.",
   },
   {
     title: "Leads and appointments",
@@ -64,14 +69,26 @@ const features = [
   {
     title: "Works on any website",
     icon: Globe,
-    description: "Add a website chat bot to your existing site with one script.",
+    description: "Add one script tag. No plugin needed.",
   },
   {
     title: "Conversation history",
     icon: MessagesSquare,
-    description: "Review web chat bot conversations and follow up with visitors.",
+    description: "Review every chat and follow up with visitors.",
+  },
+  {
+    title: "API access",
+    icon: Code2,
+    description: "Build your own chat experience with the Chat API.",
   },
 ];
+
+const apiItemIcons = {
+  chat: MessagesSquare,
+  key: KeyRound,
+  book: BookOpen,
+  stack: Layers,
+};
 
 const useCases = [
   {
@@ -91,29 +108,34 @@ const useCases = [
   },
 ];
 
-const previewClass = "rounded-xl border border-border bg-muted/30 p-4 text-xs";
+const previewClass =
+  "flex h-full flex-col justify-center rounded-xl border border-border bg-muted/30 p-4 text-xs";
 const chipClass = "inline-flex rounded-md border border-border bg-card px-2 py-1";
 
 function AppearanceSample() {
-  return <div className={previewClass}>
-    <div className="flex flex-wrap items-center gap-2">
-      {["bg-primary", "bg-[var(--brand-300)]", "bg-muted-foreground", "bg-foreground"].map((color, i) => (
-        <span key={color} className={"grid size-5 place-items-center rounded-full " + color}>
-          {i === 0 && <Check className="size-3 text-primary-foreground" />}
-        </span>
-      ))}
-      <span className={chipClass}>Inter</span>
+  return (
+    <div className={previewClass}>
+      <div className="flex flex-wrap items-center gap-2">
+        {["bg-primary", "bg-[var(--brand-300)]", "bg-muted-foreground", "bg-foreground"].map((color, i) => (
+          <span key={color} className={"grid size-5 place-items-center rounded-full " + color}>
+            {i === 0 && <Check className="size-3 text-primary-foreground" />}
+          </span>
+        ))}
+        <span className={chipClass}>Inter</span>
+      </div>
+      <p className="mt-3 w-fit rounded-xl rounded-bl-sm bg-accent px-3 py-2 text-accent-foreground">Hi! How can I help?</p>
     </div>
-    <p className="mt-3 w-fit rounded-xl rounded-bl-sm bg-accent px-3 py-2 text-accent-foreground">Hi! How can I help?</p>
-  </div>;
+  );
 }
 
 function ContentSample() {
-  return <div className={previewClass}>
-    <div className="flex flex-wrap items-center gap-2"><span className={chipClass}>yourbusiness.com</span>
-      <span className="rounded-full bg-accent px-2 py-1 text-primary">Crawling...</span></div>
-    <div className="mt-3 flex flex-wrap gap-2"><span className={chipClass}>FAQ.pdf</span><span className={chipClass}>Services.docx</span></div>
-  </div>;
+  return (
+    <div className={previewClass}>
+      <div className="flex flex-wrap items-center gap-2"><span className={chipClass}>yourbusiness.com</span>
+        <span className="rounded-full bg-accent px-2 py-1 text-primary">Crawling...</span></div>
+      <div className="mt-3 flex flex-wrap gap-2"><span className={chipClass}>FAQ.pdf</span><span className={chipClass}>Services.docx</span></div>
+    </div>
+  );
 }
 
 export default function MarketingHome() {
@@ -179,11 +201,11 @@ export default function MarketingHome() {
         <div className="mx-auto max-w-2xl text-center">
           <h2 className="text-3xl font-semibold text-foreground">How it works</h2>
         </div>
-        <div className="mt-12 grid gap-x-6 gap-y-9 md:grid-cols-3">
+        <div className="mt-12 grid items-stretch gap-x-6 gap-y-9 md:grid-cols-3">
           {steps.map((step, index) => (
             <div
               key={step.title}
-              className="group relative min-w-0 rounded-3xl border border-border bg-card p-6 shadow-sm motion-safe:transition-[transform,box-shadow] motion-safe:hover:-translate-y-0.5 hover:shadow-md"
+              className="group relative flex h-full min-w-0 flex-col rounded-3xl border border-border bg-card p-6 shadow-sm motion-safe:transition-[transform,box-shadow] motion-safe:hover:-translate-y-0.5 hover:shadow-md md:p-7"
             >
               <span
                 aria-hidden="true"
@@ -191,8 +213,8 @@ export default function MarketingHome() {
               >
                 {index + 1}
               </span>
-              <div className="mb-4 min-w-0 md:h-44 lg:h-36"><step.Visual /></div>
-              <h3 className="text-xl font-semibold text-foreground md:min-h-[2lh] xl:min-h-0 sm:text-2xl">
+              <div className="mb-6 min-h-[150px] flex-1 min-w-0"><step.Visual /></div>
+              <h3 className="text-xl font-semibold text-foreground sm:text-[22px]">
                 <span className="sr-only">Step {index + 1}. </span>{step.title}
               </h3>
               <p className="mt-3 text-[15px] leading-[1.6] text-muted-foreground">{step.text}</p>
@@ -207,33 +229,98 @@ export default function MarketingHome() {
       >
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
           <h2 className="text-center text-3xl font-semibold">Features</h2>
-          <div className="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-10 grid grid-cols-1 items-stretch gap-4 sm:grid-cols-2 md:grid-cols-3">
             {features.map(({ title, description, icon: Icon }) => (
-              <article key={title} className="rounded-xl border border-border bg-card p-5 shadow-sm">
-                <Icon className="size-5 text-primary" aria-hidden="true" />
-                <h3 className="mt-3 text-xl font-semibold sm:text-2xl">{title}</h3>
-                <p className="mt-1 text-[15px] leading-[1.6] text-muted-foreground">{description}</p>
+              <article
+                key={title}
+                className="flex h-full flex-col rounded-xl border border-border bg-card p-5 shadow-sm motion-safe:transition-colors hover:border-primary/40"
+              >
+                <span
+                  aria-hidden="true"
+                  className="grid size-10 place-items-center rounded-lg bg-primary/10 text-primary"
+                >
+                  <Icon className="size-5" aria-hidden="true" />
+                </span>
+                <h3 className="mt-4 text-[17px] font-semibold leading-snug text-foreground">{title}</h3>
+                <p className="mt-2 text-[15px] leading-[1.6] text-muted-foreground">{description}</p>
               </article>
             ))}
           </div>
         </div>
       </section>
 
-      <section className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+      <section id="api" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-10 sm:px-6">
         <div className="mx-auto max-w-2xl text-center">
-          <h2 className="text-3xl font-semibold text-foreground">Use cases</h2>
+          <h2 className="text-3xl font-semibold text-foreground">{apiSection.title}</h2>
+          <p className="mt-3 text-[15px] leading-[1.6] text-muted-foreground">
+            {apiSection.description}
+          </p>
         </div>
-        <div className="mt-8 flex flex-wrap justify-center gap-3">
-          {useCases.map(({ label, href, icon }) => (
-            <Link key={label} href={href} className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-5 py-3 text-base font-medium hover:border-primary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-safe:transition-transform motion-safe:hover:-translate-y-0.5">
-              {icon}{label}<ArrowRight className="size-4 text-primary" aria-hidden="true" />
+        <div className="mt-10 grid items-stretch gap-8 md:grid-cols-2 md:gap-12">
+          <div className="flex min-w-0 flex-col justify-center">
+            <ul className="grid gap-5 sm:grid-cols-2">
+              {apiSection.items.map((item) => {
+                const Icon = apiItemIcons[item.icon];
+                return (
+                  <li key={item.title} className="flex gap-3">
+                    <span
+                      aria-hidden="true"
+                      className="grid size-10 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary"
+                    >
+                      <Icon className="size-5" aria-hidden="true" />
+                    </span>
+                    <div className="min-w-0">
+                      <h3 className="text-[15px] font-semibold text-foreground">{item.title}</h3>
+                      <p className="mt-1 text-[14px] leading-[1.5] text-muted-foreground">
+                        {item.text}
+                      </p>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+            <div className="mt-6 flex flex-wrap gap-6 text-sm font-semibold text-primary">
+              {apiSection.links.map((link) => (
+                <Link key={link.href} href={link.href} className="inline-flex items-center gap-1.5 hover:underline">
+                  {link.label}
+                  <ArrowRight className="size-4" aria-hidden="true" />
+                </Link>
+              ))}
+            </div>
+          </div>
+          <div className="flex min-w-0 flex-col">
+            <ApiExampleTabs examples={apiSection.examples} />
+            <Link
+              href={apiSection.examplesLink.href}
+              className="mt-2 inline-flex items-center gap-1 self-start text-sm font-semibold text-primary hover:underline"
+            >
+              {apiSection.examplesLink.label}
+              <ArrowRight className="size-4" aria-hidden="true" />
             </Link>
-          ))}
+          </div>
         </div>
-        <div className="mt-8 flex flex-wrap justify-center gap-6 text-sm font-semibold text-primary">
-          <Link href="/wordpress-chatbot">WordPress chatbot</Link>
-          <Link href="/solutions">Explore AI chatbot solutions by industry</Link>
-          <Link href="/solutions/dental-practices">AI receptionist for dental practices</Link>
+      </section>
+
+      <section
+        id="use-cases"
+        className="scroll-mt-20 border-y border-border bg-muted/30 py-10"
+      >
+        <div className="mx-auto max-w-6xl px-4 sm:px-6">
+          <div className="mx-auto max-w-2xl text-center">
+            <h2 className="text-3xl font-semibold text-foreground">Use cases</h2>
+          </div>
+          <div className="mt-8 flex flex-wrap justify-center gap-3">
+            {useCases.map(({ label, href, icon }) => (
+              <Link key={label} href={href} className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-5 py-3 text-base font-medium hover:border-primary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-safe:transition-transform motion-safe:hover:-translate-y-0.5">
+                {icon}{label}<ArrowRight className="size-4 text-primary" aria-hidden="true" />
+              </Link>
+            ))}
+          </div>
+          <div className="mt-8 flex flex-wrap justify-center gap-6 text-sm font-semibold text-primary">
+            <Link href="/wordpress-chatbot">WordPress chatbot</Link>
+            <Link href="/solutions">Explore AI chatbot solutions by industry</Link>
+            <Link href="/solutions/dental-practices">AI receptionist for dental practices</Link>
+          </div>
         </div>
       </section>
 

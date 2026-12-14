@@ -36,18 +36,21 @@ export default function InstallExample() {
   }
 
   return (
-    <div className="relative rounded-xl border border-border bg-muted/30 p-3">
-      <pre className="m-0 whitespace-pre-wrap break-all pr-32 text-xs leading-5">
+    <div className="flex h-full flex-col rounded-xl border border-border bg-muted/30 p-3">
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-[11px] font-medium text-muted-foreground">index.html</span>
+        <Button
+          size="xs"
+          variant="outline"
+          onClick={copy}
+          className="motion-reduce:transition-none"
+        >
+          <span aria-live="polite">{status}</span>
+        </Button>
+      </div>
+      <pre className="m-0 mt-2 flex-1 whitespace-pre-wrap break-all text-[12px] leading-5">
         <code ref={code}>{snippet}</code>
       </pre>
-      <Button
-        size="xs"
-        variant="outline"
-        onClick={copy}
-        className="absolute right-3 top-2 motion-reduce:transition-none"
-      >
-        <span aria-live="polite">{status}</span>
-      </Button>
     </div>
   );
 }
