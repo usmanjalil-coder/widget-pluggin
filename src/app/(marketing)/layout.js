@@ -10,6 +10,8 @@ import { publishedNiches } from "@/content/niches";
 import { publishedPlatforms } from "@/content/platforms";
 import { CONTACT_EMAIL } from "@/config/constants";
 
+const DEMO_BOT_ID = (process.env.NEXT_PUBLIC_DEMO_BOT_ID || "").trim();
+
 export const dynamic = "error";
 export const revalidate = 300;
 
@@ -111,12 +113,14 @@ export default function MarketingLayout({ children }) {
           </div>
         </div>
       </footer>
-      <Script
-        src={WIDGET_SCRIPT_URL}
-        strategy="afterInteractive"
-        defer
-        data-bot-id="01M639AT582S9B1F6E42AT1K2N"
-      />
+      {DEMO_BOT_ID && (
+        <Script
+          src={WIDGET_SCRIPT_URL}
+          strategy="afterInteractive"
+          defer
+          data-bot-id={DEMO_BOT_ID}
+        />
+      )}
     </div>
   );
 }

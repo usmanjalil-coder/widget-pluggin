@@ -33,7 +33,7 @@ import { JsonLd } from "@/components/marketing/JsonLd";
 export const metadata = buildMetadata({
   title: { absolute: "AI Chatbot for Your Website – Capture Leads | Tellvira" },
   description:
-    "Add an AI chatbot to your website in minutes. Built for small businesses: answers questions, captures leads and collects appointment requests. Start free.",
+    "Add an AI chatbot to your website quickly. Built for small businesses: answers questions, captures leads and collects appointment requests. Start free.",
   path: "/",
 });
 

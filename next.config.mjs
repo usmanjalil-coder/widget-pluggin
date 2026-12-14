@@ -3,7 +3,6 @@ import { isProductionSite, SITE_URL } from "./src/lib/seo.js";
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   /* config options here */
-  allowedDevOrigins: ["rigid-drainpipe-uphill.ngrok-free.dev"],
   reactCompiler: true,
   reactStrictMode: false,
   experimental: {

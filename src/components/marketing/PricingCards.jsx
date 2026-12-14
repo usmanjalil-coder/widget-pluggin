@@ -47,7 +47,7 @@ function DashboardPlanCard({ plan, currentPlan, onSelectPlan, pending, highestPr
       : "Change plan"
     : isCurrent
       ? "Current plan"
-      : plan.priceCents > currentPlan.priceCents
+      : plan.priceCents > (currentPlan?.priceCents ?? 0)
         ? "Upgrade"
         : plan.key === "free"
           ? "Switch to Free"

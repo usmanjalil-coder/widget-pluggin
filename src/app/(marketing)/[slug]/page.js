@@ -38,9 +38,15 @@ export default async function PlatformPage({ params }) {
     .map((relatedSlug) => publishedPlatforms.find((item) => item.slug === relatedSlug))
     .filter(Boolean);
   const plans = await getMarketingPlans();
-  const highlightIndex = platform.h1.indexOf(platform.highlight);
-  const beforeHighlight = platform.h1.slice(0, highlightIndex);
-  const afterHighlight = platform.h1.slice(highlightIndex + platform.highlight.length);
+  const highlightIndex = platform.highlight
+    ? platform.h1.indexOf(platform.highlight)
+    : -1;
+  const beforeHighlight =
+    highlightIndex >= 0 ? platform.h1.slice(0, highlightIndex) : "";
+  const afterHighlight =
+    highlightIndex >= 0
+      ? platform.h1.slice(highlightIndex + platform.highlight.length)
+      : "";
 
   return (
     <main className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
@@ -55,9 +61,15 @@ export default async function PlatformPage({ params }) {
 
       <header className="max-w-3xl">
         <h1 className="mt-4 text-4xl font-semibold leading-tight sm:text-5xl">
-          {beforeHighlight}
-          <span className="text-highlight">{platform.highlight}</span>
-          {afterHighlight}
+          {highlightIndex >= 0 ? (
+            <>
+              {beforeHighlight}
+              <span className="text-highlight">{platform.highlight}</span>
+              {afterHighlight}
+            </>
+          ) : (
+            platform.h1
+          )}
         </h1>
         <p className="mt-6 text-base leading-[1.6] text-muted-foreground">{platform.intro}</p>
         <div className="mt-8 flex flex-wrap gap-4">
