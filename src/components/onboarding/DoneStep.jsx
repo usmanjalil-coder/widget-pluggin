@@ -4,6 +4,7 @@ import { AlertCircle, Check, CheckCircle2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button, Card } from "@/components/ui";
 import { completeOnboarding } from "@/lib/api/onboarding.api";
+import { getErrorMessage } from "@/lib/api-errors";
 
 export default function DoneStep({ state, assistant, greeting, headingRef, onComplete }) {
   const [saving, setSaving] = useState(false);
@@ -26,10 +27,7 @@ export default function DoneStep({ state, assistant, greeting, headingRef, onCom
       toast.success("Onboarding completed.");
       onComplete();
     } catch (saveError) {
-      const fieldError = Object.entries(saveError?.errors || {})[0];
-      const message = fieldError
-        ? `${fieldError[0]}: ${fieldError[1][0]}`
-        : saveError?.message || "Could not finish onboarding. Please try again.";
+      const message = getErrorMessage(saveError, "Could not finish onboarding. Please try again.");
       setError(message);
       toast.error(message);
     } finally {

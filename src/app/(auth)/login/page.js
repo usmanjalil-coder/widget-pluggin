@@ -19,6 +19,7 @@ import AuthShowcase from "@/components/auth/AuthShowcase";
 import ForgotPasswordDialog from "@/components/auth/ForgotPasswordDialog";
 import FullPageLoader from "@/components/shared/FullPageLoader";
 import { completeLogin, getCurrentUser, login } from "@/lib/api/auth.api";
+import { getErrorMessage } from "@/lib/api-errors";
 
 import { getSafeNext } from "@/lib/auth-redirect";
 
@@ -75,7 +76,7 @@ export default function LoginPage() {
       const authResult = await login({ email, password });
       await completeLogin(authResult, router, getSafeNext(next));
     } catch (loginError) {
-      setError(loginError.message || "Unable to sign in right now.");
+      setError(getErrorMessage(loginError, "Unable to sign in right now."));
     } finally {
       setLoading(false);
     }
@@ -127,6 +128,8 @@ export default function LoginPage() {
                 onChange={(event) => setEmail(event.target.value)}
                 className="w-full"
                 placeholder="you@company.com"
+                aria-invalid={Boolean(error)}
+                aria-describedby={error ? "login-error" : undefined}
               />
             </div>
             <div>
@@ -144,6 +147,8 @@ export default function LoginPage() {
                 onChange={(event) => setPassword(event.target.value)}
                 className="w-full"
                 placeholder="••••••••"
+                aria-invalid={Boolean(error)}
+                aria-describedby={error ? "login-error" : undefined}
               />
             </div>
             <div className="-mt-2 flex justify-end">
@@ -157,7 +162,11 @@ export default function LoginPage() {
             </div>
 
             {error && (
-              <p className="rounded-xl border border-destructive/20 bg-destructive-bg px-3 py-2 text-sm text-destructive">
+              <p
+                id="login-error"
+                role="alert"
+                className="rounded-xl border border-destructive/20 bg-destructive-bg px-3 py-2 text-sm text-destructive"
+              >
                 {error}
               </p>
             )}

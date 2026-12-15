@@ -11,6 +11,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import PasswordInput from "@/components/shared/PasswordInput";
+import { getErrorMessage, getFieldErrors } from "@/lib/api-errors";
 
 const NOTICE =
   "Your subscription will be cancelled immediately, you will not be refunded for the remaining period, and your data will be permanently deleted within 30 days. Invoices are retained where required by law.";
@@ -43,9 +44,8 @@ export default function DeleteAccountDialog({ open, email, onOpenChange, onDelet
       await onDelete(password);
     } catch (requestError) {
       setError(
-        requestError?.errors?.current_password?.[0] ||
-          requestError?.message ||
-          "Could not delete your account. Please try again.",
+        getFieldErrors(requestError).current_password ||
+          getErrorMessage(requestError, "Could not delete your account. Please try again."),
       );
       setDeleting(false);
     }
@@ -71,6 +71,8 @@ export default function DeleteAccountDialog({ open, email, onOpenChange, onDelet
               autoComplete="current-password"
               value={password}
               disabled={deleting}
+              aria-invalid={Boolean(error)}
+              aria-describedby={error ? "delete-account-error" : undefined}
               onChange={(event) => {
                 setPassword(event.target.value);
                 setError("");
@@ -98,7 +100,11 @@ export default function DeleteAccountDialog({ open, email, onOpenChange, onDelet
             </p>
           </div>
           {error && (
-            <p role="alert" className="rounded-xl border border-destructive/20 bg-destructive-bg px-3 py-2 text-sm text-destructive">
+            <p
+              id="delete-account-error"
+              role="alert"
+              className="rounded-xl border border-destructive/20 bg-destructive-bg px-3 py-2 text-sm text-destructive"
+            >
               {error}
             </p>
           )}

@@ -9,6 +9,7 @@ import PageHeader from "@/components/shared/PageHeader";
 import useDelayedLoading from "../useDelayedLoading";
 import DelayedLoadingIndicator from "../DelayedLoadingIndicator";
 import { deleteBot } from "@/lib/api/bots.api";
+import { getErrorMessage } from "@/lib/api-errors";
 import { useDashboard } from "../dashboard-context";
 import { botTabs } from "../dashboard-navigation";
 
@@ -74,8 +75,8 @@ export default function BotDetailPage({ botId }) {
       setSelectedBotId(nextBots[0]?.public_id ?? nextBots[0]?.id ?? "");
       toast("Bot deleted.");
       router.push("/dashboard/bots");
-    } catch {
-      toast("Bot could not be deleted.");
+    } catch (deleteError) {
+      toast.error(getErrorMessage(deleteError, "Bot could not be deleted."));
     } finally {
       setDeleting(false);
       setConfirmDelete(false);

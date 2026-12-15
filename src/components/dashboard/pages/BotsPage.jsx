@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 import DeleteBotDialog from "../DeleteBotDialog";
 import { deleteBot, toggleBotStatus } from "@/lib/api/bots.api";
+import { getErrorMessage } from "@/lib/api-errors";
 import BotsPanel from "../BotsPanel";
 import CreateBotDialog from "../CreateBotDialog";
 import { useDashboard } from "../dashboard-context";
@@ -68,7 +69,7 @@ export default function BotsPage() {
       setBotToDelete(null);
       toast.success("Bot deleted.");
     } catch (error) {
-      toast.error(error.message || "Bot could not be deleted.");
+      toast.error(getErrorMessage(error, "Bot could not be deleted."));
     } finally {
       setDeletingBot(false);
     }
@@ -89,7 +90,7 @@ export default function BotsPage() {
         setDashboardBots(toBotOptions(nextBots));
         toast.success(nextStatus === "active" ? "Bot resumed." : "Bot paused.");
       } catch (error) {
-        toast.error(error.message || "Bot status could not be updated.");
+        toast.error(getErrorMessage(error, "Bot status could not be updated."));
       }
     },
     [setBots, setDashboardBots],

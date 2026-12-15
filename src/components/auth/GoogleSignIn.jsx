@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useTheme } from "next-themes";
 import { completeLogin, googleLogin } from "@/lib/api/auth.api";
+import { getErrorMessage } from "@/lib/api-errors";
 
 const clientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
 const failure = "Unable to sign in with Google. Please try again.";
@@ -40,8 +41,8 @@ export default function GoogleSignIn({ destination }) {
         try {
           const result = await googleLogin(credential);
           if (active) await completeLogin(result, router, next);
-        } catch {
-          if (active) setError(failure);
+        } catch (loginError) {
+          if (active) setError(getErrorMessage(loginError, failure));
         } finally {
           pending.current = false;
           setBusy(false);

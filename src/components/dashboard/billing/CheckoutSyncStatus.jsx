@@ -7,6 +7,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Button } from "@/components/ui";
 import { getBillingOverview } from "@/lib/api/billing.api";
+import { getErrorMessage } from "@/lib/api-errors";
 
 const POLL_INTERVAL = 3_000;
 const POLL_TIMEOUT = 30_000;
@@ -120,7 +121,7 @@ export default function CheckoutSyncStatus({ currentPlan }) {
         toast.info("Your plan is still being confirmed.");
       }
     } catch (error) {
-      toast.error(error?.message || "Could not refresh billing.");
+      toast.error(getErrorMessage(error, "Could not refresh billing."));
     } finally {
       if (manualController.current === controller) {
         manualController.current = null;

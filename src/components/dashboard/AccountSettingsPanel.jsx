@@ -9,11 +9,13 @@ import { Button, Card, EmptyState, Input, Label, Switch } from "@/components/ui"
 import useDelayedLoading from "./useDelayedLoading";
 import DelayedLoadingIndicator from "./DelayedLoadingIndicator";
 import { forgotPassword } from "@/lib/api/auth.api";
+import { getErrorMessage, getFieldErrors } from "@/lib/api-errors";
 import PasswordInput from "@/components/shared/PasswordInput";
 import PageHeader from "@/components/shared/PageHeader";
 import ApiKeysSection from "./ApiKeysSection";
 import BotSaveBar from "./BotSaveBar";
 import DeleteAccountDialog from "./DeleteAccountDialog";
+import { CONTACT_EMAIL } from "@/config/constants";
 
 const sections = [
   { key: "profile", label: "Profile", icon: UserRound },
@@ -72,7 +74,6 @@ const initials = (name) =>
     .toUpperCase();
 const editable = (data) => ({
   name: data?.name || "",
-  email: data?.email || "",
   notifications: data?.notifications || {},
 });
 
@@ -107,6 +108,7 @@ export default function AccountSettingsPanel({
   const [passwordSaving, setPasswordSaving] = useState(false);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState("");
+  const [saveFieldErrors, setSaveFieldErrors] = useState({});
   const showLoading = useDelayedLoading(loading);
 
   useEffect(() => {
@@ -139,12 +141,7 @@ export default function AccountSettingsPanel({
     passwords.newPassword === passwords.confirmPassword,
   );
   const strength = passwordStrength(passwords.newPassword);
-  const profileValid = Boolean(
-    data?.name?.trim() &&
-    data.name.length <= 80 &&
-    data.email?.length <= 254 &&
-    /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email),
-  );
+  const profileValid = Boolean(data?.name?.trim() && data.name.length <= 80);
   const joined = account?.createdAt || account?.created_at;
   const memberSince =
     joined && !Number.isNaN(new Date(joined).getTime())
@@ -154,17 +151,29 @@ export default function AccountSettingsPanel({
   const update = (patch) => {
     setDraft((current) => ({ ...(current || account), ...patch }));
     setSaveError("");
+    setSaveFieldErrors({});
   };
   const save = async () => {
     if (!dirty || !profileValid || saving) return;
     setSaving(true);
     setSaveError("");
+    setSaveFieldErrors({});
     try {
       const saved = await onSave(editable(data));
       setDraft(saved);
       toast.success("Settings saved.");
     } catch (requestError) {
-      setSaveError(requestError.message || "Could not save your settings.");
+      const fields = getFieldErrors(requestError);
+      setSaveFieldErrors(fields);
+      // Only "name" is shown inline; anything else gets a form-level message.
+      const leftover = Object.entries(fields).filter(([field]) => field !== "name");
+      setSaveError(
+        leftover.length
+          ? leftover[0][1]
+          : Object.keys(fields).length
+            ? ""
+            : getErrorMessage(requestError, "Could not save your settings."),
+      );
     } finally {
       setSaving(false);
     }
@@ -180,13 +189,19 @@ export default function AccountSettingsPanel({
       setPasswords(emptyPasswords);
       setPasswordSuccess("Password updated successfully.");
     } catch (requestError) {
-      const errors = requestError.errors || {};
-      if (requestError.code === "password_not_set") { setNeedsSetup(true); setPasswords(emptyPasswords); return; }
+      if (requestError.code === "password_not_set") {
+        setNeedsSetup(true);
+        setPasswords(emptyPasswords);
+        return;
+      }
+      const fields = getFieldErrors(requestError);
       setPasswordErrors({
-        currentPassword: errors.current_password?.[0],
-        newPassword: errors.password?.[0],
-        confirmPassword: errors.password_confirmation?.[0],
-        form: requestError.message || "Could not update password.",
+        currentPassword: fields.current_password,
+        newPassword: fields.password,
+        confirmPassword: fields.password_confirmation,
+        form: Object.keys(fields).length
+          ? ""
+          : getErrorMessage(requestError, "Could not update password."),
       });
     } finally {
       setPasswordSaving(false);
@@ -249,8 +264,15 @@ export default function AccountSettingsPanel({
                           maxLength={80}
                           value={data.name}
                           disabled={saving}
+                          aria-invalid={Boolean(saveFieldErrors.name)}
+                          aria-describedby={saveFieldErrors.name ? "account-name-error" : undefined}
                           onChange={(event) => update({ name: event.target.value })}
                         />
+                        {saveFieldErrors.name && (
+                          <p id="account-name-error" role="alert" className="text-sm text-destructive">
+                            {saveFieldErrors.name}
+                          </p>
+                        )}
                       </div>
                       <div className="space-y-2">
                         <Label htmlFor="account-email">Email</Label>
@@ -260,15 +282,23 @@ export default function AccountSettingsPanel({
                           autoComplete="email"
                           maxLength={254}
                           value={data.email}
-                          disabled={saving}
+                          readOnly
+                          aria-readonly="true"
                           aria-describedby="email-help"
-                          onChange={(event) => update({ email: event.target.value })}
+                          className="bg-muted/40 text-muted-foreground"
                         />
                         <p
                           id="email-help"
                           className="text-xs leading-relaxed text-muted-foreground"
                         >
-                          We will send a verification link to the new address.
+                          To change your email, contact{" "}
+                          <a
+                            href={`mailto:${CONTACT_EMAIL}`}
+                            className="font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                          >
+                            {CONTACT_EMAIL}
+                          </a>
+                          .
                         </p>
                       </div>
                     </div>
@@ -312,8 +342,10 @@ export default function AccountSettingsPanel({
                         try {
                           await forgotPassword(account.email);
                           setPasswordSuccess("Check your email for a password reset link.");
-                        } catch {
-                          setPasswordErrors({ form: "Could not send the email. Please try again." });
+                        } catch (sendError) {
+                          setPasswordErrors({
+                            form: getErrorMessage(sendError, "Could not send the email. Please try again."),
+                          });
                         } finally { setPasswordSaving(false); }
                       }}>Send password setup email</Button>
                       <p role="status">{passwordSuccess || passwordErrors.form}</p>
@@ -489,6 +521,7 @@ export default function AccountSettingsPanel({
           onDiscard={() => {
             setDraft(null);
             setSaveError("");
+            setSaveFieldErrors({});
           }}
           onSave={save}
         />

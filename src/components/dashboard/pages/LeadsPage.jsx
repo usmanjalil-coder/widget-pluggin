@@ -16,6 +16,7 @@ import { botQueryKey } from "@/lib/query-client";
 import LeadsPanel from "../LeadsPanel";
 import PageHeader from "@/components/shared/PageHeader";
 import { getLead, listLeads, updateLeadStatus } from "@/lib/api/leads.api";
+import { getErrorMessage } from "@/lib/api-errors";
 import { useDashboard } from "../dashboard-context";
 
 const EMPTY = [];
@@ -75,7 +76,7 @@ function BotLeads({ botId, botsLoading }) {
       await updateMutation.mutateAsync({ leadId, value });
       toast.success("Lead status updated.");
     } catch (error) {
-      toast.error(error.message || "Could not update lead.");
+      toast.error(getErrorMessage(error, "Could not update lead."));
     }
   };
   const onExport = async () => {
@@ -129,7 +130,7 @@ function BotLeads({ botId, botsLoading }) {
         pagination={listQuery.data}
         loading={botsLoading || (Boolean(botId) && listQuery.isPending)}
         refreshing={listQuery.isFetching && !listQuery.isPending}
-        error={listQuery.error?.message ?? ""}
+        error={listQuery.error ? getErrorMessage(listQuery.error, "Could not load leads.") : ""}
         onRetry={listQuery.refetch}
         query={query}
         onQueryChange={(value) => {
@@ -148,7 +149,9 @@ function BotLeads({ botId, botsLoading }) {
         onClose={() => setSelectedId(null)}
         selected={detailQuery.data}
         detailLoading={Boolean(selectedId) && detailQuery.isPending}
-        detailError={detailQuery.error?.message ?? ""}
+        detailError={
+          detailQuery.error ? getErrorMessage(detailQuery.error, "Could not load this lead.") : ""
+        }
         onDetailRetry={detailQuery.refetch}
         onStatusChange={onStatusChange}
         onExport={onExport}

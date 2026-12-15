@@ -5,6 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import { botQueryKey } from "@/lib/query-client";
 import { toast as notify } from "sonner";
 import { getBot, updateBot } from "@/lib/api/bots.api";
+import { getErrorMessage, getFieldErrors } from "@/lib/api-errors";
 import { useDashboard } from "./dashboard-context";
 import { HEX_COLOR } from "@/lib/limits";
 
@@ -46,15 +47,15 @@ function appearancePayload(draft) {
 
 function requiredAppearanceErrors(payload) {
   const errors = {};
-  if (!payload.texts.botName.trim()) errors["texts.botName"] = ["Bot name is required."];
+  if (!payload.texts.botName.trim()) errors["texts.botName"] = "Bot name is required.";
   if (!payload.texts.greetingMessage.trim()) {
-    errors["texts.greetingMessage"] = ["Greeting message is required."];
+    errors["texts.greetingMessage"] = "Greeting message is required.";
   }
   if (!payload.texts.inputPlaceholder.trim()) {
-    errors["texts.inputPlaceholder"] = ["Input placeholder is required."];
+    errors["texts.inputPlaceholder"] = "Input placeholder is required.";
   }
   if (!HEX_COLOR.test(payload.theme.primaryColor)) {
-    errors["theme.primaryColor"] = ["Enter a valid #RGB or #RRGGBB color."];
+    errors["theme.primaryColor"] = "Enter a valid #RGB or #RRGGBB color.";
   }
 
   return errors;
@@ -93,7 +94,7 @@ export default function useBotEditor({ selectedBotId, setBots }) {
     [selectedBotId, bot],
   );
   const loading = Boolean(selectedBotId) && isPending;
-  const detailError = error?.message || "";
+  const detailError = error ? getErrorMessage(error, "Could not load this bot.") : "";
   const [savingAppearance, setSavingAppearance] = useState(false);
   const [savingSettings, setSavingSettings] = useState(false);
   const [settingsErrors, setSettingsErrors] = useState({});
@@ -218,8 +219,8 @@ export default function useBotEditor({ selectedBotId, setBots }) {
       );
       notify("Appearance saved. The public widget is updated.");
     } catch (error) {
-      setAppearanceErrors(error.errors ?? {});
-      notify(error.message || "Unable to save this appearance yet.");
+      setAppearanceErrors(getFieldErrors(error));
+      notify(getErrorMessage(error, "Unable to save this appearance yet."));
     } finally {
       setSavingAppearance(false);
     }
@@ -245,8 +246,8 @@ export default function useBotEditor({ selectedBotId, setBots }) {
       setDraft(saved);
       notify("Settings saved.");
     } catch (error) {
-      setSettingsErrors(error.errors ?? {});
-      notify(error.message || "Unable to save settings.");
+      setSettingsErrors(getFieldErrors(error));
+      notify(getErrorMessage(error, "Unable to save settings."));
     } finally {
       setSavingSettings(false);
     }

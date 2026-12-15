@@ -5,6 +5,7 @@ import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-quer
 import { toast } from "sonner";
 import KnowledgeBasePanel from "../KnowledgeBasePanel";
 import { listDocuments, addDocument, updateDocument, deleteDocument } from "@/lib/api/bots.api";
+import { getErrorMessage } from "@/lib/api-errors";
 import { useDashboard } from "../dashboard-context";
 
 const EMPTY = [];
@@ -54,7 +55,7 @@ function BotKnowledge({ botId, embedded }) {
         await invalidate();
         toast.success(action === "retry" ? "Source retry started." : "Source re-sync started.");
       } catch (error) {
-        toast.error(error.message);
+        toast.error(getErrorMessage(error, "Could not update this source."));
       }
     },
     [botId, invalidate],
@@ -89,7 +90,7 @@ function BotKnowledge({ botId, embedded }) {
       onPageChange={onPageChange}
       refreshing={query.isFetching}
       loading={Boolean(botId) && query.isPending}
-      error={query.error?.message ?? ""}
+      error={query.error ? getErrorMessage(query.error, "Could not load knowledge sources.") : ""}
       onReload={query.refetch}
       onAdd={onAdd}
       onUpdate={onUpdate}

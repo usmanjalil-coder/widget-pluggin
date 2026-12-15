@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { getErrorMessage, getFieldErrors } from "@/lib/api-errors";
 
 const initialValues = { name: "", email: "", message: "" };
 const CONTACT_COOLDOWN_KEY = "contact:last-success-at";
@@ -67,16 +68,27 @@ export function ContactForm() {
       rememberSubmission();
       setSubmitted(true);
     } catch (error) {
-      setErrors(error.errors && typeof error.errors === "object" ? error.errors : {});
+      const fields = getFieldErrors(error);
+      const knownFields = ["name", "email", "message"];
+      const inline = {};
+      const leftovers = [];
+
+      Object.entries(fields).forEach(([field, message]) => {
+        if (knownFields.includes(field)) inline[field] = [message];
+        else leftovers.push(message);
+      });
+
+      setErrors(inline);
       const remainingSeconds = secondsUntilNextSubmission();
+      const hasInline = Object.keys(inline).length > 0;
+
       setRequestError(
-        error.status === 429
-          ? error.message || "You can send one contact message per minute. Please wait before trying again."
-          : remainingSeconds > 0
-            ? cooldownMessage(remainingSeconds)
-            : error.status === 422
-              ? "Please correct the highlighted fields and try again."
-              : "We couldn't send your message. Please try again.",
+        leftovers[0] ||
+          (hasInline
+            ? ""
+            : remainingSeconds > 0 && error.status !== 429
+              ? cooldownMessage(remainingSeconds)
+              : getErrorMessage(error, "We couldn't send your message. Please try again.")),
       );
     } finally {
       setIsSubmitting(false);

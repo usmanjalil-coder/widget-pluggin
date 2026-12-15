@@ -8,6 +8,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AlertCircle, ChevronLeft } from "lucide-react";
 import { Button, Card } from "@/components/ui";
 import { getOnboarding } from "@/lib/api/onboarding.api";
+import { getErrorMessage } from "@/lib/api-errors";
 import { getOnboardingNext } from "@/lib/auth-redirect";
 import { BrandWordmark } from "@/components/marketing/BrandWordmark";
 import AppearanceStep from "./AppearanceStep";
@@ -61,7 +62,7 @@ export default function OnboardingFlow() {
         setStorageKey(storageKey);
       } catch (loadError) {
         if (mounted) {
-          setError(loadError.message || "Could not load onboarding.");
+          setError(getErrorMessage(loadError, "Could not load onboarding."));
           setLoadFailed(true);
         }
       } finally {

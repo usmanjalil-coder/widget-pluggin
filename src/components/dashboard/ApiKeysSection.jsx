@@ -16,6 +16,7 @@ import {
 } from "@/components/ui/dialog";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { createApiKey, listApiKeys, revokeApiKey } from "@/lib/api/apiKeys.api";
+import { getErrorMessage } from "@/lib/api-errors";
 import useDelayedLoading from "./useDelayedLoading";
 import DelayedLoadingIndicator from "./DelayedLoadingIndicator";
 
@@ -34,10 +35,10 @@ function getCreateErrorMessage(error) {
   if (error?.code === "plan_not_allowed" || error?.status === 403) {
     return "API access requires a Starter or Pro plan. Upgrade your plan to create API keys.";
   }
-  if (error?.code === "max_api_keys_reached" || error?.status === 422) {
-    return error?.message || "You can have at most 5 active API keys. Revoke an unused key first.";
+  if (error?.code === "max_api_keys_reached") {
+    return "You can have at most 5 active API keys. Revoke an unused key first.";
   }
-  return error?.message || "Could not create API key. Please try again.";
+  return getErrorMessage(error, "Could not create API key. Please try again.");
 }
 
 export default function ApiKeysSection({ planKey, planLoading }) {
@@ -87,7 +88,7 @@ export default function ApiKeysSection({ planKey, planLoading }) {
       toast.success("API key revoked.");
     },
     onError: (error) => {
-      toast.error(error?.message || "Could not revoke API key.");
+      toast.error(getErrorMessage(error, "Could not revoke API key."));
     },
   });
 
@@ -184,7 +185,7 @@ export default function ApiKeysSection({ planKey, planLoading }) {
           ) : keysQuery.isError ? (
             <div className="rounded-xl border border-destructive/30 bg-destructive/5 p-4">
               <p role="alert" className="text-sm text-destructive">
-                {keysQuery.error?.message || "Could not load API keys."}
+                {getErrorMessage(keysQuery.error, "Could not load API keys.")}
               </p>
               <Button
                 type="button"
@@ -326,13 +327,15 @@ export default function ApiKeysSection({ planKey, planLoading }) {
                   maxLength={80}
                   value={keyName}
                   disabled={createMutation.isPending}
+                  aria-invalid={Boolean(createError)}
+                  aria-describedby={createError ? "api-key-name-error" : undefined}
                   onChange={(event) => {
                     setKeyName(event.target.value);
                     if (createError) setCreateError("");
                   }}
                 />
                 {createError && (
-                  <p role="alert" className="text-sm text-destructive">
+                  <p id="api-key-name-error" role="alert" className="text-sm text-destructive">
                     {createError}
                   </p>
                 )}

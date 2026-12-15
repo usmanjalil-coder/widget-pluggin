@@ -3,6 +3,7 @@
 import { useCallback } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { getAccount } from "@/lib/api/account.api";
+import { getErrorMessage } from "@/lib/api-errors";
 
 const ACCOUNT_QUERY_KEY = ["account", "profile"];
 
@@ -23,7 +24,7 @@ export default function useAccount() {
   return {
     data: query.data,
     loading: query.isPending,
-    error: query.error?.message || "",
+    error: query.error ? getErrorMessage(query.error, "Could not load your account.") : "",
     reload: query.refetch,
     setData,
   };

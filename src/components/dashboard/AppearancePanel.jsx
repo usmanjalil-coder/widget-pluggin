@@ -157,9 +157,11 @@ export default function AppearancePanel({
             Please correct the following errors and save again.
           </p>
           <ul className="list-disc space-y-1 pl-5">
-            {Object.entries(appearanceErrors).map(([field, messages]) => (
-              <li key={field}>{Array.isArray(messages) ? messages.join(" ") : messages}</li>
-            ))}
+            {Object.entries(appearanceErrors)
+              .filter(([, messages]) => Boolean(messages))
+              .map(([field, messages]) => (
+                <li key={field}>{Array.isArray(messages) ? messages.join(" ") : messages}</li>
+              ))}
           </ul>
         </div>
       )}
@@ -172,6 +174,7 @@ export default function AppearancePanel({
               required
               maxLength={TEXT_LIMITS.botName}
               value={draft.texts.botName || ""}
+              error={appearanceErrors["texts.botName"]}
               onChange={(event) => updateDraftField("texts", "botName", event.target.value)}
             />
             <CharLimitInput
@@ -311,6 +314,7 @@ export default function AppearancePanel({
               multiline
               rows={4}
               value={draft.texts.greetingMessage || ""}
+              error={appearanceErrors["texts.greetingMessage"]}
               onChange={(event) => updateDraftField("texts", "greetingMessage", event.target.value)}
             />
             <CharLimitInput
@@ -319,6 +323,7 @@ export default function AppearancePanel({
               required
               maxLength={TEXT_LIMITS.inputPlaceholder}
               value={draft.texts.inputPlaceholder || ""}
+              error={appearanceErrors["texts.inputPlaceholder"]}
               onChange={(event) =>
                 updateDraftField("texts", "inputPlaceholder", event.target.value)
               }

@@ -29,6 +29,7 @@ import {
   getInvoicePdfUrl,
   resumeBillingPlan,
 } from "@/lib/api/billing.api";
+import { getErrorMessage } from "@/lib/api-errors";
 
 const number = new Intl.NumberFormat("en-US");
 const FALLBACK_PLANS = planFallback.plans;
@@ -344,7 +345,7 @@ export default function BillingPage() {
       toast.success(message);
       await queryClient.invalidateQueries({ queryKey: ["billing"] });
     },
-    onError: (error) => toast.error(error.message || "Could not update your plan."),
+    onError: (error) => toast.error(getErrorMessage(error, "Could not update your plan.")),
   });
   const runBillingAction = async (name, action, successMessage, updateOverview) => {
     setPendingAction(name);
@@ -359,7 +360,7 @@ export default function BillingPage() {
         queryClient.setQueryData(["billing", "overview"], updateOverview);
       }
     } catch (error) {
-      toast.error(error.message || "Could not update billing settings.");
+      toast.error(getErrorMessage(error, "Could not update billing settings."));
     } finally {
       setPendingAction("");
     }
@@ -376,7 +377,7 @@ export default function BillingPage() {
       portalTab.location.assign(url);
     } catch (error) {
       portalTab?.close();
-      toast.error(error.message || "Could not open your billing account.");
+      toast.error(getErrorMessage(error, "Could not open your billing account."));
     } finally {
       setPendingAction("");
     }
@@ -391,7 +392,7 @@ export default function BillingPage() {
         />
         <EmptyState
           title="Billing unavailable"
-          body={query.error?.message || "Please try again."}
+          body={getErrorMessage(query.error, "Please try again.")}
           action={
             <Button type="button" onClick={() => query.refetch()} disabled={query.isFetching}>
               {query.isFetching ? "Retrying..." : "Retry"}
@@ -601,7 +602,7 @@ export default function BillingPage() {
                                 : invoice.downloadUrl,
                             );
                           } catch (error) {
-                            toast.error(error.message || "Could not open invoice PDF.");
+                            toast.error(getErrorMessage(error, "Could not open invoice PDF."));
                           } finally {
                             setPendingAction("");
                           }

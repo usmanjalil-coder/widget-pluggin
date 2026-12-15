@@ -18,6 +18,7 @@ import { toast } from "sonner";
 import { Badge, Button, Card, EmptyState, Input } from "@/components/ui";
 import PageHeader from "@/components/shared/PageHeader";
 import StatCard from "@/components/shared/StatCard";
+import { getErrorMessage, getFieldErrors } from "@/lib/api-errors";
 import useDelayedLoading from "./useDelayedLoading";
 import DelayedLoadingIndicator from "./DelayedLoadingIndicator";
 import StatusBadge from "@/components/bots/StatusBadge";
@@ -127,6 +128,7 @@ export default function KnowledgeBasePanel({
   const [saving, setSaving] = useState(false);
   const [urlError, setUrlError] = useState("");
   const [fileError, setFileError] = useState("");
+  const [deleteError, setDeleteError] = useState("");
   const showLoading = useDelayedLoading(loading);
   const add = async (payload) => {
     if (saving) return;
@@ -151,12 +153,16 @@ export default function KnowledgeBasePanel({
       setFiles([]);
       toast.success("Source accepted. Check its status in Knowledge Base.");
     } catch (nextError) {
-      if (payload.type === "url") {
-        setUrlError(
-          nextError.errors?.url?.[0] || nextError.message || "Could not import this URL.",
-        );
+      const fields = getFieldErrors(nextError);
+      // "file" errors leave the upload dialog open with an inline message.
+      if (fields.file) {
+        setFileError(fields.file);
+      } else {
+        if (payload.type === "url") {
+          setUrlError(fields.url || getErrorMessage(nextError, "Could not import this URL."));
+        }
+        toast.error(getErrorMessage(nextError, "Could not add this source."));
       }
-      toast.error(nextError.message || "Could not add this source.");
     } finally {
       setSaving(false);
     }
@@ -646,7 +652,10 @@ export default function KnowledgeBasePanel({
                         setDialog("");
                         toast.success("Files accepted for processing.");
                       } catch (error) {
-                        setFileError(error.errors?.file?.[0] || error.message);
+                        setFileError(
+                          getFieldErrors(error).file ||
+                            getErrorMessage(error, "Could not upload this file."),
+                        );
                       } finally {
                         setSaving(false);
                       }
@@ -660,7 +669,15 @@ export default function KnowledgeBasePanel({
           </DialogFooter>
         </DialogContent>
       </Dialog>
-      <Dialog open={Boolean(deleteTarget)} onOpenChange={(open) => !open && setDeleteTarget(null)}>
+      <Dialog
+        open={Boolean(deleteTarget)}
+        onOpenChange={(open) => {
+          if (!open) {
+            setDeleteTarget(null);
+            setDeleteError("");
+          }
+        }}
+      >
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Delete source?</DialogTitle>
@@ -668,6 +685,14 @@ export default function KnowledgeBasePanel({
               This removes {deleteTarget?.name} from this assistant.
             </DialogDescription>
           </DialogHeader>
+          {deleteError && (
+            <p
+              role="alert"
+              className="rounded-lg border border-destructive/20 bg-destructive-bg px-3 py-2 text-sm text-destructive"
+            >
+              {deleteError}
+            </p>
+          )}
           <DialogFooter>
             <Button variant="secondary" onClick={() => setDeleteTarget(null)}>
               Cancel
@@ -678,11 +703,12 @@ export default function KnowledgeBasePanel({
               onClick={async () => {
                 try {
                   setSaving(true);
+                  setDeleteError("");
                   await onDelete(deleteTarget.id);
                   setDeleteTarget(null);
                   toast.success("Source deleted.");
                 } catch (error) {
-                  toast.error(error.message);
+                  setDeleteError(getErrorMessage(error, "Could not delete this source."));
                 } finally {
                   setSaving(false);
                 }

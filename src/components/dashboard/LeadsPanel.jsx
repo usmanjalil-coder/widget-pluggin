@@ -14,6 +14,7 @@ import {
   Search,
 } from "lucide-react";
 import { Button, Card, EmptyState, Input, Skeleton } from "@/components/ui";
+import { getErrorMessage } from "@/lib/api-errors";
 import {
   Table,
   TableBody,
@@ -187,7 +188,7 @@ export default function LeadsPanel({
       anchor.click();
       URL.revokeObjectURL(url);
     } catch (requestError) {
-      toast.error(requestError.message || "Could not export leads.");
+      toast.error(getErrorMessage(requestError, "Could not export leads."));
     } finally {
       setExporting(false);
     }

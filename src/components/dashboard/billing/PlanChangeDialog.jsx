@@ -12,6 +12,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { previewBillingPlanChange } from "@/lib/api/billing.api";
+import { getErrorMessage } from "@/lib/api-errors";
 import { billingDate } from "./BillingDetails";
 
 function money(cents, currency) {
@@ -121,7 +122,7 @@ export default function PlanChangeDialog({
           setResult({
             planKey: plan.key,
             preview: null,
-            error: requestError?.message || "Could not preview this plan change.",
+            error: getErrorMessage(requestError, "Could not preview this plan change."),
           });
         }
       });

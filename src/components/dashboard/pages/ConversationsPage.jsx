@@ -12,6 +12,7 @@ import { toast } from "sonner";
 import ConversationsPanel from "../ConversationsPanel";
 import PageHeader from "@/components/shared/PageHeader";
 import { getConversation, listConversations, updateConversationStatus } from "@/lib/api/bots.api";
+import { getErrorMessage } from "@/lib/api-errors";
 import { useDashboard } from "../dashboard-context";
 
 const EMPTY = [];
@@ -64,7 +65,7 @@ function BotConversations({ botId, linkedConversationId }) {
       await statusMutation.mutateAsync(value);
       toast.success("Conversation status updated.");
     } catch (error) {
-      toast.error(error.message || "Could not update conversation status.");
+      toast.error(getErrorMessage(error, "Could not update conversation status."));
     }
   };
 
@@ -103,13 +104,15 @@ function BotConversations({ botId, linkedConversationId }) {
         conversations={conversations}
         conversation={detailQuery.data ?? null}
         detailLoading={Boolean(activeId) && detailQuery.isPending}
-        detailError={detailQuery.error?.message ?? ""}
+        detailError={
+          detailQuery.error ? getErrorMessage(detailQuery.error, "Could not load this conversation.") : ""
+        }
         onDetailRetry={detailQuery.refetch}
         onConversationStatusChange={changeConversationStatus}
         statusSaving={statusMutation.isPending}
         loading={listQuery.isPending}
         refreshing={listQuery.isFetching && !listQuery.isPending}
-        error={listQuery.error?.message ?? ""}
+        error={listQuery.error ? getErrorMessage(listQuery.error, "Could not load conversations.") : ""}
         onRetry={listQuery.refetch}
         botId={botId}
         selectedId={activeId}

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { changeBillingPlan } from "@/lib/api/billing.api";
+import { getErrorMessage } from "@/lib/api-errors";
 
 export default function CheckoutRedirectPage() {
   const router = useRouter();
@@ -31,7 +32,7 @@ export default function CheckoutRedirectPage() {
         router.replace("/dashboard/billing");
       } catch (error) {
         if (!active) return;
-        setErrorMessage(error?.message || "Could not start checkout.");
+        setErrorMessage(getErrorMessage(error, "Could not start checkout."));
         setState("error");
       }
     }

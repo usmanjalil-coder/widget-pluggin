@@ -16,6 +16,7 @@ import CharLimitInput from "@/components/shared/CharLimitInput";
 import BotPurposeField from "@/components/shared/BotPurposeField";
 import { TEXT_LIMITS } from "@/lib/limits";
 import { createBot } from "@/lib/api/bots.api";
+import { getErrorMessage, getFieldErrors } from "@/lib/api-errors";
 
 export default function CreateBotDialog({ createDialogOpen, setCreateDialogOpen, onCreated }) {
   const router = useRouter();
@@ -41,7 +42,8 @@ export default function CreateBotDialog({ createDialogOpen, setCreateDialogOpen,
       notify.success("Bot created.");
       router.push(`/dashboard/bots/${encodeURIComponent(created.public_id ?? created.id)}?tab=knowledge`);
     } catch (error) {
-      setCreateError(error.message || "Could not create a bot right now.");
+      const fields = getFieldErrors(error);
+      setCreateError(fields.name || getErrorMessage(error, "Could not create a bot right now."));
     } finally {
       setCreatingBot(false);
     }

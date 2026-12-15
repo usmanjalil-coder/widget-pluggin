@@ -1,5 +1,6 @@
 import { AUTH_TOKEN_KEY, removeAuthToken } from "@/lib/auth-storage";
 import { loginUrl } from "@/lib/auth-redirect";
+import { getErrorMessage, getFieldErrors } from "@/lib/api-errors";
 import { toast } from "sonner";
 
 const base = (process.env.NEXT_PUBLIC_API_BASE_URL || "").replace(/\/$/, "");
@@ -36,19 +37,18 @@ async function parseResponse(response, responseType) {
 
 function createApiError(response, payload) {
   const error = new Error(payload?.message || payload?.error || payload?.code || "Request failed");
+  const headerRetry = Number(response.headers?.get?.("Retry-After"));
   error.status = response.status;
   error.code = payload?.code || payload?.error_code || "";
-  error.retryAfter = payload?.retry_after ?? payload?.retry_after_seconds ?? null;
+  error.retryAfter =
+    payload?.retry_after ??
+    payload?.retry_after_seconds ??
+    (Number.isFinite(headerRetry) && headerRetry > 0 ? headerRetry : null);
   error.errors = payload?.errors || null;
+  // fieldErrors: { field: firstMessage } so callers show one message per input.
+  error.fieldErrors = getFieldErrors({ errors: payload?.errors });
   error.payload = payload;
   return error;
-}
-
-function showValidationErrors(errors) {
-  if (!errors || typeof window === "undefined") return;
-  Object.values(errors)
-    .flat()
-    .forEach((message) => toast.error(String(message)));
 }
 
 /**
@@ -92,7 +92,14 @@ export default async function callApi({
       ...(next !== undefined ? { next } : {}),
       ...(signal ? { signal } : {}),
     });
-    const payload = await parseResponse(response, responseType);
+    let payload;
+    try {
+      payload = await parseResponse(response, responseType);
+    } catch (parseError) {
+      // An error response with a missing/invalid body still needs its status.
+      if (!response.ok) throw createApiError(response, null);
+      throw parseError;
+    }
     if (!response.ok || payload?.success === false || Number(payload?.responseCode) >= 400) {
       throw createApiError(response, payload);
     }
@@ -104,15 +111,18 @@ export default async function callApi({
     }
     return payload;
   } catch (error) {
-    if (error.status === 401 && isBrowser && getToken() === token &&
-        /^\/(?:dashboard|onboarding)(?:\/|$)/.test(window.location.pathname)) {
+    const redirectingToLogin =
+      error.status === 401 &&
+      isBrowser &&
+      getToken() === token &&
+      /^\/(?:dashboard|onboarding)(?:\/|$)/.test(window.location.pathname);
+    if (redirectingToLogin) {
       removeAuthToken();
       window.location.replace(loginUrl(window.location.pathname + window.location.search));
     }
     if (loadingToast) toast.dismiss(loadingToast);
-    if (toastr && isBrowser) {
-      if (error?.payload?.status === "ERROR") toast.error(error.message);
-      showValidationErrors(error?.payload?.errors);
+    if (toastr && isBrowser && !redirectingToLogin) {
+      toast.error(getErrorMessage(error));
     }
     throw error;
   }

@@ -20,6 +20,7 @@ import {
   establishAuthSession,
   getCurrentUser,
 } from "@/lib/api/auth.api";
+import { getErrorMessage, getFieldErrors } from "@/lib/api-errors";
 
 import { getSafeNext, onboardingUrl } from "@/lib/auth-redirect";
 
@@ -31,14 +32,9 @@ const passwordRules = [
   ["one number", (value) => /\d/.test(value)],
 ];
 
-function validationMessages(errors) {
-  if (!errors || typeof errors !== "object") return {};
-  return Object.fromEntries(
-    Object.entries(errors).map(([field, messages]) => [
-      field,
-      (Array.isArray(messages) ? messages : [messages]).filter(Boolean).map(String),
-    ]),
-  );
+function validationMessages(error) {
+  const fields = getFieldErrors(error);
+  return Object.fromEntries(Object.entries(fields).map(([field, message]) => [field, [message]]));
 }
 
 export default function SignupPage() {
@@ -129,11 +125,11 @@ export default function SignupPage() {
       });
       enterOtpStep(result.resend_available_in ?? 60);
     } catch (err) {
-      const nextFieldErrors = validationMessages(err.errors);
+      const nextFieldErrors = validationMessages(err);
       setFieldErrors(nextFieldErrors);
-      if (err.status === 429) setError("Too many attempts. Please wait and try again.");
-      else if (!Object.keys(nextFieldErrors).length)
-        setError(err.message || "Unable to create your account.");
+      if (!Object.keys(nextFieldErrors).length) {
+        setError(getErrorMessage(err, "Unable to create your account."));
+      }
     } finally {
       setLoading(false);
     }
@@ -147,18 +143,15 @@ export default function SignupPage() {
     try {
       result = await verifyRegistration({ email: email.trim(), otp: code });
     } catch (err) {
-      const detail = String(err.errors?.otp?.[0] || err.message || "");
+      const detail = String(
+        getFieldErrors(err).otp || getErrorMessage(err, "That code doesn’t match. Please try again."),
+      );
       const lowerDetail = detail.toLowerCase();
       if (lowerDetail.includes("expired"))
         setError("This code has expired. Request a new code to continue.");
       else if (lowerDetail.includes("locked"))
         setError("Too many incorrect attempts. Your code is locked; request a new one.");
-      else
-        setError(
-          detail && detail !== "Validation failed."
-            ? detail
-            : "That code doesn’t match. Please try again.",
-        );
+      else setError(detail);
       setOtp("");
       inputRefs.current[0]?.focus();
       setLoading(false);
@@ -172,7 +165,7 @@ export default function SignupPage() {
       );
     } catch (err) {
       setError(
-        err.message || "Your email was verified, but the session could not start. Please sign in.",
+        getErrorMessage(err, "Your email was verified, but the session could not start. Please sign in."),
       );
       setLoading(false);
     }
@@ -206,8 +199,8 @@ export default function SignupPage() {
       if (err.status === 429) {
         const retry = Number(err.retryAfter) || 60;
         setResendIn(retry);
-        setError(`Please wait ${retry} seconds before requesting another code.`);
-      } else setError(err.message || "Unable to resend the code.");
+        setError(getErrorMessage(err));
+      } else setError(getErrorMessage(err, "Unable to resend the code."));
     } finally {
       setLoading(false);
     }

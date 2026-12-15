@@ -12,6 +12,7 @@ import { toast } from "sonner";
 import { Button, Input, Label } from "@/components/ui";
 import ForgotPasswordDialog from "@/components/auth/ForgotPasswordDialog";
 import { resetPassword } from "@/lib/api/auth.api";
+import { getErrorMessage, getFieldErrors } from "@/lib/api-errors";
 
 import { getSafeNext, loginUrl } from "@/lib/auth-redirect";
 
@@ -33,6 +34,7 @@ export default function ResetPasswordPage() {
   const [loading, setLoading] = useState(false);
   const [invalidLinkError, setInvalidLinkError] = useState("");
   const [error, setError] = useState("");
+  const [fieldErrors, setFieldErrors] = useState({});
   const [forgotOpen, setForgotOpen] = useState(false);
 
   /* eslint-disable react-hooks/set-state-in-effect -- Read reset credentials from the browser URL after hydration. */
@@ -50,14 +52,15 @@ export default function ResetPasswordPage() {
   const submit = async (event) => {
     event.preventDefault();
     setError("");
+    setFieldErrors({});
     if (!rules.every((rule) => rule(password))) {
-      setError(
-        "Password must be at least 8 characters and include an uppercase letter and a number.",
-      );
+      setFieldErrors({
+        password: "Use at least 8 characters, including an uppercase letter and a number.",
+      });
       return;
     }
     if (password !== confirm) {
-      setError("Passwords do not match.");
+      setFieldErrors({ password_confirmation: "Passwords do not match." });
       return;
     }
     setLoading(true);
@@ -70,14 +73,21 @@ export default function ResetPasswordPage() {
       router.replace(loginUrl(next));
     } catch (err) {
       const code = err.code?.toLowerCase() ?? "";
-      const tokenError = err.errors?.token?.[0];
-      if (tokenError || code.includes("invalid_reset_token") || code.includes("expired")) {
-        setInvalidLinkError(tokenError || "This password reset link is invalid or has expired.");
-      } else {
-        const fieldError = Object.values(err.errors ?? {}).flat().find(
-          (message) => typeof message === "string" && message.trim(),
+      const fields = getFieldErrors(err);
+      if (fields.token || code.includes("invalid_reset_token") || code.includes("expired")) {
+        setInvalidLinkError(
+          fields.token || "This password reset link is invalid or has expired.",
         );
-        setError(fieldError || err.message || "Unable to reset your password. Please try again.");
+      } else if (fields.email) {
+        // The email comes from the URL and cannot be edited here.
+        setInvalidLinkError(fields.email);
+      } else if (fields.password || fields.password_confirmation) {
+        setFieldErrors({
+          password: fields.password,
+          password_confirmation: fields.password_confirmation,
+        });
+      } else {
+        setError(getErrorMessage(err, "Unable to reset your password. Please try again."));
       }
     } finally {
       setLoading(false);
@@ -145,8 +155,15 @@ export default function ResetPasswordPage() {
                   type={showPassword ? "text" : "password"}
                   autoComplete="new-password"
                   value={password}
-                  onChange={(event) => setPassword(event.target.value)}
+                  onChange={(event) => {
+                    setPassword(event.target.value);
+                    setFieldErrors((current) => ({ ...current, password: undefined }));
+                  }}
                   required
+                  aria-invalid={Boolean(fieldErrors.password)}
+                  aria-describedby={
+                    fieldErrors.password ? "reset-password-error" : "reset-password-rules"
+                  }
                   className="pr-11"
                 />
                 <button
@@ -158,13 +175,18 @@ export default function ResetPasswordPage() {
                   {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
                 </button>
               </div>
-              <ul className="space-y-1 text-xs text-muted-foreground">
+              <ul id="reset-password-rules" className="space-y-1 text-xs text-muted-foreground">
                 {["8 characters", "one uppercase letter", "one number"].map((label, index) => (
                   <li key={label} className={rules[index](password) ? "text-success" : ""}>
                     {rules[index](password) ? "✓" : "•"} {label}
                   </li>
                 ))}
               </ul>
+              {fieldErrors.password && (
+                <p id="reset-password-error" role="alert" className="text-sm text-destructive">
+                  {fieldErrors.password}
+                </p>
+              )}
             </div>
             <div className="space-y-2">
               <Label htmlFor="reset-confirm">Confirm new password</Label>
@@ -174,8 +196,15 @@ export default function ResetPasswordPage() {
                   type={showConfirm ? "text" : "password"}
                   autoComplete="new-password"
                   value={confirm}
-                  onChange={(event) => setConfirm(event.target.value)}
+                  onChange={(event) => {
+                    setConfirm(event.target.value);
+                    setFieldErrors((current) => ({ ...current, password_confirmation: undefined }));
+                  }}
                   required
+                  aria-invalid={Boolean(fieldErrors.password_confirmation)}
+                  aria-describedby={
+                    fieldErrors.password_confirmation ? "reset-confirm-error" : undefined
+                  }
                   className="pr-11"
                 />
                 <button
@@ -187,6 +216,11 @@ export default function ResetPasswordPage() {
                   {showConfirm ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
                 </button>
               </div>
+              {fieldErrors.password_confirmation && (
+                <p id="reset-confirm-error" role="alert" className="text-sm text-destructive">
+                  {fieldErrors.password_confirmation}
+                </p>
+              )}
             </div>
             {error && (
               <p

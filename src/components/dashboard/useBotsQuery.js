@@ -3,6 +3,7 @@
 import { useCallback } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { getBots } from "@/lib/api/bots.api";
+import { getErrorMessage } from "@/lib/api-errors";
 import { BOTS_QUERY_KEY } from "@/lib/query-client";
 
 export default function useBotsQuery({ refetchOnMount = true } = {}) {
@@ -20,7 +21,7 @@ export default function useBotsQuery({ refetchOnMount = true } = {}) {
   return {
     data: query.data,
     loading: query.isPending,
-    error: query.error?.message || "",
+    error: query.error ? getErrorMessage(query.error, "Could not load your bots.") : "",
     reload: query.refetch,
     setData,
   };

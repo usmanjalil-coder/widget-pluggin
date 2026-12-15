@@ -3,6 +3,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { getDashboard } from "@/lib/api/dashboard.api";
 import { getBillingOverview } from "@/lib/api/billing.api";
+import { getErrorMessage } from "@/lib/api-errors";
 import useAccount from "../useAccount";
 import OverviewPanel from "../OverviewPanel";
 import { useDashboard } from "../dashboard-context";
@@ -37,7 +38,7 @@ export default function OverviewPage() {
       selectedBotId={selectedBotId}
       account={dashboardQuery.data?.account}
       loading={dashboardQuery.isPending}
-      error={dashboardQuery.error?.message || ""}
+      error={dashboardQuery.error ? getErrorMessage(dashboardQuery.error) : ""}
       onRetry={dashboardQuery.refetch}
     />
   );

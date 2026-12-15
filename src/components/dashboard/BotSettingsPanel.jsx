@@ -89,6 +89,12 @@ export default function BotSettingsPanel({
               <span>Notification emails</span>
               <Input
                 value={notificationEmails.join(", ")}
+                aria-invalid={Boolean(settingsErrors["settings.notificationEmails"])}
+                aria-describedby={
+                  settingsErrors["settings.notificationEmails"]
+                    ? "notification-emails-error"
+                    : undefined
+                }
                 onChange={(event) =>
                   updateDraftField(
                     "settings",
@@ -100,6 +106,11 @@ export default function BotSettingsPanel({
                   )
                 }
               />
+              {settingsErrors["settings.notificationEmails"] && (
+                <span id="notification-emails-error" role="alert" className="text-sm text-destructive">
+                  {settingsErrors["settings.notificationEmails"]}
+                </span>
+              )}
             </Label>
             <div className="flex flex-wrap gap-2">
               {notificationEmails.map((email) => (
@@ -120,6 +131,7 @@ export default function BotSettingsPanel({
         <Card title="Assistant rules" subtitle="Keep the bot aligned with your workflow.">
           <AssistantRulesField
             value={draft.settings?.assistantRules || ""}
+            error={settingsErrors["settings.assistantRules"]}
             onChange={(event) => updateDraftField("settings", "assistantRules", event.target.value)}
           />
         </Card>
@@ -156,6 +168,7 @@ export default function BotSettingsPanel({
               autoCorrect="off"
               spellCheck={false}
               aria-describedby="allowed-domains-help"
+              aria-invalid={Boolean(settingsErrors["settings.allowedDomains"])}
               onChange={(event) => {
                 setDomainText(event.target.value);
                 updateDraftField("settings", "allowedDomains", toList(event.target.value));
@@ -164,6 +177,11 @@ export default function BotSettingsPanel({
             <p id="allowed-domains-help" className="text-xs text-muted-foreground">
               {domainHelp}
             </p>
+            {settingsErrors["settings.allowedDomains"] && (
+              <p role="alert" className="text-sm text-destructive">
+                {settingsErrors["settings.allowedDomains"]}
+              </p>
+            )}
           </div>
         </Card>
         {draft.features?.leadCapture && (
@@ -177,9 +195,11 @@ export default function BotSettingsPanel({
             role="alert"
             className="space-y-1 rounded-lg border border-destructive/30 p-4 text-sm text-destructive"
           >
-            {Object.entries(settingsErrors).map(([field, messages]) => (
-              <p key={field}>{Array.isArray(messages) ? messages.join(" ") : messages}</p>
-            ))}
+            {Object.entries(settingsErrors)
+              .filter(([, messages]) => Boolean(messages))
+              .map(([field, messages]) => (
+                <p key={field}>{Array.isArray(messages) ? messages.join(" ") : messages}</p>
+              ))}
           </div>
         )}
         <Card title="Danger zone">
