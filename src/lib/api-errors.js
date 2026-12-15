@@ -5,6 +5,11 @@ const GENERIC_MESSAGES = new Set([
   "validation failed.",
   "the given data was invalid.",
   "unprocessable content",
+  "forbidden",
+  "conflict",
+  "unauthorized",
+  "not found",
+  "too many requests",
 ]);
 
 /**
