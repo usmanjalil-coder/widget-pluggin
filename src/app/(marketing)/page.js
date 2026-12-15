@@ -17,6 +17,7 @@ import MarketingPlans from "@/components/marketing/MarketingPlans";
 import { MarketingAuthCta } from "@/components/marketing/MarketingAuth";
 import InstallExample from "@/components/marketing/InstallExample";
 import HeroDemo from "@/components/marketing/HeroDemo";
+import { Section, SectionHeader } from "@/components/marketing/Section";
 import { buildMetadata, absoluteUrl, siteConfig, faqSchema, ORGANIZATION_PROFILES } from "@/lib/seo";
 import { homeFaq } from "@/content/faqs";
 import { apiSection } from "@/content/apiSection";
@@ -94,17 +95,11 @@ const useCaseIcons = {
   restaurants: UtensilsCrossed,
 };
 
-const sectionClass =
-  "mx-auto max-w-6xl scroll-mt-20 px-4 py-10 sm:px-6";
-const bandClass =
-  "scroll-mt-20 border-y border-border bg-muted/30 py-10";
-const bandInnerClass = "mx-auto max-w-6xl px-4 sm:px-6";
-const sectionHeadingClass = "text-3xl font-semibold text-foreground";
 const primaryLinkClass =
   "inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline";
 
 const previewClass =
-  "flex h-full flex-col justify-center rounded-xl border border-border bg-muted/30 p-4 text-xs";
+  "flex h-full w-full flex-col justify-center rounded-xl border border-border bg-muted/30 p-4 text-xs";
 const chipClass = "inline-flex rounded-md border border-border bg-card px-2 py-1";
 
 function AppearanceSample() {
@@ -162,8 +157,8 @@ export default function MarketingHome() {
         ]}
       />
 
-      {/* Hero */}
-      <section className="mx-auto flex h-auto min-h-0 max-w-7xl items-center px-4 pb-2 pt-12 text-foreground sm:px-6">
+      {/* Hero — the one section with its own top/bottom rhythm */}
+      <section className="mx-auto flex max-w-7xl items-center px-4 pb-16 pt-12 text-foreground md:pb-20 md:pt-20 sm:px-6">
         <div className="grid w-full min-w-0 items-center gap-10 lg:grid-cols-[1.05fr_0.95fr]">
           <div className="min-w-0">
             <h1 className="max-w-xl text-4xl font-semibold leading-tight text-foreground sm:text-5xl lg:text-[3.5rem]">
@@ -201,11 +196,9 @@ export default function MarketingHome() {
       </section>
 
       {/* How it works */}
-      <section id="how-it-works" className={sectionClass}>
-        <div className="mx-auto max-w-2xl text-center">
-          <h2 className={sectionHeadingClass}>How it works</h2>
-        </div>
-        <div className="mt-12 grid items-stretch gap-x-6 gap-y-9 md:grid-cols-3">
+      <Section id="how-it-works">
+        <SectionHeader title="How it works" />
+        <div className="grid items-stretch gap-x-6 gap-y-8 md:grid-cols-3">
           {steps.map((step, index) => (
             <div
               key={step.title}
@@ -217,7 +210,9 @@ export default function MarketingHome() {
               >
                 {index + 1}
               </span>
-              <div className="mb-6 min-h-[150px] flex-1 min-w-0"><step.Visual /></div>
+              <div className="mb-6 flex h-40 items-center justify-center md:h-44">
+                <step.Visual />
+              </div>
               <h3 className="text-xl font-semibold text-foreground sm:text-[22px]">
                 <span className="sr-only">Step {index + 1}. </span>{step.title}
               </h3>
@@ -225,41 +220,34 @@ export default function MarketingHome() {
             </div>
           ))}
         </div>
-      </section>
+      </Section>
 
       {/* Features */}
-      <section id="features" className={bandClass}>
-        <div className={bandInnerClass}>
-          <h2 className="text-center text-3xl font-semibold">Features</h2>
-          <div className="mt-10 grid grid-cols-1 items-stretch gap-4 sm:grid-cols-2 md:grid-cols-3">
-            {features.map(({ title, description, icon: Icon }) => (
-              <article
-                key={title}
-                className="flex h-full flex-col rounded-xl border border-border bg-card p-5 shadow-sm motion-safe:transition-colors hover:border-primary/40"
+      <Section id="features" tone="muted">
+        <SectionHeader title="Features" />
+        <div className="grid grid-cols-1 items-stretch gap-4 sm:grid-cols-2 md:grid-cols-3">
+          {features.map(({ title, description, icon: Icon }) => (
+            <article
+              key={title}
+              className="flex h-full flex-col rounded-xl border border-border bg-card p-6 shadow-sm motion-safe:transition-colors hover:border-primary/40"
+            >
+              <span
+                aria-hidden="true"
+                className="grid size-10 place-items-center rounded-lg bg-primary/10 text-primary"
               >
-                <span
-                  aria-hidden="true"
-                  className="grid size-10 place-items-center rounded-lg bg-primary/10 text-primary"
-                >
-                  <Icon className="size-5" aria-hidden="true" />
-                </span>
-                <h3 className="mt-4 text-[17px] font-semibold leading-snug text-foreground">{title}</h3>
-                <p className="mt-2 text-[15px] leading-[1.6] text-muted-foreground">{description}</p>
-              </article>
-            ))}
-          </div>
+                <Icon className="size-5" aria-hidden="true" />
+              </span>
+              <h3 className="mt-4 text-[17px] font-semibold leading-snug text-foreground">{title}</h3>
+              <p className="mt-2 text-[15px] leading-[1.6] text-muted-foreground">{description}</p>
+            </article>
+          ))}
         </div>
-      </section>
+      </Section>
 
       {/* Use cases */}
-      <section id="use-cases" className={sectionClass}>
-        <div className="mx-auto max-w-2xl text-center">
-          <h2 className={sectionHeadingClass}>{useCasesHeader.title}</h2>
-          <p className="mt-3 text-[15px] leading-[1.6] text-muted-foreground">
-            {useCasesHeader.description}
-          </p>
-        </div>
-        <div className="mt-10 grid items-stretch gap-4 sm:grid-cols-2 md:grid-cols-3">
+      <Section id="use-cases">
+        <SectionHeader title={useCasesHeader.title} description={useCasesHeader.description} />
+        <div className="grid items-stretch gap-4 sm:grid-cols-2 md:grid-cols-3">
           {useCaseCards.map((card) => {
             const Icon = useCaseIcons[card.icon];
             return (
@@ -295,6 +283,7 @@ export default function MarketingHome() {
             );
           })}
         </div>
+        {/* Cross-links stay inside the section, spaced from the cards, part of section padding. */}
         <div className="mt-8 flex flex-wrap justify-center gap-6">
           {useCaseLinks.map((link) => (
             <Link key={link.href} href={link.href} className={primaryLinkClass}>
@@ -302,84 +291,71 @@ export default function MarketingHome() {
             </Link>
           ))}
         </div>
-      </section>
+      </Section>
 
       {/* API */}
-      <section
-        id="api"
-        className="scroll-mt-20 border-y border-border bg-muted/30 py-14"
-      >
-        <div className={bandInnerClass}>
-          <div className="grid items-stretch gap-8 md:grid-cols-[45fr_55fr] md:gap-12">
-            <div className="flex min-w-0 flex-col justify-center">
-              <p className="inline-flex w-fit rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-[11px] font-semibold tracking-[0.14em] text-primary">
-                {apiSection.eyebrow}
-              </p>
-              <h2 className="mt-4 text-3xl font-semibold text-foreground">{apiSection.title}</h2>
-              <p className="mt-3 text-[15px] leading-[1.6] text-muted-foreground">
-                {apiSection.description}
-              </p>
-              <ul className="mt-6 space-y-3">
-                {apiSection.checklist.map((item) => (
-                  <li key={item} className="flex gap-2 text-[15px] leading-[1.5] text-foreground">
-                    <Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
-              <div className="mt-6 flex flex-wrap gap-6">
-                {apiSection.links.map((link) => (
-                  <Link key={link.href} href={link.href} className={primaryLinkClass}>
-                    {link.label}
-                    <ArrowRight className="size-4" aria-hidden="true" />
-                  </Link>
-                ))}
-              </div>
-            </div>
-            <div className="flex min-w-0 flex-col">
-              <ApiExampleTabs examples={apiSection.examples} />
-              <Link
-                href={apiSection.examplesLink.href}
-                className={`mt-2 self-start ${primaryLinkClass}`}
-              >
-                {apiSection.examplesLink.label}
-                <ArrowRight className="size-4" aria-hidden="true" />
-              </Link>
+      <Section id="api" tone="muted">
+        <div className="grid items-center gap-8 md:grid-cols-[45fr_55fr] md:gap-12">
+          <div className="flex min-w-0 flex-col justify-center">
+            <p className="inline-flex w-fit rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-[11px] font-semibold tracking-[0.14em] text-primary">
+              {apiSection.eyebrow}
+            </p>
+            <h2 className="mt-4 text-3xl font-semibold text-foreground">{apiSection.title}</h2>
+            <p className="mt-3 text-[15px] leading-[1.6] text-muted-foreground">
+              {apiSection.description}
+            </p>
+            <ul className="mt-6 space-y-3">
+              {apiSection.checklist.map((item) => (
+                <li key={item} className="flex gap-2 text-[15px] leading-[1.5] text-foreground">
+                  <Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+            <div className="mt-6 flex flex-wrap gap-6">
+              {apiSection.links.map((link) => (
+                <Link key={link.href} href={link.href} className={primaryLinkClass}>
+                  {link.label}
+                  <ArrowRight className="size-4" aria-hidden="true" />
+                </Link>
+              ))}
             </div>
           </div>
+          <div className="flex min-w-0 flex-col">
+            <ApiExampleTabs examples={apiSection.examples} />
+            <Link
+              href={apiSection.examplesLink.href}
+              className={`mt-3 self-start ${primaryLinkClass}`}
+            >
+              {apiSection.examplesLink.label}
+              <ArrowRight className="size-4" aria-hidden="true" />
+            </Link>
+          </div>
         </div>
-      </section>
+      </Section>
 
       {/* Pricing */}
-      <section className={sectionClass}>
-        <div className="mx-auto max-w-2xl text-center">
-          <h2 className={sectionHeadingClass}>Pricing</h2>
-        </div>
-        <MarketingPlans />
-        <p className="mt-3 text-center text-sm text-muted-foreground">
+      <Section>
+        <SectionHeader title="Pricing" />
+        <MarketingPlans gridClassName="mt-0" />
+        <p className="mt-6 text-center text-sm text-muted-foreground">
           30-day money-back guarantee
         </p>
-        <p className="mt-6 text-center">
+        <p className="mt-4 text-center">
           <Link href="/pricing" className="font-semibold text-primary">
             Compare Tellvira pricing and plans
           </Link>
         </p>
-      </section>
+      </Section>
 
       {/* FAQ */}
-      <section id="faq" className={bandClass}>
-        <div className="mx-auto max-w-4xl px-4 sm:px-6">
-          <div className="mx-auto max-w-2xl text-center">
-            <h2 className={sectionHeadingClass}>FAQ</h2>
-          </div>
-          <div className="mt-10">
-            <FaqAccordion />
-          </div>
-        </div>
-      </section>
+      <Section id="faq" tone="muted" innerClassName="max-w-4xl">
+        <SectionHeader title="FAQ" />
+        <FaqAccordion />
+      </Section>
 
       {/* Final CTA */}
-      <section className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+      <Section>
         <div className="rounded-[32px] bg-foreground px-6 py-10 text-card shadow-sm sm:px-10">
           <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
             <div>
@@ -397,7 +373,7 @@ export default function MarketingHome() {
             </div>
           </div>
         </div>
-      </section>
+      </Section>
     </main>
   );
 }

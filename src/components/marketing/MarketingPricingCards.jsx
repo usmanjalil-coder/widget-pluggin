@@ -10,7 +10,7 @@ function PlanCard({ plan, showAdditionalFeatures }) {
   const extra = features.slice(7);
   const price = dashboardPrice(plan);
   const ctaBase =
-    "mt-7 inline-flex w-full items-center justify-center rounded-lg px-4 py-2.5 text-sm font-semibold motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+    "mt-auto inline-flex w-full items-center justify-center rounded-lg px-4 py-2.5 text-sm font-semibold motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
   const ctaClass =
     plan.key === "starter"
       ? `${ctaBase} btn-primary-gradient text-primary-foreground`
@@ -20,7 +20,7 @@ function PlanCard({ plan, showAdditionalFeatures }) {
     <article
       data-plan-price={plan.priceCents}
       data-plan-currency={plan.currency}
-      className="flex min-w-0 flex-col rounded-xl border border-border bg-card p-6 shadow-sm"
+      className="flex h-full min-w-0 flex-col rounded-xl border border-border bg-card p-6 shadow-sm"
     >
       <div className="flex items-center justify-between gap-3">
         <h3 className="text-xl font-semibold text-foreground sm:text-2xl">{plan.name}</h3>
@@ -35,7 +35,7 @@ function PlanCard({ plan, showAdditionalFeatures }) {
           <span className="pb-1 text-sm text-muted-foreground">/ {plan.billingInterval}</span>
         )}
       </div>
-      <div className="mt-6 flex-1 space-y-3 border-t pt-5">
+      <div className="mt-6 space-y-3 border-t pb-6 pt-5">
         {featured.map((feature) => (
           <DashboardFeatureRow key={feature.key} feature={feature} />
         ))}
@@ -52,10 +52,10 @@ function PlanCard({ plan, showAdditionalFeatures }) {
   );
 }
 
-export function MarketingPricingCards({ plans, showAdditionalFeatures = true }) {
+export function MarketingPricingCards({ plans, showAdditionalFeatures = true, gridClassName = "mt-8" }) {
   return (
     <>
-      <div className="mt-8 grid gap-4 lg:grid-cols-3 lg:gap-5">
+      <div className={`grid items-stretch gap-4 lg:grid-cols-3 lg:gap-5 ${gridClassName}`}>
         {plans.map((plan) => (
           <PlanCard key={plan.key} plan={plan} showAdditionalFeatures={showAdditionalFeatures} />
         ))}

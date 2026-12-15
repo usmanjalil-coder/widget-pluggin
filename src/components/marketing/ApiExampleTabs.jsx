@@ -14,7 +14,7 @@ export function ApiExampleTabs({ examples }) {
   };
 
   return (
-    <div className="flex h-[275px] w-full min-w-0 flex-col overflow-hidden rounded-2xl border border-black/40 bg-[#0b1220] p-4 shadow-lg">
+    <div className="flex h-72 w-full min-w-0 flex-col overflow-hidden rounded-2xl border border-black/40 bg-[#0b1220] p-4 shadow-lg">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div role="tablist" aria-label="Code example language" className="flex flex-wrap items-center gap-1">
           {examples.map((example) => {
