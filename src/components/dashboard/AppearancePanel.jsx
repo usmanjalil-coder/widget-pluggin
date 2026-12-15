@@ -2,7 +2,7 @@
 
 import { brandColors } from "@/config/brand";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowDown, ArrowUp, Check } from "lucide-react";
 import { RequiredIndicator } from "@/components/ui/label";
 import { Button, Card, Input, Label, Switch } from "@/components/ui";
@@ -72,25 +72,36 @@ export default function AppearancePanel({
   appearanceErrors = {},
 }) {
   const errorSummaryRef = useRef(null);
-  const starterIdsRef = useRef([]);
 
   const starterQuestions = draft?.texts?.starterQuestions ?? [];
-  if (starterIdsRef.current.length !== starterQuestions.length) {
-    starterIdsRef.current = starterQuestions.map(() => createStarterId());
+  const [starterIds, setStarterIds] = useState(() =>
+    starterQuestions.map(() => createStarterId()),
+  );
+
+  // The draft can be replaced outside the item handlers (bot load, discard,
+  // refetch after save). When the count changes, rebuild the keys so each row
+  // keeps a stable identity for focus and input state.
+  const starterIdsOutOfSync = starterIds.length !== starterQuestions.length;
+  const questionIds = starterIdsOutOfSync
+    ? starterQuestions.map(() => createStarterId())
+    : starterIds;
+  if (starterIdsOutOfSync) {
+    setStarterIds(questionIds);
   }
 
   const moveStarterQuestion = (index, direction) => {
     const target = index + direction;
-    const next = [...starterQuestions];
-    [next[index], next[target]] = [next[target], next[index]];
-    const ids = [...starterIdsRef.current];
+    if (target < 0 || target >= starterQuestions.length) return;
+    const questions = [...starterQuestions];
+    [questions[index], questions[target]] = [questions[target], questions[index]];
+    const ids = [...questionIds];
     [ids[index], ids[target]] = [ids[target], ids[index]];
-    starterIdsRef.current = ids;
-    updateDraftField("texts", "starterQuestions", next);
+    setStarterIds(ids);
+    updateDraftField("texts", "starterQuestions", questions);
   };
 
   const removeStarterQuestion = (index) => {
-    starterIdsRef.current = starterIdsRef.current.filter((_, i) => i !== index);
+    setStarterIds(questionIds.filter((_, i) => i !== index));
     updateDraftField(
       "texts",
       "starterQuestions",
@@ -99,7 +110,7 @@ export default function AppearancePanel({
   };
 
   const addStarterQuestion = () => {
-    starterIdsRef.current = [...starterIdsRef.current, createStarterId()];
+    setStarterIds([...questionIds, createStarterId()]);
     updateDraftField("texts", "starterQuestions", [...starterQuestions, ""]);
   };
 
@@ -343,7 +354,7 @@ export default function AppearancePanel({
                 {TEXT_LIMITS.starterQuestions})
               </Label>
               {starterQuestions.map((question, index) => {
-                const questionId = starterIdsRef.current[index];
+                const questionId = questionIds[index];
                 return (
                   <div key={questionId} className="flex items-start gap-2">
                     <CharLimitInput
