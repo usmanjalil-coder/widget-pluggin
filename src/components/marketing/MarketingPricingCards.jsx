@@ -1,13 +1,12 @@
 import { MarketingAuthCta } from "./MarketingAuth";
 import { Check, Minus } from "lucide-react";
-import { dashboardFeatures, dashboardPrice, dashboardNumber, featureDisplay } from "@/lib/plan-display";
-import { PlanFeatureDisclosure } from "./PlanFeatureDisclosure";
+import { dashboardPrice, dashboardNumber } from "@/lib/plan-display";
+import { planCardLines } from "@/lib/pricing-lines";
+import PricingLine from "@/components/shared/PricingLine";
 import { CONTACT_EMAIL } from "@/config/constants";
 
-function PlanCard({ plan, showAdditionalFeatures }) {
-  const features = dashboardFeatures(plan);
-  const featured = features.slice(0, 7);
-  const extra = features.slice(7);
+function PlanCard({ plan }) {
+  const lines = planCardLines(plan);
   const price = dashboardPrice(plan);
   const ctaBase =
     "mt-auto inline-flex w-full items-center justify-center rounded-lg px-4 py-2.5 text-sm font-semibold motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
@@ -35,11 +34,10 @@ function PlanCard({ plan, showAdditionalFeatures }) {
           <span className="pb-1 text-sm text-muted-foreground">/ {plan.billingInterval}</span>
         )}
       </div>
-      <div className="mt-6 space-y-3 border-t pb-6 pt-5">
-        {featured.map((feature) => (
-          <DashboardFeatureRow key={feature.key} feature={feature} />
+      <div className="mt-6 flex-1 space-y-3 border-t pb-6 pt-5">
+        {lines.map((line) => (
+          <PricingLine key={line.key} text={line.text} enabled={line.enabled} />
         ))}
-        {showAdditionalFeatures && extra.length > 0 && <PlanFeatureDisclosure count={extra.length}>{extra.map((feature) => <DashboardFeatureRow key={feature.key} feature={feature} />)}</PlanFeatureDisclosure>}
       </div>
       <MarketingAuthCta
         loggedOutHref={`/signup?plan=${encodeURIComponent(plan.key)}`}
@@ -52,32 +50,18 @@ function PlanCard({ plan, showAdditionalFeatures }) {
   );
 }
 
-export function MarketingPricingCards({ plans, showAdditionalFeatures = true, gridClassName = "mt-8" }) {
+export function MarketingPricingCards({ plans, gridClassName = "mt-8" }) {
   return (
     <>
       <div className={`grid items-stretch gap-4 lg:grid-cols-3 lg:gap-5 ${gridClassName}`}>
         {plans.map((plan) => (
-          <PlanCard key={plan.key} plan={plan} showAdditionalFeatures={showAdditionalFeatures} />
+          <PlanCard key={plan.key} plan={plan} />
         ))}
       </div>
       <p className="mt-6 text-center text-sm text-muted-foreground">
         Fair use applies. Questions? <a className="text-primary underline" href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
       </p>
     </>
-  );
-}
-
-function DashboardFeatureRow({ feature }) {
-  const { text, enabled } = featureDisplay(feature);
-  return (
-    <div className="flex items-start gap-2 text-sm leading-[1.5]">
-      {enabled ? (
-        <Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
-      ) : (
-        <Minus className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-      )}
-      <span className={enabled ? "text-foreground" : "text-muted-foreground"}>{text}</span>
-    </div>
   );
 }
 
@@ -134,7 +118,7 @@ export function PricingComparison({ plans }) {
                         )
                       ) : entry?.type === "number" ? (
                         entry.value === null ? (
-                          "No set limit"
+                          "Unlimited"
                         ) : (
                           dashboardNumber.format(entry.value)
                         )
@@ -152,4 +136,3 @@ export function PricingComparison({ plans }) {
     </section>
   );
 }
-

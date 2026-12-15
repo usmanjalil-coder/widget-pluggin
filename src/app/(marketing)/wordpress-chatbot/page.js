@@ -38,7 +38,7 @@ const faq = [
 const steps = [
   {
     title: "Create your bot",
-    text: "Add your public pages, FAQs, or approved documents. Choose a greeting and the contact details your team needs for follow-up.",
+    text: "Add your public website pages or upload files (PDF, DOCX, TXT). Choose a greeting and the contact details your team needs for follow-up.",
   },
   {
     title: "Copy your install snippet",

@@ -1,26 +1,15 @@
 "use client";
 
-import { dashboardFeatures, dashboardPrice, featureDisplay } from "@/lib/plan-display";
+import { dashboardPrice } from "@/lib/plan-display";
+import { planCardLines } from "@/lib/pricing-lines";
+import PricingLine from "@/components/shared/PricingLine";
 import { memo } from "react";
 import Link from "next/link";
 import { MarketingPricingCards } from "./MarketingPricingCards";
 export { PricingComparison } from "./MarketingPricingCards";
-import { Check, Minus } from "lucide-react";
+import { Check } from "lucide-react";
 import { Badge, Button } from "@/components/ui";
 import { billingDate } from "@/lib/billing-date";
-function DashboardFeatureRow({ feature }) {
-  const { text, enabled } = featureDisplay(feature);
-  return (
-    <div className="flex items-start gap-2 text-sm">
-      {enabled ? (
-        <Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
-      ) : (
-        <Minus className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-      )}
-      <span className={enabled ? "text-foreground" : "text-muted-foreground"}>{text}</span>
-    </div>
-  );
-}
 
 function DashboardPlanCard({ plan, currentPlan, onSelectPlan, pending, highestPrice, loading }) {
   const isCurrent = !loading && plan.key === currentPlan?.key;
@@ -35,8 +24,7 @@ function DashboardPlanCard({ plan, currentPlan, onSelectPlan, pending, highestPr
     !loading && ["past_due", "paused"].includes(currentPlan?.subscriptionStatus);
   const cancellationBlocksDowngrade =
     !loading && currentPlan?.cancelAtPeriodEnd && isPaidDowngrade;
-  const features = dashboardFeatures(plan);
-  const featured = features.slice(0, 6);
+  const lines = planCardLines(plan);
   const effectiveDate = loading
     ? null
     : billingDate(currentPlan?.pendingPlanChange?.effectiveAt || currentPlan?.currentPeriodEnd);
@@ -87,8 +75,8 @@ function DashboardPlanCard({ plan, currentPlan, onSelectPlan, pending, highestPr
         </p>
       )}
       <div className="mt-6 flex-1 space-y-3 border-t pt-5">
-        {featured.map((feature) => (
-          <DashboardFeatureRow key={feature.key} feature={feature} />
+        {lines.map((line) => (
+          <PricingLine key={line.key} text={line.text} enabled={line.enabled} />
         ))}
       </div>
       {loading ? (

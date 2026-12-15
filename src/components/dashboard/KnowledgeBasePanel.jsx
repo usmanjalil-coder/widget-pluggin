@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import {
   AlertCircle,
   FileText,
@@ -58,6 +59,9 @@ const typeDetails = {
   url: { label: "URL", icon: Globe },
   text: { label: "Text", icon: Type },
 };
+
+const DEFAULT_MAX_FILE_MB = 10;
+const BYTES_PER_MB = 1024 * 1024;
 const sourceLink = (item) => {
   if (item.type !== "url") return null;
   try {
@@ -104,6 +108,7 @@ const relativeTime = (value) => {
 export default function KnowledgeBasePanel({
   documents,
   embedded,
+  planLimits,
   stats,
   pagination,
   query,
@@ -130,6 +135,11 @@ export default function KnowledgeBasePanel({
   const [fileError, setFileError] = useState("");
   const [deleteError, setDeleteError] = useState("");
   const showLoading = useDelayedLoading(loading);
+  const maxFileMb = planLimits?.maxFileSizeMb ?? DEFAULT_MAX_FILE_MB;
+  const maxFileBytes = maxFileMb * BYTES_PER_MB;
+  const crawlingOn = planLimits?.websiteCrawling ?? false;
+  const crawlPages = planLimits?.crawlMaxPages ?? null;
+  const uploadQuota = planLimits?.fileUploads ?? null;
   const add = async (payload) => {
     if (saving) return;
     if (payload.type === "url") {
@@ -472,8 +482,10 @@ export default function KnowledgeBasePanel({
             <DialogTitle>{dialog === "url" ? "Import website" : "Upload files"}</DialogTitle>
             <DialogDescription>
               {dialog === "url"
-                ? "Choose a single page or discover pages across this website. Processing runs in the background."
-                : "Upload PDF, DOCX, or UTF-8 TXT files, up to 10 MB each."}
+                ? crawlingOn
+                  ? "Choose a single page or discover pages across this website. Processing runs in the background."
+                  : "Import a single page from this website. Processing runs in the background."
+                : `Upload PDF, DOCX, or UTF-8 TXT files, up to ${maxFileMb} MB each.`}
             </DialogDescription>
           </DialogHeader>
           {dialog === "url" && (
@@ -493,28 +505,45 @@ export default function KnowledgeBasePanel({
                     {
                       value: "site",
                       title: "Website",
-                      description: "Up to 10 pages linked from this URL",
+                      description: crawlingOn
+                        ? crawlPages
+                          ? `Up to ${crawlPages} pages linked from this URL`
+                          : "Pages linked from this URL"
+                        : "Upgrade to crawl your website",
+                      disabled: !crawlingOn,
                     },
-                  ].map((option) => (
-                    <label
-                      key={option.value}
-                      className={`flex cursor-pointer gap-3 rounded-lg border p-3 ${urlScope === option.value ? "border-primary bg-primary/5" : "border-border"}`}
-                    >
-                      <input
-                        type="radio"
-                        name="scope"
-                        value={option.value}
-                        checked={urlScope === option.value}
-                        onChange={() => setUrlScope(option.value)}
-                        disabled={saving}
-                        className="accent-primary"
-                      />
-                      <span>
-                        <span className="block text-sm font-medium">{option.title}</span>
-                        <span className="text-xs text-muted-foreground">{option.description}</span>
-                      </span>
-                    </label>
-                  ))}
+                  ].map((option) => {
+                    const disabled = option.disabled || saving;
+                    const selected = urlScope === option.value && !option.disabled;
+                    return (
+                      <label
+                        key={option.value}
+                        className={`flex gap-3 rounded-lg border p-3 ${selected ? "border-primary bg-primary/5" : "border-border"} ${disabled ? "cursor-not-allowed opacity-60" : "cursor-pointer"}`}
+                      >
+                        <input
+                          type="radio"
+                          name="scope"
+                          value={option.value}
+                          checked={selected}
+                          onChange={() => setUrlScope(option.value)}
+                          disabled={disabled}
+                          className="accent-primary"
+                        />
+                        <span>
+                          <span className="block text-sm font-medium">{option.title}</span>
+                          <span className="text-xs text-muted-foreground">{option.description}</span>
+                          {option.value === "site" && !crawlingOn && (
+                            <Link
+                              href="/dashboard/billing"
+                              className="mt-1 inline-block text-xs font-medium text-primary underline-offset-4 hover:underline"
+                            >
+                              Upgrade to crawl your website
+                            </Link>
+                          )}
+                        </span>
+                      </label>
+                    );
+                  })}
                 </div>
               </fieldset>
               <label htmlFor="knowledge-url" className="block pt-2 text-sm font-medium">
@@ -561,7 +590,7 @@ export default function KnowledgeBasePanel({
                 <FileUp className="size-6 text-primary" />
                 <span className="mt-3 text-sm font-medium">Drop files here or choose files</span>
                 <span className="mt-1 text-xs text-muted-foreground">
-                  PDF, DOCX, TXT · max 10 MB each
+                  PDF, DOCX, TXT · max {maxFileMb} MB each
                 </span>
                 <input
                   className="sr-only"
@@ -575,6 +604,11 @@ export default function KnowledgeBasePanel({
                   }}
                 />
               </label>
+              {uploadQuota && (
+                <p className="text-xs text-muted-foreground">
+                  {uploadQuota.used} of {uploadQuota.limit} uploads used this billing cycle
+                </p>
+              )}
               {files.map((file, index) => (
                 <div
                   key={`${file.name}-${index}`}
@@ -626,11 +660,11 @@ export default function KnowledgeBasePanel({
                       for (const file of files) {
                         if (
                           !/\.(pdf|docx|txt)$/i.test(file.name) ||
-                          file.size > 10 * 1024 * 1024 ||
+                          file.size > maxFileBytes ||
                           file.size === 0
                         ) {
                           setFileError(
-                            `${file.name}: choose a PDF, DOCX, or TXT file under 10 MB.`,
+                            `${file.name}: choose a PDF, DOCX, or TXT file under ${maxFileMb} MB.`,
                           );
                           return;
                         }

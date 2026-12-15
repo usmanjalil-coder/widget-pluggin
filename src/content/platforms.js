@@ -270,8 +270,8 @@ export const platforms = [
         ],
         howItWorks: [
             {
-                title: "Upload FAQs or paste pages",
-                body: "Train your Tellvira bot on your Squarespace pages, PDFs, or plain-text FAQs.",
+                title: "Add your Squarespace pages or files",
+                body: "Train your Tellvira bot on your Squarespace pages or uploaded files (PDF, DOCX, TXT).",
             },
             {
                 title: "Match your Squarespace style",

@@ -41,7 +41,7 @@ export const metadata = buildMetadata({
 const steps = [
   {
     title: "Add your content",
-    text: "Add your website, FAQs, or files.",
+    text: "Add your website or upload files (PDF, DOCX, TXT).",
     Visual: ContentSample,
   },
   {
@@ -60,7 +60,7 @@ const features = [
   {
     title: "Trained on your content",
     icon: BookOpen,
-    description: "Answers come from your website, FAQs and files.",
+    description: "Answers come from your website pages and uploaded files.",
   },
   {
     title: "Your brand, your look",

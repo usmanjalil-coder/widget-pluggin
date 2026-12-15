@@ -9,24 +9,28 @@
       "currency": "USD",
       "billingInterval": "month",
       "features": [
-        {
-          "key": "conversations",
-          "name": "Monthly conversations",
-          "type": "number",
-          "value": 50
-        },
-        {
-          "key": "bots",
-          "name": "Chatbots",
-          "type": "number",
-          "value": 1
-        },
-        {
-          "key": "remove_branding",
-          "name": "Remove branding",
-          "type": "boolean",
-          "value": false
-        }
+        { "key": "conversations", "name": "Monthly conversations", "type": "number", "value": 50 },
+        { "key": "bots", "name": "Chatbots", "type": "number", "value": 1 },
+        { "key": "messages_per_conversation", "name": "Messages per conversation", "type": "number", "value": 30 },
+        { "key": "domains", "name": "Allowed domains", "type": "number", "value": 1 },
+        { "key": "knowledge_sources", "name": "Knowledge sources", "type": "number", "value": 10 },
+        { "key": "file_uploads", "name": "File uploads", "type": "number", "value": 20 },
+        { "key": "max_file_size_mb", "name": "Max file size per upload", "type": "number", "value": 5 },
+        { "key": "website_crawling", "name": "Website crawling", "type": "boolean", "value": true },
+        { "key": "crawl_max_pages", "name": "Website crawl max pages", "type": "number", "value": 10 },
+        { "key": "remove_branding", "name": "Remove branding", "type": "boolean", "value": false },
+        { "key": "api_access", "name": "API access", "type": "boolean", "value": false }
+      ],
+      "pricingFeatures": [
+        { "key": "bots" },
+        { "key": "conversations" },
+        { "key": "messages_per_conversation" },
+        { "key": "domains" },
+        { "key": "knowledge_sources" },
+        { "key": "file_uploads" },
+        { "key": "website_crawling" },
+        { "key": "remove_branding" },
+        { "key": "api_access" }
       ]
     },
     {
@@ -37,24 +41,28 @@
       "currency": "USD",
       "billingInterval": "month",
       "features": [
-        {
-          "key": "conversations",
-          "name": "Monthly conversations",
-          "type": "number",
-          "value": 500
-        },
-        {
-          "key": "bots",
-          "name": "Chatbots",
-          "type": "number",
-          "value": 1
-        },
-        {
-          "key": "remove_branding",
-          "name": "Remove branding",
-          "type": "boolean",
-          "value": true
-        }
+        { "key": "conversations", "name": "Monthly conversations", "type": "number", "value": 500 },
+        { "key": "bots", "name": "Chatbots", "type": "number", "value": 1 },
+        { "key": "messages_per_conversation", "name": "Messages per conversation", "type": "number", "value": 30 },
+        { "key": "domains", "name": "Allowed domains", "type": "number", "value": 3 },
+        { "key": "knowledge_sources", "name": "Knowledge sources", "type": "number", "value": 50 },
+        { "key": "file_uploads", "name": "File uploads", "type": "number", "value": 100 },
+        { "key": "max_file_size_mb", "name": "Max file size per upload", "type": "number", "value": 10 },
+        { "key": "website_crawling", "name": "Website crawling", "type": "boolean", "value": true },
+        { "key": "crawl_max_pages", "name": "Website crawl max pages", "type": "number", "value": 100 },
+        { "key": "remove_branding", "name": "Remove branding", "type": "boolean", "value": true },
+        { "key": "api_access", "name": "API access", "type": "boolean", "value": true }
+      ],
+      "pricingFeatures": [
+        { "key": "bots" },
+        { "key": "conversations" },
+        { "key": "messages_per_conversation" },
+        { "key": "domains" },
+        { "key": "knowledge_sources" },
+        { "key": "file_uploads" },
+        { "key": "website_crawling" },
+        { "key": "remove_branding" },
+        { "key": "api_access" }
       ]
     },
     {
@@ -65,24 +73,28 @@
       "currency": "USD",
       "billingInterval": "month",
       "features": [
-        {
-          "key": "conversations",
-          "name": "Monthly conversations",
-          "type": "number",
-          "value": 2000
-        },
-        {
-          "key": "bots",
-          "name": "Chatbots",
-          "type": "number",
-          "value": 3
-        },
-        {
-          "key": "remove_branding",
-          "name": "Remove branding",
-          "type": "boolean",
-          "value": true
-        }
+        { "key": "conversations", "name": "Monthly conversations", "type": "number", "value": 2000 },
+        { "key": "bots", "name": "Chatbots", "type": "number", "value": 3 },
+        { "key": "messages_per_conversation", "name": "Messages per conversation", "type": "number", "value": 30 },
+        { "key": "domains", "name": "Allowed domains", "type": "number", "value": 10 },
+        { "key": "knowledge_sources", "name": "Knowledge sources", "type": "number", "value": 200 },
+        { "key": "file_uploads", "name": "File uploads", "type": "number", "value": 500 },
+        { "key": "max_file_size_mb", "name": "Max file size per upload", "type": "number", "value": 20 },
+        { "key": "website_crawling", "name": "Website crawling", "type": "boolean", "value": true },
+        { "key": "crawl_max_pages", "name": "Website crawl max pages", "type": "number", "value": 300 },
+        { "key": "remove_branding", "name": "Remove branding", "type": "boolean", "value": true },
+        { "key": "api_access", "name": "API access", "type": "boolean", "value": true }
+      ],
+      "pricingFeatures": [
+        { "key": "bots" },
+        { "key": "conversations" },
+        { "key": "messages_per_conversation" },
+        { "key": "domains" },
+        { "key": "knowledge_sources" },
+        { "key": "file_uploads" },
+        { "key": "website_crawling" },
+        { "key": "remove_branding" },
+        { "key": "api_access" }
       ]
     }
   ]

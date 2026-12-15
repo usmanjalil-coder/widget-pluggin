@@ -7,12 +7,14 @@ import KnowledgeBasePanel from "../KnowledgeBasePanel";
 import { listDocuments, addDocument, updateDocument, deleteDocument } from "@/lib/api/bots.api";
 import { getErrorMessage } from "@/lib/api-errors";
 import { useDashboard } from "../dashboard-context";
+import usePlanLimits from "../usePlanLimits";
 
 const EMPTY = [];
 const EMPTY_STATS = { sources: 0, ready: 0, needs_attention: 0 };
 
 function BotKnowledge({ botId, embedded }) {
   const client = useQueryClient();
+  const planLimits = usePlanLimits();
   const [search, setSearch] = useState("");
   const [filters, setFilters] = useState({ page: 1, per_page: 10, search: "", status: "all" });
 
@@ -80,6 +82,7 @@ function BotKnowledge({ botId, embedded }) {
   return (
     <KnowledgeBasePanel
       embedded={embedded}
+      planLimits={planLimits}
       documents={query.data?.data ?? EMPTY}
       stats={query.data?.stats ?? EMPTY_STATS}
       pagination={query.data}

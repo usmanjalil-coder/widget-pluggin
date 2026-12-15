@@ -9,7 +9,7 @@ export default async function MarketingPlans({ compare = false, gridClassName })
   return (
     <>
       <JsonLd data={softwareSchema(plans)} />
-      <MarketingPricingCards plans={plans} showAdditionalFeatures={compare} gridClassName={gridClassName} />
+      <MarketingPricingCards plans={plans} gridClassName={gridClassName} />
       {compare && <PricingComparison plans={plans} />}
     </>
   );
