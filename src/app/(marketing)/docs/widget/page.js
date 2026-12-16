@@ -13,7 +13,7 @@ export const metadata = buildMetadata({
 
 export default function WidgetOverviewPage() {
   return (
-    <article className="space-y-10">
+    <article className="max-w-[72ch] space-y-10">
       <div>
         <Breadcrumbs
           items={[
@@ -22,25 +22,25 @@ export default function WidgetOverviewPage() {
             { name: "Widget", path: "/docs/widget" },
           ]}
         />
-        <header className="max-w-3xl">
-          <h1 className="text-4xl font-semibold leading-tight tracking-tight text-foreground sm:text-5xl">
+        <header className="max-w-[72ch]">
+          <h1 className="type-page-h1 text-foreground">
             {widgetOverviewDoc.title}
           </h1>
-          <p className="mt-4 text-lg leading-relaxed text-muted-foreground">
+          <p className="mt-4 type-body text-muted-foreground">
             {widgetOverviewDoc.subtitle}
           </p>
         </header>
       </div>
 
       <section aria-labelledby="install-snippet" className="space-y-4">
-        <h2 id="install-snippet" className="text-2xl font-semibold text-foreground">
+        <h2 id="install-snippet" className="type-h2 text-foreground">
           Install snippet
         </h2>
-        <p className="text-base leading-7 text-muted-foreground">
+        <p className="type-body text-muted-foreground">
           {widgetOverviewDoc.snippetNote}
         </p>
         <ApiCodeBlock label="Install snippet" code={widgetOverviewDoc.snippet} />
-        <p className="text-sm text-muted-foreground">
+        <p className="type-body text-muted-foreground">
           Replace <code>YOUR_BOT_ID</code> with your bot&apos;s public ID from{" "}
           <Link
             href="/dashboard/bots"
@@ -53,13 +53,13 @@ export default function WidgetOverviewPage() {
       </section>
 
       <section aria-labelledby="allowed-domains" className="space-y-4">
-        <h2 id="allowed-domains" className="text-2xl font-semibold text-foreground">
+        <h2 id="allowed-domains" className="type-h2 text-foreground">
           {widgetOverviewDoc.allowedDomains.title}
         </h2>
-        <p className="text-base leading-7 text-muted-foreground">
+        <p className="type-body text-muted-foreground">
           {widgetOverviewDoc.allowedDomains.summary}
         </p>
-        <ul className="list-disc space-y-2 pl-5 text-base leading-7 text-muted-foreground">
+        <ul className="list-disc space-y-2 pl-5 type-body text-muted-foreground">
           {widgetOverviewDoc.allowedDomains.details.map((item) => (
             <li key={item}>{item}</li>
           ))}

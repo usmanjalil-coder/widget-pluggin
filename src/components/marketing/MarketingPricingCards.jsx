@@ -20,16 +20,16 @@ function PlanCard({ plan, highlight, home }) {
       }`}
     >
       <div className="flex items-center justify-between gap-3">
-        <h3 className="marketing-h3 text-foreground">{plan.name}</h3>
-        {plan.key === "starter" && <span className="rounded-full bg-accent px-2 py-1 text-xs font-medium text-accent-foreground">Most popular</span>}
+        <h3 className="type-card-title text-foreground">{plan.name}</h3>
+        {plan.key === "starter" && <span className="rounded-full bg-accent px-2 py-1 type-meta font-medium text-accent-foreground">Most popular</span>}
       </div>
       {plan.description && (
-        <p className="marketing-body mt-3 text-muted-foreground">{plan.description}</p>
+        <p className="type-body mt-3 text-muted-foreground">{plan.description}</p>
       )}
       <div className="mt-5 flex flex-wrap items-end gap-2">
-        {price && <span className="text-4xl font-semibold text-foreground">{price}</span>}
+        {price && <span className="type-price text-foreground">{price}</span>}
         {plan.billingInterval && (
-          <span className="pb-1 text-sm text-muted-foreground">/ {plan.billingInterval}</span>
+          <span className="pb-1 type-meta">/ {plan.billingInterval}</span>
         )}
       </div>
       <div className="mt-6 flex-1 space-y-3 border-t pb-6 pt-5">
@@ -58,7 +58,7 @@ export function MarketingPricingCards({ home = false, plans, highlight = true, g
           <PlanCard home={home} key={plan.key} plan={plan} highlight={highlight && plan.key === "starter"} />
         ))}
       </div>
-      <p className="mt-6 text-center text-sm text-muted-foreground">
+      <p className="mt-6 text-center type-body-sm text-muted-foreground">
         Fair use applies. {home && "30-day money-back guarantee. "}Questions? <a className="marketing-link underline" href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
       </p>
     </>
@@ -76,9 +76,9 @@ export function PricingComparison({ plans }) {
 
   return (
     <section className="mt-20">
-      <h2 className="marketing-h2 text-foreground">Compare plan limits</h2>
+      <h2 className="type-h2 text-foreground">Compare plan limits</h2>
       <div className="mt-6 overflow-x-auto rounded-xl border border-border bg-card">
-        <table className="w-full min-w-[620px] text-left text-sm">
+        <table className="w-full min-w-[620px] text-left type-body-sm">
           <thead className="border-b bg-muted/30">
             <tr>
               <th scope="col" className="px-5 py-3">

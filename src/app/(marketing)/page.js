@@ -101,7 +101,7 @@ const useCaseIcons = {
 };
 
 const previewClass =
-  "flex h-full w-full flex-col justify-center rounded-xl border border-border bg-muted/30 p-4 text-xs";
+  "flex h-full w-full flex-col justify-center rounded-xl border border-border bg-muted/30 p-4 type-meta text-foreground";
 const chipClass = "inline-flex rounded-md border border-border bg-card px-2 py-1";
 
 function AppearanceSample() {
@@ -168,10 +168,10 @@ export default async function MarketingHome() {
         <HeroBackground variant="full" />
         <div className="marketing-container">
           <div className={styles.intro}>
-            <h1 className="marketing-h1 text-balance">
+            <h1 className="type-display-h1 text-balance">
               AI chatbot for <span className="text-highlight">your website</span>
             </h1>
-            <p className="marketing-lead max-w-[65ch] text-muted-foreground">
+            <p className="type-lead max-w-[65ch] text-muted-foreground">
               {hero.subheadline}
             </p>
             <div className="marketing-cta w-full justify-center">
@@ -184,7 +184,7 @@ export default async function MarketingHome() {
                 <Link href="#how-it-works">See how it works</Link>
               </Button>
             </div>
-            <div className="flex flex-wrap justify-center gap-x-5 gap-y-2 text-sm text-muted-foreground">
+            <div className="flex flex-wrap justify-center gap-x-5 gap-y-2 type-body-sm text-muted-foreground">
               {trust.map((item) => (
                 <span key={item} className="inline-flex items-center gap-1.5">
                   <Check className="size-4 text-primary" aria-hidden="true" />
@@ -206,17 +206,17 @@ export default async function MarketingHome() {
         <div className={styles.steps}>
           {steps.map((step, index) => (
             <article key={step.title}>
-              <div aria-hidden="true" className={styles.stepLabel}>
+              <div aria-hidden="true" className={`type-meta ${styles.stepLabel}`}>
                 Step {index + 1}
                 <span>{index + 1}</span>
               </div>
               <div className={styles.preview}>
                 <step.Visual />
               </div>
-              <h3 className="marketing-h3 text-foreground">
+              <h3 className="type-card-title text-foreground">
                 <span className="sr-only">Step {index + 1}. </span>{step.title}
               </h3>
-              <p className="marketing-body mt-3 text-muted-foreground">{step.text}</p>
+              <p className="type-body mt-3 text-muted-foreground">{step.text}</p>
             </article>
           ))}
         </div>
@@ -237,8 +237,8 @@ export default async function MarketingHome() {
               >
                 <Icon className="size-5" aria-hidden="true" />
               </span>
-              <h3 className="marketing-h3 mt-4 text-foreground">{title}</h3>
-              <p className="marketing-body mt-2 text-muted-foreground">{description}</p>
+              <h3 className="type-card-title mt-4 text-foreground">{title}</h3>
+              <p className="type-body mt-2 text-muted-foreground">{description}</p>
             </article>
           ))}
         </div>
@@ -261,15 +261,15 @@ export default async function MarketingHome() {
                 >
                   <Icon className="size-5" aria-hidden="true" />
                 </span>
-                <p className={styles.tag}>
+                <p className={`type-eyebrow ${styles.tag}`}>
                   {card.tag}
                 </p>
-                <h3 className="marketing-h3 mt-2 text-foreground">
+                <h3 className="type-card-title mt-2 text-foreground">
                   {card.title}
                 </h3>
                 <ul className="mb-4 mt-3 space-y-2">
                   {card.bullets.map((bullet) => (
-                    <li key={bullet} className="marketing-body flex gap-2 text-muted-foreground">
+                    <li key={bullet} className="type-body flex gap-2 text-muted-foreground">
                       <Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
                       <span>{bullet}</span>
                     </li>
@@ -297,16 +297,16 @@ export default async function MarketingHome() {
       <Section id="api">
         <div className="grid items-center gap-8 lg:grid-cols-[45fr_55fr] lg:gap-12">
           <div className="flex min-w-0 flex-col justify-center">
-            <p className="marketing-eyebrow marketing-link inline-flex w-fit rounded-full border border-primary/20 bg-primary/10 px-3 py-1">
+            <p className="type-eyebrow marketing-link inline-flex w-fit rounded-full border border-primary/20 bg-primary/10 px-3 py-1">
               {apiSection.eyebrow}
             </p>
-            <h2 className="marketing-h2 mt-4 text-foreground">{apiSection.title}</h2>
-            <p className="marketing-body mt-3 text-muted-foreground">
+            <h2 className="type-h2 mt-4 text-foreground">{apiSection.title}</h2>
+            <p className="type-body mt-3 text-muted-foreground">
               {apiSection.description}
             </p>
             <ul className="mt-6 space-y-3">
               {apiSection.checklist.map((item) => (
-                <li key={item} className="marketing-body flex gap-2 text-foreground">
+                <li key={item} className="type-body flex gap-2 text-foreground">
                   <Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
                   <span>{item}</span>
                 </li>
@@ -349,11 +349,11 @@ export default async function MarketingHome() {
         <div className={styles.faq}>
           {homeFaq.map(({ question, answer, links }, index) => (
             <details key={question} name="home-faq" open={index === 0} data-faq-item>
-              <summary data-faq-question>
+              <summary data-faq-question className="type-body">
                 {question}
                 <ChevronDown aria-hidden="true" className="size-4 shrink-0" />
               </summary>
-              <div data-faq-answer>
+              <div data-faq-answer className="type-body">
                 <p>{answer}</p>
                 {links && (
                   <div className="mt-2 flex flex-wrap gap-x-4">
@@ -373,8 +373,8 @@ export default async function MarketingHome() {
         <div className={styles.final}>
           <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
             <div>
-              <h2 className="marketing-h2">{finalCta.title}</h2>
-              <p className="marketing-body mt-2 text-muted-foreground">{finalCta.description}</p>
+              <h2 className="type-h2">{finalCta.title}</h2>
+              <p className="type-body mt-2 text-muted-foreground">{finalCta.description}</p>
             </div>
             <div className="marketing-cta shrink-0">
               <MarketingAuthCta variant="primary" size="lg" />

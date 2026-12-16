@@ -17,7 +17,7 @@ export function Breadcrumbs({ items }) {
           })),
         }}
       />
-      <nav aria-label="Breadcrumb" className="mb-8 text-sm text-muted-foreground">
+      <nav aria-label="Breadcrumb" className="mb-8 type-meta">
         <ol className="flex flex-wrap items-center gap-2">
           {items.map(({ name, path }, index) => (
             <li key={`breadcrumb-${index}`} className="flex items-center gap-2">

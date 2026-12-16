@@ -1,4 +1,5 @@
 import { Button, Card, Input, Label } from "@/components/ui";
+import styles from "./Onboarding.module.css";
 import { INDUSTRIES } from "./constants";
 import { validUrl } from "./validation";
 import BotPurposeField from "@/components/shared/BotPurposeField";
@@ -20,7 +21,7 @@ export default function BusinessStep({ state, errors, update, setIndustry }) {
           placeholder="Example: BrightSmile Dental"
         />
         {errors.businessName && (
-          <p id="business-error" role="alert" className="text-xs text-destructive">
+          <p id="business-error" role="alert" className="type-meta text-destructive">
             {errors.businessName}
           </p>
         )}
@@ -39,19 +40,19 @@ export default function BusinessStep({ state, errors, update, setIndustry }) {
           aria-describedby={urlError ? "url-error" : undefined}
         />
         {urlError && (
-          <p id="url-error" role="alert" className="text-xs text-destructive">
+          <p id="url-error" role="alert" className="type-meta text-destructive">
             {urlError}
           </p>
         )}
       </div>
       <BotPurposeField value={state.purpose} onChange={(purpose) => update({ purpose })} />
       {errors.purpose && (
-        <p role="alert" className="text-xs text-destructive">
+        <p role="alert" className="type-meta text-destructive">
           {errors.purpose}
         </p>
       )}
       <fieldset>
-        <legend className="mb-3 text-sm font-medium text-foreground">Industry</legend>
+        <legend className="mb-3 type-body-sm font-medium text-foreground">Industry</legend>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
           {INDUSTRIES.map(([id, label, Icon]) => (
             <Button
@@ -60,7 +61,7 @@ export default function BusinessStep({ state, errors, update, setIndustry }) {
               key={id}
               type="button"
               onClick={() => setIndustry(id)}
-              className="justify-start text-left"
+              className={`${styles.industry} justify-start text-left`}
             >
               <Icon className="size-4" />
               {label}
@@ -68,7 +69,7 @@ export default function BusinessStep({ state, errors, update, setIndustry }) {
           ))}
         </div>
         {errors.industry && (
-          <p role="alert" className="text-xs text-destructive">
+          <p role="alert" className="type-meta text-destructive">
             {errors.industry}
           </p>
         )}

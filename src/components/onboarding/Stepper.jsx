@@ -21,7 +21,7 @@ export default function Stepper({ step }) {
                 />
                 <span
                   className={
-                    "grid size-7 place-items-center rounded-full border text-xs font-semibold " +
+                    "grid size-7 place-items-center rounded-full border type-meta font-semibold " +
                     (complete
                       ? "border-primary bg-primary text-primary-foreground"
                       : current
@@ -36,7 +36,7 @@ export default function Stepper({ step }) {
                 />
               </div>
               <span
-                className={`text-center text-xs ${current ? "font-semibold" : "text-muted-foreground"}`}
+                className={`text-center type-meta ${current ? "font-semibold" : "text-muted-foreground"}`}
               >
                 {label}
               </span>
@@ -45,7 +45,7 @@ export default function Stepper({ step }) {
         })}
       </ol>
       <div className="space-y-2 sm:hidden">
-        <p className="flex justify-between gap-2 text-xs font-medium">
+        <p className="flex justify-between gap-2 type-meta font-medium">
           Step {step + 1} of {STEPS.length} · {STEPS[step]}
           <span>{percent}%</span>
         </p>

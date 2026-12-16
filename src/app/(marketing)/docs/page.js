@@ -21,11 +21,11 @@ export default function DocsHubPage() {
           { name: "Docs", path: "/docs" },
         ]}
       />
-      <header className="max-w-3xl">
-        <h1 className="text-4xl font-semibold leading-tight tracking-tight text-foreground sm:text-5xl">
+      <header className="max-w-[72ch]">
+        <h1 className="type-page-h1 text-foreground">
           Documentation
         </h1>
-        <p className="mt-4 text-lg leading-relaxed text-muted-foreground">
+        <p className="mt-4 type-body text-muted-foreground">
           Embed the Tellvira widget on your website or call the Chat API directly from your backend.
         </p>
       </header>
@@ -33,7 +33,7 @@ export default function DocsHubPage() {
       <div className="mt-10 grid gap-6 md:grid-cols-2">
         {docsHubGroups.map((group) => (
           <Card key={group.title} title={group.title} subtitle={group.description}>
-            <ul className="space-y-2 text-sm">
+            <ul className="space-y-2 type-body-sm">
               {group.links.map((item) => (
                 <li key={item.href}>
                   <Link className="marketing-action" href={item.href}>

@@ -28,10 +28,10 @@ export function ApiCodeBlock({ code, label = "Code" }) {
   return (
     <div className="min-w-0 overflow-hidden rounded-xl border bg-card">
       <div className="flex items-center justify-between gap-2 px-3 py-2">
-        <span className="text-xs font-medium text-muted-foreground">{label}</span>
+        <span className="type-meta font-medium">{label}</span>
         <CodeCopyButton code={code} label={label} />
       </div>
-      <pre className="overflow-x-auto border-t bg-muted p-3 text-[13px] leading-5">
+      <pre className="overflow-x-auto border-t bg-muted p-3 type-body-sm">
         <code>{code}</code>
       </pre>
     </div>

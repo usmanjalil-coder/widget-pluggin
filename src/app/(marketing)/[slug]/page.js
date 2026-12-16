@@ -63,7 +63,7 @@ export default async function PlatformPage({ params }) {
         />
 
         <header className="max-w-3xl">
-          <h1 className="marketing-h1 text-foreground">
+          <h1 className="type-page-h1 text-foreground">
             {highlightIndex >= 0 ? (
               <>
                 {beforeHighlight}
@@ -74,7 +74,7 @@ export default async function PlatformPage({ params }) {
               platform.h1
             )}
           </h1>
-          <p className="marketing-body mt-6 max-w-prose text-muted-foreground">{platform.intro}</p>
+          <p className="type-lead mt-6 max-w-prose text-muted-foreground">{platform.intro}</p>
           <div className="marketing-cta mt-8">
             <MarketingAuthCta variant="primary" size="lg" loggedOutLabel="Start free" />
             <Button asChild variant="secondary" size="lg">
@@ -86,14 +86,14 @@ export default async function PlatformPage({ params }) {
 
       <section className="marketing-section bg-muted/30" aria-labelledby="pain-points-heading">
         <div className="marketing-container">
-          <h2 id="pain-points-heading" className="marketing-h2">
+          <h2 id="pain-points-heading" className="type-h2">
             {platform.painPointsHeading}
           </h2>
           <ul className="mt-8 grid gap-6 md:grid-cols-3">
             {platform.painPoints.map((point) => (
               <li key={point.title} className="rounded-xl border border-border bg-card p-6 shadow-sm">
-                <h3 className="marketing-h3">{point.title}</h3>
-                <p className="marketing-body mt-3 text-muted-foreground">{point.body}</p>
+                <h3 className="type-card-title">{point.title}</h3>
+                <p className="type-body mt-3 text-muted-foreground">{point.body}</p>
               </li>
             ))}
           </ul>
@@ -102,14 +102,14 @@ export default async function PlatformPage({ params }) {
 
       <section className="marketing-section" aria-labelledby="use-cases-heading">
         <div className="marketing-container">
-          <h2 id="use-cases-heading" className="marketing-h2">
+          <h2 id="use-cases-heading" className="type-h2">
             {platform.useCasesHeading}
           </h2>
           <ul className="mt-8 grid gap-6 md:grid-cols-3">
             {platform.useCases.map((useCase) => (
               <li key={useCase.title} className="rounded-xl border border-border bg-card p-6 shadow-sm">
-                <h3 className="marketing-h3">{useCase.title}</h3>
-                <p className="marketing-body mt-3 text-muted-foreground">{useCase.body}</p>
+                <h3 className="type-card-title">{useCase.title}</h3>
+                <p className="type-body mt-3 text-muted-foreground">{useCase.body}</p>
               </li>
             ))}
           </ul>
@@ -118,16 +118,16 @@ export default async function PlatformPage({ params }) {
 
       <section className="marketing-section" aria-labelledby="how-it-works-heading">
         <div className="marketing-container">
-          <h2 id="how-it-works-heading" className="marketing-h2">
+          <h2 id="how-it-works-heading" className="type-h2">
             {platform.howItWorksHeading}
           </h2>
           <ol className="mt-8 grid gap-6 md:grid-cols-3">
             {platform.howItWorks.map((step, index) => (
               <li key={step.title} className="rounded-xl border border-border bg-card p-6 shadow-sm">
-                <h3 className="marketing-h3">
+                <h3 className="type-card-title">
                   {index + 1}. {step.title}
                 </h3>
-                <p className="marketing-body mt-3 text-muted-foreground">{step.body}</p>
+                <p className="type-body mt-3 text-muted-foreground">{step.body}</p>
               </li>
             ))}
           </ol>
@@ -143,12 +143,12 @@ export default async function PlatformPage({ params }) {
       >
         <div className="marketing-container grid gap-8 lg:grid-cols-2">
           <div>
-            <h2 className="marketing-h2">A sample conversation</h2>
+            <h2 className="type-h2">A sample conversation</h2>
             <div className="mt-6 space-y-3 rounded-xl border border-border bg-card p-5">
               {platform.sampleConversation.map((message, index) => (
                 <div
                   key={`${message.from}-${index}`}
-                  className={`marketing-body max-w-[88%] rounded-2xl px-4 py-3 ${
+                  className={`type-body max-w-[88%] rounded-2xl px-4 py-3 ${
                     message.from === "visitor"
                       ? "ml-auto bg-primary text-primary-foreground"
                       : "bg-card text-foreground"
@@ -160,8 +160,8 @@ export default async function PlatformPage({ params }) {
             </div>
           </div>
           <div>
-            <h2 className="marketing-h2">Knowledge to add</h2>
-            <ul className="marketing-body mt-6 list-disc space-y-3 pl-5 text-muted-foreground">
+            <h2 className="type-h2">Knowledge to add</h2>
+            <ul className="type-body mt-6 list-disc space-y-3 pl-5 text-muted-foreground">
               {platform.knowledgeChecklist.map((item) => (
                 <li key={item}>{item}</li>
               ))}
@@ -172,15 +172,15 @@ export default async function PlatformPage({ params }) {
 
       <section className="marketing-container marketing-section">
         <aside className="rounded-xl border border-border bg-muted/30 p-6">
-          <h2 className="marketing-h2">A note before you install</h2>
-          <p className="marketing-body mt-2 text-muted-foreground">{platform.safetyNote}</p>
+          <h2 className="type-h2">A note before you install</h2>
+          <p className="type-body mt-2 text-muted-foreground">{platform.safetyNote}</p>
         </aside>
       </section>
 
       <section className="marketing-section" aria-labelledby="faq-heading">
         <div className="marketing-container">
           <div className="max-w-3xl">
-            <h2 id="faq-heading" className="marketing-h2">
+            <h2 id="faq-heading" className="type-h2">
               Frequently asked questions
             </h2>
             <div className="mt-8">
@@ -193,7 +193,7 @@ export default async function PlatformPage({ params }) {
       {relatedPlatforms.length > 0 && (
         <nav className="marketing-section" aria-label="Related platform chatbot pages">
           <div className="marketing-container">
-            <h2 className="marketing-h2">Chatbots for other platforms</h2>
+            <h2 className="type-h2">Chatbots for other platforms</h2>
             <ul className="mt-4 flex flex-wrap gap-3">
               {relatedPlatforms.map((related) => (
                 <li key={related.slug}>
@@ -207,8 +207,8 @@ export default async function PlatformPage({ params }) {
 
       <section className="marketing-container marketing-section">
         <div className="rounded-2xl bg-foreground px-6 py-10 text-center text-background sm:px-10">
-          <h2 className="marketing-h2">Add Tellvira to your {platform.platform} site</h2>
-          <p className="marketing-body mx-auto mt-3 max-w-2xl text-background/75">
+          <h2 className="type-h2">Add Tellvira to your {platform.platform} site</h2>
+          <p className="type-body mx-auto mt-3 max-w-2xl text-background/75">
             Set up your knowledge base, appearance, and allowed domains, then add the widget to your
             site.
           </p>

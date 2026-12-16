@@ -25,14 +25,14 @@ const wideColumns = new Set([
 function DocTable({ columns, rows }) {
   return (
     <div className="mt-4 overflow-x-auto rounded-xl border border-border bg-card">
-      <table className="w-full min-w-[480px] border-collapse text-left text-sm">
+      <table className="w-full min-w-[480px] border-collapse text-left type-body-sm">
         <thead>
           <tr className="border-b border-border bg-muted/50">
             {columns.map((column) => (
               <th
                 key={column}
                 scope="col"
-                className={`px-4 py-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground${
+                className={`px-4 py-3 type-eyebrow text-muted-foreground${
                   wideColumns.has(column) ? " w-[40%]" : ""
                 }`}
               >
@@ -68,17 +68,17 @@ export default function ApiDocsPage() {
         ]}
       />
       <article className="[--toc-offset:96px] [&_h1]:scroll-mt-[var(--toc-offset)] [&_h2]:scroll-mt-[var(--toc-offset)] [&_h3]:scroll-mt-[var(--toc-offset)]">
-        <header className="max-w-3xl">
+        <header className="max-w-[72ch]">
           <div className="flex flex-wrap items-center gap-3">
             <Badge tone="info">Server-to-Server API</Badge>
-            <span className="text-sm font-medium text-muted-foreground">
+            <span className="type-body-sm font-medium text-muted-foreground">
               {apiDocs.planNote}
             </span>
           </div>
-          <h1 className="mt-4 text-4xl font-semibold leading-tight tracking-tight text-foreground sm:text-5xl">
+          <h1 className="mt-4 type-page-h1 text-foreground">
             {apiDocs.title}
           </h1>
-          <p className="mt-4 text-lg leading-relaxed text-muted-foreground">
+          <p className="mt-4 type-body text-muted-foreground">
             {apiDocs.subtitle}
           </p>
           <div className="marketing-cta mt-6">
@@ -96,12 +96,12 @@ export default function ApiDocsPage() {
             <PostToc items={apiDocs.sections} />
           </div>
           <div className="mt-6 grid gap-8 xl:mt-0 xl:grid-cols-[minmax(0,1fr)_200px] xl:gap-10">
-          <div className="min-w-0 space-y-12">
+          <div className="min-w-0 max-w-[72ch] space-y-12">
             <section aria-labelledby="overview">
-              <h2 id="overview" className="text-2xl font-semibold text-foreground">
+              <h2 id="overview" className="type-h2 text-foreground">
                 Overview
               </h2>
-              <div className="mt-4 space-y-3 text-base leading-7 text-muted-foreground">
+              <div className="mt-4 space-y-3 type-body text-muted-foreground">
                 {apiDocs.overview.map((paragraph) => (
                   <p key={paragraph}>{paragraph}</p>
                 ))}
@@ -109,10 +109,10 @@ export default function ApiDocsPage() {
             </section>
 
             <section aria-labelledby="before-you-start">
-              <h2 id="before-you-start" className="text-2xl font-semibold text-foreground">
+              <h2 id="before-you-start" className="type-h2 text-foreground">
                 Before you start
               </h2>
-              <ul className="mt-4 space-y-3 rounded-xl border border-border bg-card p-5 text-sm leading-6 text-muted-foreground">
+              <ul className="mt-4 space-y-3 rounded-xl border border-border bg-card p-5 type-body text-muted-foreground">
                 {apiDocs.beforeYouStart.map((item) => (
                   <li key={item.label} className="flex flex-wrap items-baseline justify-between gap-2">
                     <span>
@@ -131,10 +131,10 @@ export default function ApiDocsPage() {
             </section>
 
             <section aria-labelledby="authentication">
-              <h2 id="authentication" className="text-2xl font-semibold text-foreground">
+              <h2 id="authentication" className="type-h2 text-foreground">
                 Authentication
               </h2>
-              <div className="mt-4 space-y-3 text-base leading-7 text-muted-foreground">
+              <div className="mt-4 space-y-3 type-body text-muted-foreground">
                 {apiDocs.authentication.map((paragraph) => (
                   <p key={paragraph}>{paragraph}</p>
                 ))}
@@ -148,10 +148,10 @@ export default function ApiDocsPage() {
             </section>
 
             <section aria-labelledby="base-url">
-              <h2 id="base-url" className="text-2xl font-semibold text-foreground">
+              <h2 id="base-url" className="type-h2 text-foreground">
                 Base URL
               </h2>
-              <p className="mt-4 text-base leading-7 text-muted-foreground">
+              <p className="mt-4 type-body text-muted-foreground">
                 Send all Chat API requests over HTTPS to your Tellvira API origin:
               </p>
               <div className="mt-4">
@@ -160,22 +160,22 @@ export default function ApiDocsPage() {
             </section>
 
             <section aria-labelledby="endpoint">
-              <h2 id="endpoint" className="text-2xl font-semibold text-foreground">
+              <h2 id="endpoint" className="type-h2 text-foreground">
                 Endpoint
               </h2>
-              <p className="mt-4 text-base leading-7 text-muted-foreground">
+              <p className="mt-4 type-body text-muted-foreground">
                 {apiDocs.endpoint.description}
               </p>
               <div className="mt-4 flex flex-wrap items-center gap-3 rounded-xl border border-border bg-card p-4">
                 <Badge tone="info">{apiDocs.endpoint.method}</Badge>
-                <code className="break-all text-sm font-medium text-foreground">
+                <code className="break-all type-body-sm font-medium text-foreground">
                   {apiDocs.endpoint.path}
                 </code>
               </div>
             </section>
 
             <section aria-labelledby="headers">
-              <h2 id="headers" className="text-2xl font-semibold text-foreground">
+              <h2 id="headers" className="type-h2 text-foreground">
                 Headers
               </h2>
               <DocTable
@@ -185,7 +185,7 @@ export default function ApiDocsPage() {
                     {header.name}
                   </code>,
                   header.required,
-                  <code key="value" className="text-xs text-foreground">
+                  <code key="value" className="type-body-sm text-foreground">
                     {header.value}
                   </code>,
                   header.description,
@@ -194,7 +194,7 @@ export default function ApiDocsPage() {
             </section>
 
             <section aria-labelledby="body-parameters">
-              <h2 id="body-parameters" className="text-2xl font-semibold text-foreground">
+              <h2 id="body-parameters" className="type-h2 text-foreground">
                 Body parameters
               </h2>
               <DocTable
@@ -203,7 +203,7 @@ export default function ApiDocsPage() {
                   <code key="name" className="font-medium text-foreground">
                     {param.name}
                   </code>,
-                  <code key="type" className="text-xs text-foreground">
+                  <code key="type" className="type-body-sm text-foreground">
                     {param.type}
                   </code>,
                   param.required,
@@ -213,10 +213,10 @@ export default function ApiDocsPage() {
             </section>
 
             <section aria-labelledby="response">
-              <h2 id="response" className="text-2xl font-semibold text-foreground">
+              <h2 id="response" className="type-h2 text-foreground">
                 Response
               </h2>
-              <p className="mt-4 text-base leading-7 text-muted-foreground">
+              <p className="mt-4 type-body text-muted-foreground">
                 Successful requests return HTTP <code>200</code> with{" "}
                 <code>Content-Type: text/event-stream</code>. Each event includes an{" "}
                 <code>event:</code> name and a JSON-encoded <code>data:</code> line.
@@ -227,7 +227,7 @@ export default function ApiDocsPage() {
                   <code key="event" className="font-medium text-foreground">
                     {item.event}
                   </code>,
-                  <code key="payload" className="text-xs text-foreground">
+                  <code key="payload" className="type-body-sm text-foreground">
                     {item.payload}
                   </code>,
                   item.whenSent,
@@ -236,10 +236,10 @@ export default function ApiDocsPage() {
             </section>
 
             <section aria-labelledby="errors">
-              <h2 id="errors" className="text-2xl font-semibold text-foreground">
+              <h2 id="errors" className="type-h2 text-foreground">
                 Errors
               </h2>
-              <p className="mt-4 text-base leading-7 text-muted-foreground">
+              <p className="mt-4 type-body text-muted-foreground">
                 Failures before streaming begins return standard JSON error envelopes with{" "}
                 <code>success: false</code>, <code>responseCode</code>, <code>message</code>,{" "}
                 <code>errors</code>, and an optional machine-readable <code>code</code>.
@@ -255,7 +255,7 @@ export default function ApiDocsPage() {
                       —
                     </span>
                   ) : (
-                    <code key="code" className="text-xs text-foreground">
+                    <code key="code" className="type-body-sm text-foreground">
                       {err.code}
                     </code>
                   ),
@@ -266,7 +266,7 @@ export default function ApiDocsPage() {
             </section>
 
             <section aria-labelledby="rate-limits">
-              <h2 id="rate-limits" className="text-2xl font-semibold text-foreground">
+              <h2 id="rate-limits" className="type-h2 text-foreground">
                 Rate limits
               </h2>
               <DocTable
@@ -282,7 +282,7 @@ export default function ApiDocsPage() {
             </section>
 
             <section aria-labelledby="examples">
-              <h2 id="examples" className="text-2xl font-semibold text-foreground">
+              <h2 id="examples" className="type-h2 text-foreground">
                 Examples
               </h2>
               <div className="mt-4">
@@ -291,10 +291,10 @@ export default function ApiDocsPage() {
             </section>
 
             <section aria-labelledby="best-practices">
-              <h2 id="best-practices" className="text-2xl font-semibold text-foreground">
+              <h2 id="best-practices" className="type-h2 text-foreground">
                 Best practices
               </h2>
-              <ul className="mt-4 list-disc space-y-2.5 pl-5 text-base leading-7 text-muted-foreground">
+              <ul className="mt-4 list-disc space-y-2.5 pl-5 type-body text-muted-foreground">
                 {apiDocs.bestPractices.map((tip) => (
                   <li key={tip}>{tip}</li>
                 ))}

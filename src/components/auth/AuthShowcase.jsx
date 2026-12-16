@@ -13,19 +13,19 @@ export default function AuthShowcase({ signup }) {
       }
     >
       <div className="space-y-2">
-        <h2 className="text-[28px] leading-[34px] font-semibold tracking-[-0.02em] text-balance">
+        <h2 className="type-h3 text-balance">
           {signup
             ? "Start with your content. Make it yours."
             : "Your website assistant, ready to help"}
         </h2>
-        <p className="text-sm text-muted-foreground">
+        <p className="type-body-sm text-muted-foreground">
           {signup
             ? "Set up an assistant that answers questions and fits your site."
             : "Answer questions and capture leads with the content you already have."}
         </p>
       </div>
       <div className="rounded-xl border bg-card p-4">
-        <div className="mb-3 flex items-center gap-2 text-sm font-semibold">
+        <div className="mb-3 flex items-center gap-2 type-body-sm font-semibold">
           <Sparkles aria-hidden="true" className="size-[18px] text-primary" />
           Assistant preview
           <span className="ml-auto size-2 rounded-full bg-success" />

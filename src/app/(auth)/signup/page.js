@@ -222,12 +222,12 @@ export default function SignupPage() {
             </p>
           )}
         </AuthHeading>
-        <ol aria-label="Sign up progress" className="flex items-center gap-3 text-xs font-medium">
+        <ol aria-label="Sign up progress" className="flex items-center gap-3 type-meta font-medium">
           <li
             aria-current={step === 1 ? "step" : undefined}
             className="flex flex-1 items-center gap-1.5"
           >
-            <span className="grid size-5 place-items-center rounded-full bg-primary text-[11px] text-primary-foreground">
+            <span className="grid size-5 place-items-center rounded-full bg-primary type-meta text-primary-foreground">
               {step === 2 ? <Check aria-label="Completed" className="size-3.5" /> : 1}
             </span>
             Account
@@ -242,7 +242,7 @@ export default function SignupPage() {
           >
             <span
               className={
-                "grid size-5 place-items-center rounded-full text-[11px] " +
+                "grid size-5 place-items-center rounded-full type-meta " +
                 (step === 2 ? "bg-primary text-primary-foreground" : "border bg-muted")
               }
             >
@@ -254,7 +254,7 @@ export default function SignupPage() {
       </div>
       {step === 1 && (
         <>
-          <div className="rounded-md border border-primary/25 bg-accent px-3 py-2 text-xs font-medium text-accent-foreground">
+          <div className="rounded-md border border-primary/25 bg-accent px-3 py-2 type-meta font-medium text-accent-foreground">
             Selected plan: <span className="capitalize">{plan}</span>
           </div>
           <GoogleSignIn destination={getSafeNext(next)} />
@@ -279,7 +279,7 @@ export default function SignupPage() {
                 required
               />
               {fieldErrors.name?.length > 0 && (
-                <p id="register-name-error" role="alert" className="text-sm text-destructive">
+                <p id="register-name-error" role="alert" className="type-meta text-destructive">
                   {fieldErrors.name.join(" ")}
                 </p>
               )}
@@ -301,7 +301,7 @@ export default function SignupPage() {
                 required
               />
               {fieldErrors.email?.length > 0 && (
-                <p id="register-email-error" role="alert" className="text-sm text-destructive">
+                <p id="register-email-error" role="alert" className="type-meta text-destructive">
                   {fieldErrors.email.join(" ")}
                 </p>
               )}
@@ -325,7 +325,7 @@ export default function SignupPage() {
               }
               required
             />
-            <ul className="grid grid-cols-2 gap-x-3 gap-y-0.5 pt-1 text-[11px] leading-4 text-muted-foreground">
+            <ul className="grid grid-cols-2 gap-x-3 gap-y-0.5 pt-1 type-meta text-muted-foreground">
               {passwordRules.map(([label, check]) => (
                 <li key={label} className={check(password) ? "text-success-foreground" : ""}>
                   {check(password) ? "✓" : "•"} {label}
@@ -333,7 +333,7 @@ export default function SignupPage() {
               ))}
             </ul>
             {fieldErrors.password?.length > 0 && (
-              <p id="register-password-error" role="alert" className="text-sm text-destructive">
+              <p id="register-password-error" role="alert" className="type-meta text-destructive">
                 {fieldErrors.password.join(" ")}
               </p>
             )}
@@ -361,7 +361,7 @@ export default function SignupPage() {
               required
             />
             {fieldErrors.password_confirmation?.length > 0 && (
-              <p id="register-confirm-error" role="alert" className="text-sm text-destructive">
+              <p id="register-confirm-error" role="alert" className="type-meta text-destructive">
                 {fieldErrors.password_confirmation.join(" ")}
               </p>
             )}
@@ -373,7 +373,7 @@ export default function SignupPage() {
                 messages?.length,
             )
             .map(([field, messages]) => (
-              <p key={field} role="alert" className="text-sm text-destructive">
+              <p key={field} role="alert" className="type-meta text-destructive">
                 {messages.join(" ")}
               </p>
             ))}
@@ -381,7 +381,7 @@ export default function SignupPage() {
             <p
               role="alert"
               aria-live="polite"
-              className="rounded-xl border border-destructive/20 bg-destructive-bg px-3 py-2 text-sm text-destructive"
+              className="rounded-xl border border-destructive/20 bg-destructive-bg px-3 py-2 type-meta text-destructive"
             >
               {error}
             </p>
@@ -404,9 +404,9 @@ export default function SignupPage() {
             finishVerify(otp);
           }}
         >
-          <fieldset className="min-w-0">
-            <legend className="mb-1.5 text-sm font-medium">Verification code</legend>
-            <div className="grid grid-cols-6 gap-1.5 sm:gap-2">
+          <fieldset className="mx-auto w-full min-w-0 max-w-[20.5rem]">
+            <legend className="mx-auto mb-2 type-body-sm font-medium">Verification code</legend>
+            <div className="grid grid-cols-6 gap-2">
               {Array.from({ length: 6 }, (_, index) => (
                 <Input
                   key={index}
@@ -430,7 +430,7 @@ export default function SignupPage() {
                   }}
                   placeholder="•"
                   aria-invalid={Boolean(error)}
-                  className="px-0 text-center font-semibold"
+                  className="type-card-title px-0 text-center font-semibold"
                 />
               ))}
             </div>
@@ -444,7 +444,7 @@ export default function SignupPage() {
             <p
               role="alert"
               aria-live="polite"
-              className="rounded-xl border border-destructive/20 bg-destructive-bg px-3 py-2 text-sm text-destructive"
+              className="rounded-xl border border-destructive/20 bg-destructive-bg px-3 py-2 type-meta text-destructive"
             >
               {error}
             </p>
@@ -457,7 +457,7 @@ export default function SignupPage() {
           >
             Verify and continue
           </Button>
-          <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-0">
             <span className="text-muted-foreground">Didn&apos;t receive a code?</span>
             <Button
               variant="link"

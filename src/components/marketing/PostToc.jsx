@@ -135,7 +135,7 @@ export function PostToc({ items }) {
               href={`#${id}`}
               aria-current={active === id ? "location" : undefined}
               onClick={(event) => navigate(event, id)}
-              className={`block border-l-2 px-3 py-2 text-sm leading-6 [overflow-wrap:anywhere] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ${active === id
+              className={`block border-l-2 px-3 py-2 type-body-sm [overflow-wrap:anywhere] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ${active === id
                 ? "border-primary font-semibold text-primary dark:border-ring dark:text-ring"
                 : "border-transparent text-muted-foreground hover:border-border hover:text-foreground"}`}
             >
@@ -150,13 +150,13 @@ export function PostToc({ items }) {
   return (
     <aside ref={root} className="min-w-0 self-start xl:sticky xl:top-[var(--toc-offset,96px)]">
       <details ref={details} className="rounded-lg border border-border p-3 xl:hidden">
-        <summary className="cursor-pointer text-sm font-semibold focus-visible:outline-2 focus-visible:outline-ring">
+        <summary className="cursor-pointer type-meta font-semibold focus-visible:outline-2 focus-visible:outline-ring">
           On this page
         </summary>
         <div className="mt-3">{links()}</div>
       </details>
       <div ref={sidebar} className="hidden max-h-[calc(100dvh-var(--toc-offset,96px)-24px)] overflow-y-auto [scrollbar-gutter:stable] [scrollbar-width:thin] xl:block">
-        <p className="mb-3 px-3 text-sm font-semibold text-foreground">On this page</p>
+        <p className="mb-3 px-3 type-meta font-semibold text-foreground">On this page</p>
         {links()}
       </div>
     </aside>

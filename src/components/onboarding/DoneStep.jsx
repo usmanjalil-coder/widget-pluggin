@@ -48,11 +48,11 @@ export default function DoneStep({
         <h1
           ref={headingRef}
           tabIndex={-1}
-          className="text-xl font-semibold tracking-tight outline-none"
+          className="type-h3 outline-none"
         >
           Your setup is ready
         </h1>
-        <p className="mt-2 text-sm text-muted-foreground">
+        <p className="mt-2 type-body-sm text-muted-foreground">
           Save these choices to your account to continue to the dashboard.
         </p>
       </div>
@@ -64,9 +64,9 @@ export default function DoneStep({
             ) : (
               <AlertCircle className="size-4 text-warning-foreground" />
             )}
-            <span className="flex-1 text-sm">{label}</span>
+            <span className="flex-1 type-body-sm">{label}</span>
             <span
-              className={`text-xs ${complete ? "text-success-foreground" : "text-warning-foreground"}`}
+              className={`type-meta ${complete ? "text-success-foreground" : "text-warning-foreground"}`}
             >
               {complete ? "Complete" : complete === null ? "Ready to save" : "Needs attention"}
             </span>
@@ -74,7 +74,7 @@ export default function DoneStep({
         ))}
       </Card>
       {error && (
-        <p role="alert" className="text-sm text-destructive">
+        <p role="alert" className="type-meta text-destructive">
           Couldn&apos;t save. {error}
         </p>
       )}
@@ -83,7 +83,7 @@ export default function DoneStep({
         onClick={save}
         disabled={saving}
         aria-label={saving ? "Saving setup" : undefined}
-        className="sm:min-w-52 sm:self-center"
+        className="w-full"
       >
         {error ? "Retry" : "Go to dashboard"}
       </Button>

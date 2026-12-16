@@ -99,7 +99,7 @@ export default function ResetPasswordPage() {
       </AuthHeading>
       {!ready ? (
         <div className="space-y-4">
-          <p className="rounded-xl border border-warning/20 bg-warning-bg p-3 text-sm text-warning-foreground">
+          <p className="rounded-xl border border-warning/20 bg-warning-bg p-3 type-body-sm text-warning-foreground">
             This reset link is incomplete or invalid. Request a new link to continue.
           </p>
           <Button asChild className="w-full">
@@ -118,7 +118,7 @@ export default function ResetPasswordPage() {
         <div className="space-y-4">
           <p
             role="alert"
-            className="rounded-xl border border-destructive/20 bg-destructive-bg p-3 text-sm text-destructive"
+            className="rounded-xl border border-destructive/20 bg-destructive-bg p-3 type-meta text-destructive"
           >
             {invalidLinkError}
           </p>
@@ -149,7 +149,7 @@ export default function ResetPasswordPage() {
             />
             <ul
               id="reset-password-rules"
-              className="space-y-0.5 text-[11px] leading-4 text-muted-foreground"
+              className="space-y-0.5 type-meta text-muted-foreground"
             >
               {["8 characters", "one uppercase letter", "one number"].map((label, index) => (
                 <li key={label} className={rules[index](password) ? "text-success-foreground" : ""}>
@@ -158,7 +158,7 @@ export default function ResetPasswordPage() {
               ))}
             </ul>
             {fieldErrors.password && (
-              <p id="reset-password-error" role="alert" className="text-sm text-destructive">
+              <p id="reset-password-error" role="alert" className="type-meta text-destructive">
                 {fieldErrors.password}
               </p>
             )}
@@ -180,7 +180,7 @@ export default function ResetPasswordPage() {
               }
             />
             {fieldErrors.password_confirmation && (
-              <p id="reset-confirm-error" role="alert" className="text-sm text-destructive">
+              <p id="reset-confirm-error" role="alert" className="type-meta text-destructive">
                 {fieldErrors.password_confirmation}
               </p>
             )}
@@ -189,7 +189,7 @@ export default function ResetPasswordPage() {
             <p
               role="alert"
               aria-live="polite"
-              className="rounded-xl border border-destructive/20 bg-destructive-bg px-3 py-2 text-sm text-destructive"
+              className="rounded-xl border border-destructive/20 bg-destructive-bg px-3 py-2 type-meta text-destructive"
             >
               {error}
             </p>

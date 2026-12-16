@@ -85,7 +85,7 @@ export default function LoginPage() {
       {notice && (
         <p
           role="status"
-          className="rounded-lg border border-success/20 bg-success-bg px-3 py-2 text-sm text-success-foreground"
+          className="rounded-lg border border-success/20 bg-success-bg px-3 py-2 type-body-sm text-success-foreground"
         >
           {notice}
         </p>
@@ -134,7 +134,7 @@ export default function LoginPage() {
           <p
             id="login-error"
             role="alert"
-            className="rounded-xl border border-destructive/20 bg-destructive-bg px-3 py-2 text-sm text-destructive"
+            className="rounded-xl border border-destructive/20 bg-destructive-bg px-3 py-2 type-meta text-destructive"
           >
             {error}
           </p>

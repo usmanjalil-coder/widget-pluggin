@@ -12,7 +12,7 @@ export const metadata = buildMetadata({
 
 export default function JavascriptApiDocsPage() {
   return (
-    <article className="space-y-10">
+    <article className="max-w-[72ch] space-y-10">
       <div>
         <Breadcrumbs
           items={[
@@ -22,28 +22,28 @@ export default function JavascriptApiDocsPage() {
             { name: "JavaScript API", path: "/docs/widget/javascript-api" },
           ]}
         />
-        <header className="max-w-3xl">
-          <h1 className="text-4xl font-semibold leading-tight tracking-tight text-foreground sm:text-5xl">
+        <header className="max-w-[72ch]">
+          <h1 className="type-page-h1 text-foreground">
             {javascriptApiDoc.title}
           </h1>
-          <p className="mt-4 text-lg leading-relaxed text-muted-foreground">
+          <p className="mt-4 type-body text-muted-foreground">
             {javascriptApiDoc.subtitle}
           </p>
         </header>
       </div>
 
       <section aria-labelledby="advanced-options" className="space-y-4">
-        <h2 id="advanced-options" className="text-2xl font-semibold text-foreground">
+        <h2 id="advanced-options" className="type-h2 text-foreground">
           Advanced options
         </h2>
         <div className="overflow-x-auto rounded-xl border border-border bg-card">
-          <table className="w-full min-w-[560px] border-collapse text-left text-sm">
+          <table className="w-full min-w-[560px] border-collapse text-left type-body-sm">
             <thead>
               <tr className="border-b border-border bg-muted/50">
-                <th scope="col" className="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Option</th>
-                <th scope="col" className="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Value</th>
-                <th scope="col" className="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Default</th>
-                <th scope="col" className="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Notes</th>
+                <th scope="col" className="px-4 py-3 type-eyebrow text-muted-foreground">Option</th>
+                <th scope="col" className="px-4 py-3 type-eyebrow text-muted-foreground">Value</th>
+                <th scope="col" className="px-4 py-3 type-eyebrow text-muted-foreground">Default</th>
+                <th scope="col" className="px-4 py-3 type-eyebrow text-muted-foreground">Notes</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
@@ -62,22 +62,22 @@ export default function JavascriptApiDocsPage() {
             </tbody>
           </table>
         </div>
-        <p className="text-sm text-muted-foreground">{javascriptApiDoc.callbacksNote}</p>
+        <p className="type-body text-muted-foreground">{javascriptApiDoc.callbacksNote}</p>
       </section>
 
       <section aria-labelledby="data-attributes" className="space-y-4">
-        <h2 id="data-attributes" className="text-2xl font-semibold text-foreground">
+        <h2 id="data-attributes" className="type-h2 text-foreground">
           Data attributes
         </h2>
-        <p className="text-base leading-7 text-muted-foreground">
+        <p className="type-body text-muted-foreground">
           {javascriptApiDoc.dataAttributesIntro}
         </p>
         <div className="overflow-x-auto rounded-xl border border-border bg-card">
-          <table className="w-full min-w-[460px] border-collapse text-left text-sm">
+          <table className="w-full min-w-[460px] border-collapse text-left type-body-sm">
             <thead>
               <tr className="border-b border-border bg-muted/50">
-                <th scope="col" className="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Attribute</th>
-                <th scope="col" className="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Value</th>
+                <th scope="col" className="px-4 py-3 type-eyebrow text-muted-foreground">Attribute</th>
+                <th scope="col" className="px-4 py-3 type-eyebrow text-muted-foreground">Value</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
@@ -99,13 +99,13 @@ export default function JavascriptApiDocsPage() {
       </section>
 
       <section aria-labelledby="javascript-api" className="space-y-4">
-        <h2 id="javascript-api" className="text-2xl font-semibold text-foreground">
+        <h2 id="javascript-api" className="type-h2 text-foreground">
           JavaScript API
         </h2>
-        <p className="text-base leading-7 text-muted-foreground">
+        <p className="type-body text-muted-foreground">
           {javascriptApiDoc.methodsIntro}
         </p>
-        <ul className="list-disc space-y-2 pl-5 text-base leading-7 text-muted-foreground">
+        <ul className="list-disc space-y-2 pl-5 type-body text-muted-foreground">
           {javascriptApiDoc.methods.map((method) => (
             <li key={method.name}>
               <code className="font-medium text-foreground">{method.name}</code>: {method.description}

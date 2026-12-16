@@ -58,7 +58,7 @@ export default function MarketingNavControls({ brand }) {
       <div className="marketing-container flex h-16 sm:px-6 items-center justify-between">
         {brand}
 
-        <nav className="hidden items-center gap-5 text-sm text-muted-foreground lg:flex xl:gap-8">
+        <nav className="hidden items-center gap-5 type-body-sm text-muted-foreground lg:flex xl:gap-8">
           {navigation.map((item) => (
             <NavLink key={item.label} href={item.href} pathname={pathname} activeSection={activeSection}>
               {item.label}

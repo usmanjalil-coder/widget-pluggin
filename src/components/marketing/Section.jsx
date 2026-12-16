@@ -33,11 +33,11 @@ export function SectionHeader({ id, title, description, align = "center", classN
         className,
       )}
     >
-      <h2 id={id} className="marketing-h2 text-foreground">
+      <h2 id={id} className="type-h2 text-foreground">
         {title}
       </h2>
       {description ? (
-        <p className="marketing-body mt-3 text-muted-foreground">{description}</p>
+        <p className="type-body mt-3 text-muted-foreground">{description}</p>
       ) : null}
       {children}
     </div>

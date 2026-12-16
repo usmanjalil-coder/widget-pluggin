@@ -57,7 +57,7 @@ export function PostBody({ blocks }) {
             <h2
               key={index}
               id={ids[index]}
-              className="scroll-mt-24 pt-8 text-[28px] font-semibold leading-9 text-foreground"
+              className="scroll-mt-24 pt-8 text-foreground"
             >
               {block.text}
             </h2>
@@ -67,7 +67,7 @@ export function PostBody({ blocks }) {
             <h3
               key={index}
               id={ids[index]}
-              className="scroll-mt-24 pt-4 marketing-h3 text-foreground"
+              className="scroll-mt-24 pt-4 text-foreground"
             >
               {block.text}
             </h3>
@@ -80,14 +80,14 @@ export function PostBody({ blocks }) {
           );
         if (block.type === "code")
           return (
-            <pre key={index} className="overflow-x-auto rounded-lg bg-muted p-4 text-sm text-foreground">
+            <pre key={index} className="rounded-lg bg-muted p-4 text-foreground">
               <code>{block.text ?? block.content}</code>
             </pre>
           );
         if (block.type === "table")
           return (
             <div key={index} className="overflow-x-auto rounded-lg border">
-              <table className="w-full text-left text-sm">
+              <table className="w-full text-left">
                 <thead className="bg-muted text-foreground">
                   <tr>
                     {block.headers.map((heading, column) => (

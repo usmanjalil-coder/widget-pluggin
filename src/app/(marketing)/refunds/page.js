@@ -13,14 +13,14 @@ export const metadata = buildMetadata({
 export default function RefundsPage() {
   return (
     <main className="marketing-container marketing-section">
-      <div className="max-w-3xl">
-        <p className="marketing-eyebrow marketing-link">Legal</p>
-        <h1 className="marketing-h1 mt-3 text-foreground">Refund Policy</h1>
-        <p className="mt-4 text-sm text-muted-foreground">Last updated: November 17, 2026</p>
+      <div className="max-w-[70ch]">
+        <p className="type-eyebrow marketing-link">Legal</p>
+        <h1 className="type-page-h1 mt-3 text-foreground">Refund Policy</h1>
+        <p className="mt-4 type-meta">Last updated: November 17, 2026</p>
 
-        <div className="marketing-body mt-10 max-w-prose space-y-10 text-foreground">
+        <div className="type-prose type-body mt-10 space-y-10 text-foreground">
         <section>
-          <h2 className="marketing-h2">30-day money-back guarantee</h2>
+          <h2 className="type-h2">30-day money-back guarantee</h2>
           <p className="mt-3">
             If you are unhappy with a paid {brand.name} subscription, request a refund within 30
             calendar days of the date of each new paid subscription charge, including renewals. Tell
@@ -29,7 +29,7 @@ export default function RefundsPage() {
           </p>
         </section>
         <section>
-          <h2 className="marketing-h2">How to request a refund</h2>
+          <h2 className="type-h2">How to request a refund</h2>
           <p className="mt-3">
             Creem is the Merchant of Record for paid purchases and processes refunds. Submit a
             request through Creem buyer support, use the support link in your receipt, or email{" "}
@@ -49,7 +49,7 @@ export default function RefundsPage() {
           </p>
         </section>
         <section>
-          <h2 className="marketing-h2">Cancellation</h2>
+          <h2 className="type-h2">Cancellation</h2>
           <p className="mt-3">
             You can cancel from the dashboard or the billing portal. Cancellation stops
             future renewals and takes effect at the end of the current paid period. Access continues

@@ -13,7 +13,7 @@ export default function MarketingMobileMenu({ open, onOpenChange, navigation, pa
           <SheetHeader>
             <SheetTitle>Menu</SheetTitle>
           </SheetHeader>
-          <div className="flex flex-col gap-2 text-sm text-foreground">
+          <div className="flex flex-col gap-2 type-body-sm text-foreground">
             {navigation.map((item) => (
               <NavLink
                 key={item.label}

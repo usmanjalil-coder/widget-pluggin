@@ -24,11 +24,11 @@ export default function SolutionsPage() {
             ]}
           />
           <div className="max-w-xl">
-            <p className="marketing-eyebrow marketing-link">Solutions</p>
-            <h1 className="marketing-h1 mt-3 text-foreground">
+            <p className="type-eyebrow marketing-link">Solutions</p>
+            <h1 className="type-page-h1 mt-3 text-foreground">
               AI chatbot solutions by industry
             </h1>
-            <p className="marketing-body mt-4 text-muted-foreground">
+            <p className="type-lead mt-4 text-muted-foreground">
               See how a website assistant can answer routine questions and pass inquiries to your team.
               {" "}Explore <Link href="/pricing" className="marketing-link">AI chatbot pricing</Link>
               {" "}or <Link href="/contact" className="marketing-link">contact Tellvira</Link> for help.
@@ -43,13 +43,13 @@ export default function SolutionsPage() {
               key={niche.slug}
               className="rounded-xl border border-border bg-card p-6 shadow-sm"
             >
-              <h2 className="marketing-h2 text-foreground">{niche.name}</h2>
-              <p className="marketing-body mt-3 text-muted-foreground">{niche.summary || niche.intro}</p>
+              <h2 className="type-card-title text-foreground">{niche.name}</h2>
+              <p className="type-body mt-3 text-muted-foreground">{niche.summary || niche.intro}</p>
               <Link className="marketing-action mt-6" href={`/solutions/${niche.slug}`}>Explore {niche.name.toLowerCase()}</Link>
             </article>
           ))}
         </div>
-        <p className="marketing-body mt-8 text-muted-foreground">Also works for salons and online stores: answer service or policy questions from your content and pass inquiries to your team.</p>
+        <p className="type-body mt-8 text-muted-foreground">Also works for salons and online stores: answer service or policy questions from your content and pass inquiries to your team.</p>
       </div>
     </main>
   );

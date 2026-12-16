@@ -66,10 +66,10 @@ export default function WordPressPage() {
         ]}
       />
       <div className="max-w-3xl">
-        <h1 className="marketing-h1 mt-4">
+        <h1 className="type-page-h1 mt-4">
           Add an AI chatbot to <span className="text-highlight">WordPress</span>
         </h1>
-        <p className="marketing-body mt-6 max-w-prose text-muted-foreground">
+        <p className="type-lead mt-6 max-w-prose text-muted-foreground">
           A WordPress chatbot answers visitor questions from your content and captures leads while
           your team is away. Install Tellvira with one snippet, without a dedicated chatbot plugin
           to maintain.
@@ -82,8 +82,8 @@ export default function WordPressPage() {
         </div>
       </div>
       <section className="mt-16 max-w-3xl">
-        <h2 className="marketing-h2">A snippet that works with your theme</h2>
-        <p className="marketing-body mt-5 text-muted-foreground">
+        <h2 className="type-h2">A snippet that works with your theme</h2>
+        <p className="type-body mt-5 text-muted-foreground">
           Tellvira runs as a hosted website widget. There is no dedicated WordPress chatbot plugin
           to update or run on your server. It works independently of your theme when custom scripts
           are allowed. The widget still uses browser resources, so check your pages after
@@ -91,14 +91,14 @@ export default function WordPressPage() {
         </p>
       </section>
       <section className="mt-16">
-        <h2 className="marketing-h2">How to add the chatbot to your WordPress site</h2>
+        <h2 className="type-h2">How to add the chatbot to your WordPress site</h2>
         <ol className="mt-8 grid gap-6 md:grid-cols-2">
           {steps.map((step, index) => (
             <li key={step.title} className="rounded-xl border border-border bg-card p-6 shadow-sm">
-              <h3 className="marketing-h3">
+              <h3 className="type-card-title">
                 {index + 1}. {step.title}
               </h3>
-              <p className="marketing-body mt-3 text-muted-foreground">{step.text}</p>
+              <p className="type-body mt-3 text-muted-foreground">{step.text}</p>
             </li>
           ))}
         </ol>
@@ -106,19 +106,19 @@ export default function WordPressPage() {
           <InstallExample />
         </div>
       </section>
-      <p className="marketing-body mt-8 text-muted-foreground">
+      <p className="type-body mt-8 text-muted-foreground">
         For platform-specific installation details, read our{" "}
         <Link href="/blog/how-to-add-an-ai-chatbot-to-wordpress-or-shopify" className="marketing-link">
           WordPress and Shopify installation guide
         </Link>.
       </p>
       <section className="mt-16 max-w-4xl">
-        <h2 className="marketing-h2">Frequently asked questions</h2>
+        <h2 className="type-h2">Frequently asked questions</h2>
         <div className="mt-8">
           <FaqAccordion items={faq} />
         </div>
       </section>
-      <p className="marketing-body mt-10 text-muted-foreground">
+      <p className="type-body mt-10 text-muted-foreground">
         Need help adding the snippet?{" "}
         <Link href="/contact" className="marketing-link">
           Contact Tellvira

@@ -9,10 +9,6 @@
   color: var(--docs-muted);
 }
 
-.docs main :is(:global(.text-base), :global(.text-lg)) {
-  line-height: 1.6;
-}
-
 .docs :global(.text-primary),
 .docs a[aria-current] {
   color: var(--docs-link);
@@ -54,7 +50,6 @@
   color: var(--foreground);
   border-radius: var(--radius-sm, 6px);
   padding: 0.125em 0.35em;
-  font-size: 0.875em;
   box-decoration-break: clone;
 }
 

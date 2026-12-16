@@ -96,7 +96,6 @@
 
 .home :is(h2, h3) {
   text-wrap: balance;
-  letter-spacing: -.022em;
 }
 
 .home article:not([data-plan]),
@@ -131,7 +130,6 @@
   justify-content: space-between;
   margin-bottom: 1rem;
   color: var(--primary-text);
-  font-size: .875rem;
   font-weight: 600;
 }
 
@@ -154,7 +152,6 @@
 
 .preview > div {
   background: var(--background);
-  font-size: .8125rem;
 }
 
 .preview code { overflow-wrap: anywhere; }
@@ -166,7 +163,6 @@
   display: flex;
   align-items: center;
   min-height: 2.5rem;
-  font-size: .875rem;
   font-weight: 600;
   color: var(--primary-text);
   margin-bottom: .5rem;
@@ -199,7 +195,7 @@
 .faq summary::-webkit-details-marker { display: none; }
 .faq summary:focus-visible { outline: 2px solid var(--primary-text); outline-offset: 3px; }
 .faq [open] summary svg { transform: rotate(180deg); }
-.faq [data-faq-answer] { padding-bottom: 1.25rem; line-height: 1.6; color: var(--ink); }
+.faq [data-faq-answer] { padding-bottom: 1.25rem; color: var(--ink); }
 
 .final {
   position: relative;
@@ -238,10 +234,6 @@
   }
   .cases article { scroll-snap-align: start; }
   .steps { max-width: 35rem; margin-inline: auto; }
-}
-
-@media (max-width: 767px) {
-  .intro > p { font-size: 1rem; }
 }
 
 @media (prefers-reduced-motion: no-preference) {

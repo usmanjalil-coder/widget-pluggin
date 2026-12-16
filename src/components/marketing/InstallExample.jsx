@@ -29,12 +29,12 @@ export default function InstallExample() {
   return (
     <div className="flex h-full flex-col rounded-xl border border-border bg-muted/30 p-3">
       <div className="flex items-center justify-between gap-2">
-        <span className="text-[11px] font-medium text-muted-foreground">index.html</span>
+        <span className="type-meta font-medium">index.html</span>
         <Button size="sm" variant="secondary" onClick={() => void copy(snippet, { fallback: fallbackCopy })}>
           <span aria-live="polite">{status}</span>
         </Button>
       </div>
-      <pre className="m-0 mt-2 flex-1 whitespace-pre-wrap break-all text-[12px] leading-5">
+      <pre className="m-0 mt-2 flex-1 overflow-x-auto type-body-sm">
         <code ref={code}>{snippet}</code>
       </pre>
     </div>

@@ -12,14 +12,14 @@ export const metadata = buildMetadata({
 export default function PrivacyPage() {
   return (
     <main className="marketing-container marketing-section">
-      <div className="max-w-3xl">
-        <p className="marketing-eyebrow marketing-link">Legal</p>
-        <h1 className="marketing-h1 mt-3 text-foreground">Privacy Notice</h1>
-        <p className="mt-4 text-sm text-muted-foreground">Last updated: November 1, 2026</p>
+      <div className="max-w-[70ch]">
+        <p className="type-eyebrow marketing-link">Legal</p>
+        <h1 className="type-page-h1 mt-3 text-foreground">Privacy Notice</h1>
+        <p className="mt-4 type-meta">Last updated: November 1, 2026</p>
 
-        <div className="marketing-body mt-10 max-w-prose space-y-10 text-foreground">
+        <div className="type-prose type-body mt-10 space-y-10 text-foreground">
         <section>
-          <h2 className="marketing-h2">Who we are</h2>
+          <h2 className="type-h2">Who we are</h2>
           <p className="mt-3">
             Usman Jaleel, a sole proprietor in Pakistan, operates {brand.name}. For
             privacy questions or data requests, email{" "}
@@ -30,7 +30,7 @@ export default function PrivacyPage() {
           </p>
         </section>
         <section>
-          <h2 className="marketing-h2">Information we handle</h2>
+          <h2 className="type-h2">Information we handle</h2>
           <ul className="mt-3 list-disc space-y-2 pl-5">
             <li>
               If you sign in with Google, we receive your name, email address and Google account ID from Google.
@@ -61,7 +61,7 @@ export default function PrivacyPage() {
           </p>
         </section>
         <section>
-          <h2 className="marketing-h2">Why we use it</h2>
+          <h2 className="type-h2">Why we use it</h2>
           <p className="mt-3">
             We use this information to provide and secure accounts, operate configured bots, answer
             visitor questions, deliver leads and notifications, measure plan usage, manage billing,
@@ -71,14 +71,14 @@ export default function PrivacyPage() {
           </p>
         </section>
         <section>
-          <h2 className="marketing-h2">Analytics</h2>
+          <h2 className="type-h2">Analytics</h2>
           <p className="mt-3">
             We use Google Analytics to understand how visitors use our marketing site.
             Google uses cookies and processes usage data to provide these analytics.
           </p>
         </section>
         <section>
-          <h2 className="marketing-h2">Who receives data</h2>
+          <h2 className="type-h2">Who receives data</h2>
           <ul className="mt-3 list-disc space-y-2 pl-5">
             <li>
               <strong>Google</strong> receives marketing-site usage data through Google Analytics.
@@ -126,7 +126,7 @@ export default function PrivacyPage() {
           </p>
         </section>
         <section>
-          <h2 className="marketing-h2">Retention and deletion</h2>
+          <h2 className="type-h2">Retention and deletion</h2>
           <p className="mt-3">
             Account deletion is permanent. When you confirm deletion, your paid subscription is
             cancelled immediately and you will not be charged again. We begin deleting your account
@@ -156,14 +156,14 @@ export default function PrivacyPage() {
           </p>
         </section>
         <section>
-          <h2 className="marketing-h2">Health information</h2>
+          <h2 className="type-h2">Health information</h2>
           <p className="mt-3">
             This service is not designed for medical records or protected health information. Do not
             submit patient health details through a bot or upload them as knowledge content.
           </p>
         </section>
         <section>
-          <h2 className="marketing-h2">Changes and contact</h2>
+          <h2 className="type-h2">Changes and contact</h2>
           <p className="mt-3">
             We may update this notice as the service changes. The date above shows the latest
             version. Contact{" "}

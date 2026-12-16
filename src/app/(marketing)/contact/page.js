@@ -17,14 +17,14 @@ export default function ContactPage() {
       <HeroBackground variant="subtle" />
       <div className="marketing-container marketing-section grid gap-8 lg:grid-cols-[0.85fr_1.15fr]">
         <div>
-          <p className="marketing-eyebrow text-muted-foreground">
+          <p className="type-eyebrow text-muted-foreground">
             Contact
           </p>
-          <h1 className="marketing-h1 mt-3 text-foreground">Talk to the team</h1>
-          <p className="marketing-lead mt-4 text-muted-foreground">
+          <h1 className="type-page-h1 mt-3 text-foreground">Talk to the team</h1>
+          <p className="type-lead mt-4 text-muted-foreground">
             Tell us about your website, your audience, and what you want the assistant to handle.
           </p>
-          <div className="marketing-body mt-6 space-y-3 text-foreground">
+          <div className="type-body mt-6 space-y-3 text-foreground">
             <p>
               Billing:{" "}
               <a href={`mailto:${CONTACT_EMAIL}`} className="marketing-link">

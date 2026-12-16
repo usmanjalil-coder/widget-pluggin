@@ -6,7 +6,7 @@ export default function AuthLogo({ className = "" }) {
     <Link href="/" aria-label="Tellvira home" className={"flex w-fit text-foreground " + className}>
       <Logo
         size={24}
-        className="gap-1.5 [&>span]:text-[15px] [&>span]:font-semibold"
+        className="gap-1.5 [&>span]:text-sm [&>span]:font-semibold"
         alignIconLeft
       />
     </Link>

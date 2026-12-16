@@ -80,9 +80,9 @@ export default async function PostPage({ params }) {
         ]}
       />
       <article className="[--toc-offset:96px] [&_h1]:scroll-mt-[var(--toc-offset)] [&_h2]:scroll-mt-[var(--toc-offset)] [&_h3]:scroll-mt-[var(--toc-offset)]">
-        <header className="max-w-[70ch] text-[17px]">
-          <p className="text-sm font-medium text-primary">{post.category}</p>
-          <h1 className="mt-4 text-4xl font-semibold leading-[1.2] text-foreground sm:text-[40px]">
+        <header className="type-prose">
+          <p className="type-meta marketing-link font-medium">{post.category}</p>
+          <h1 className="mt-4 type-post-h1 text-foreground">
             {highlightIndex === -1 ? (
               post.title
             ) : (
@@ -91,7 +91,7 @@ export default async function PostPage({ params }) {
               </>
             )}
           </h1>
-          <p className="mt-5 text-sm text-muted-foreground">
+          <p className="mt-5 type-meta">
             By the Tellvira team · Published{" "}
             <time dateTime={post.publishedAt}>{formatDate(post.publishedAt)}</time> · Updated{" "}
             <time dateTime={post.updatedAt}>{formatDate(post.updatedAt)}</time> · {readingMinutes(post)} min read
@@ -99,15 +99,15 @@ export default async function PostPage({ params }) {
         </header>
         <div className={`mx-auto mt-10 grid gap-8 lg:gap-10 ${showToc ? "lg:grid-cols-[250px_minmax(0,1fr)]" : "max-w-3xl"}`}>
           {showToc && <PostToc items={toc} />}
-          <div className="min-w-0 w-full max-w-[70ch] text-[17px] leading-[1.7]">
+          <div className="min-w-0 w-full type-prose">
             <PostBody blocks={post.body} />
             {post.faq?.length > 0 && (
               <section className="mt-16">
-                <h2 className="text-[28px] font-semibold leading-9 text-foreground">Frequently asked questions</h2>
+                <h2 className="text-foreground">Frequently asked questions</h2>
                 <div className="mt-6 divide-y divide-border rounded-xl border border-border px-6">
                   {post.faq.map(({ question, answer }) => (
                     <div key={question} data-faq-item className="py-5">
-                      <h3 data-faq-question className="marketing-h3 text-foreground">
+                      <h3 data-faq-question className="text-foreground">
                         {question}
                       </h3>
                       <p data-faq-answer className="mt-2 text-muted-foreground">
@@ -125,7 +125,7 @@ export default async function PostPage({ params }) {
         <div className="mt-16 grid max-w-3xl gap-8 sm:grid-cols-2">
           {relatedNiches.length > 0 && (
             <section>
-              <h2 className="text-[28px] font-semibold leading-9 text-foreground">Related industries</h2>
+              <h2 className="type-card-title text-foreground">Related industries</h2>
               <ul className="mt-4 space-y-2">
                 {relatedNiches.map((niche) => (
                   <li key={niche.slug}>
@@ -139,7 +139,7 @@ export default async function PostPage({ params }) {
           )}
           {relatedPosts.length > 0 && (
             <section>
-              <h2 className="text-[28px] font-semibold leading-9 text-foreground">Related posts</h2>
+              <h2 className="type-card-title text-foreground">Related posts</h2>
               <ul className="mt-4 space-y-2">
                 {relatedPosts.map((item) => (
                   <li key={item.slug}>
@@ -154,10 +154,10 @@ export default async function PostPage({ params }) {
         </div>
       )}
       <section className="mt-16 max-w-3xl rounded-2xl border border-border bg-muted/30 p-8">
-        <h2 className="text-[28px] font-semibold leading-9 text-foreground">
+        <h2 className="type-card-title text-foreground">
           Ready to answer more website questions?
         </h2>
-        <p className="mt-3 marketing-body text-muted-foreground">
+        <p className="mt-3 type-body text-muted-foreground">
           Start with your existing pages and FAQs. Your team stays in charge of follow-up.
         </p>
         <div className="marketing-cta mt-6">

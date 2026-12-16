@@ -194,10 +194,6 @@
   .tab {
     padding-inline: 0.5rem;
   }
-
-  .surface :is([data-slot="input"], [data-slot="textarea"], select) {
-    font-size: 1rem;
-  }
 }
 
 .empty {
@@ -580,5 +576,12 @@
   .accountMenu[data-state] {
     animation: none;
     transition: none;
+  }
+}
+
+@media (width < 48rem) {
+  /* Prevent focus zoom even in compact panels with more specific field styles. */
+  :is(.controls, .surface) :is(input, textarea, select) {
+    font-size: 1rem !important;
   }
 }

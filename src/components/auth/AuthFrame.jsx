@@ -7,7 +7,7 @@ import styles from "./AuthFrame.module.css";
 
 export default function AuthFrame({ signup = false, compact = false, children }) {
   return (
-    <main className={styles.frame}>
+    <main data-auth-form className={`type-body-sm ${styles.frame}`}>
       <div className="mx-auto grid w-full max-w-[538px] gap-6 lg:max-w-[1100px] lg:grid-cols-2">
         <section className={styles.panel} data-compact={compact}>
           <header className="flex flex-wrap items-center justify-between gap-1">
@@ -30,8 +30,8 @@ export default function AuthFrame({ signup = false, compact = false, children })
 export function AuthHeading({ eyebrow, title, children }) {
   return (
     <div className="space-y-0.5">
-      <p className="text-xs font-medium text-muted-foreground">{eyebrow}</p>
-      <h1>{title}</h1>
+      <p className="type-meta font-medium">{eyebrow}</p>
+      <h1 className="type-h3">{title}</h1>
       {children}
     </div>
   );

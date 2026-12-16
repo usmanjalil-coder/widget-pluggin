@@ -24,7 +24,7 @@ export function ApiExampleTabs({ examples }) {
               key={example.id}
               value={example.id}
               title={example.label}
-              className="h-7 shrink-0 flex-none rounded-sm px-3 py-0 text-[13px] data-[state=active]:bg-card data-[state=active]:text-foreground"
+              className="h-7 shrink-0 flex-none rounded-sm px-3 py-0 type-meta font-medium data-[state=active]:bg-card data-[state=active]:text-foreground"
             >
               {example.label.split(" (")[0]}
             </TabsTrigger>
@@ -34,7 +34,7 @@ export function ApiExampleTabs({ examples }) {
       </div>
       {examples.map((example) => (
         <TabsContent key={example.id} value={example.id} className="min-w-0">
-          <pre className="overflow-auto border-t bg-muted p-3 text-[13px] leading-5">
+          <pre className="overflow-auto border-t bg-muted p-3 type-body-sm">
             <code>{example.code}</code>
           </pre>
         </TabsContent>

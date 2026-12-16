@@ -41,7 +41,7 @@ export default function InstallStep({ state, update }) {
   };
   return (
     <div className="space-y-5">
-      <div className="flex gap-1 overflow-x-auto sm:grid sm:grid-cols-4 rounded-lg border border-border bg-muted p-1">
+      <div className="grid grid-cols-2 gap-1 min-[30rem]:grid-cols-4 rounded-lg border border-border bg-muted p-1">
         {Object.keys(INSTRUCTIONS).map((item) => (
           <Button
             key={item}
@@ -56,7 +56,7 @@ export default function InstallStep({ state, update }) {
       </div>
       <Card className="space-y-4 p-4 sm:p-5">
         <div className="flex flex-col gap-3 rounded-lg border bg-muted p-4 text-foreground sm:flex-row sm:items-start">
-          <code className="min-w-0 flex-1 break-all text-xs leading-5">{snippet}</code>
+          <code className="min-w-0 flex-1 break-all type-body-sm">{snippet}</code>
           <Button type="button" variant="secondary" onClick={copy}>
             {state.snippetCopied ? (
               <>
@@ -71,13 +71,13 @@ export default function InstallStep({ state, update }) {
             )}
           </Button>
         </div>
-        <ol className="list-decimal space-y-2 pl-5 text-sm">
+        <ol className="list-decimal space-y-2 pl-5 type-body-sm">
           {INSTRUCTIONS[platform].map((item) => (
             <li key={item}>{item}</li>
           ))}
         </ol>
       </Card>
-      <p className="text-sm text-muted-foreground">
+      <p className="type-body-sm text-muted-foreground">
         Copy the snippet when you&apos;re ready, or finish setup and grab it anytime from the
         Install tab.
       </p>

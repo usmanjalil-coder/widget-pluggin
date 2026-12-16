@@ -119,6 +119,7 @@ export default function ForgotPasswordDialog({ open, onOpenChange, next = "/dash
   return (
     <Dialog open={open} onOpenChange={close}>
       <DialogContent
+        data-auth-form
         className={`${styles.panel} ${styles.recovery} sm:max-w-md motion-reduce:animate-none`}
         onOpenAutoFocus={(event) => {
           if (inputRef.current) {
@@ -130,8 +131,8 @@ export default function ForgotPasswordDialog({ open, onOpenChange, next = "/dash
         {success ? (
           <>
             <DialogHeader className="gap-1 pr-6">
-              <DialogTitle>Check your inbox</DialogTitle>
-              <DialogDescription className="pt-1 text-[13px] leading-[18px]">
+              <DialogTitle className="type-h3">Check your inbox</DialogTitle>
+              <DialogDescription className="pt-1 type-body-sm">
                 If an account exists for{" "}
                 <span className="font-medium text-foreground">{sentEmail}</span>, we sent a reset
                 link. Check your inbox and spam folder.
@@ -140,20 +141,21 @@ export default function ForgotPasswordDialog({ open, onOpenChange, next = "/dash
             {error ? (
               <p
                 role="alert"
-                className="rounded-lg border border-destructive/20 bg-destructive-bg px-3 py-2 text-[13px] text-destructive"
+                className="rounded-lg border border-destructive/20 bg-destructive-bg px-3 py-2 type-meta text-destructive"
               >
                 {error}
               </p>
             ) : (
-              <p aria-live="polite" className="text-[13px] text-muted-foreground empty:hidden">
+              <p aria-live="polite" className="type-meta empty:hidden">
                 {waitMessage}
               </p>
             )}
-            <DialogFooter className="flex-col-reverse sm:flex-row">
+            <DialogFooter className="flex-col-reverse sm:flex-col-reverse">
               <Button variant="link" type="button" onClick={useDifferentEmail}>
                 Use a different email
               </Button>
               <Button
+                className="w-full"
                 loadingLabel="Sending…"
                 loading={loading}
                 onClick={resend}
@@ -166,8 +168,8 @@ export default function ForgotPasswordDialog({ open, onOpenChange, next = "/dash
         ) : (
           <>
             <DialogHeader className="gap-1 pr-6">
-              <DialogTitle>Forgot password?</DialogTitle>
-              <DialogDescription className="pt-1 text-[13px] leading-[18px]">
+              <DialogTitle className="type-h3">Forgot password?</DialogTitle>
+              <DialogDescription className="pt-1 type-body-sm">
                 Enter your account email and we&apos;ll send a reset link.
               </DialogDescription>
             </DialogHeader>
@@ -191,12 +193,12 @@ export default function ForgotPasswordDialog({ open, onOpenChange, next = "/dash
                 <p
                   id="forgot-email-error"
                   role="alert"
-                  className="rounded-lg border border-destructive/20 bg-destructive-bg px-3 py-2 text-[13px] text-destructive"
+                  className="rounded-lg border border-destructive/20 bg-destructive-bg px-3 py-2 type-meta text-destructive"
                 >
                   {error}
                 </p>
               ) : (
-                <p aria-live="polite" className="text-[13px] text-muted-foreground empty:hidden">
+                <p aria-live="polite" className="type-meta empty:hidden">
                   {waitMessage}
                 </p>
               )}

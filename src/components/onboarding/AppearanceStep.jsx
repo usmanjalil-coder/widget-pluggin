@@ -31,7 +31,7 @@ export default function AppearanceStep({ state, errors, assistant, greeting, upd
         onChange={(event) => update({ greeting: event.target.value })}
       />
       <fieldset>
-        <legend className="mb-2 text-sm font-medium text-foreground">Position</legend>
+        <legend className="mb-2 type-body-sm font-medium text-foreground">Position</legend>
         <div className="inline-flex max-sm:grid max-sm:grid-cols-2 rounded-lg border border-border bg-muted p-1">
           {["left", "right"].map((item) => (
             <Button
@@ -47,7 +47,7 @@ export default function AppearanceStep({ state, errors, assistant, greeting, upd
           ))}
         </div>
         {errors.position && (
-          <p role="alert" className="text-xs text-destructive">
+          <p role="alert" className="type-meta text-destructive">
             {errors.position}
           </p>
         )}
@@ -85,12 +85,12 @@ export default function AppearanceStep({ state, errors, assistant, greeting, upd
             type="color"
             value={HEX_COLOR.test(state.primaryColor) ? pickerColor : brandColors.lightPrimary}
             onChange={(event) => update({ primaryColor: event.target.value })}
-            className="size-9 rounded-lg border border-border bg-card p-1"
+            className="size-10 shrink-0 rounded-lg border border-border bg-card p-1"
             aria-label="Choose primary color"
           />
         </div>
         {colorError && (
-          <p id="color-error" role="alert" className="mt-2 text-xs text-destructive">
+          <p id="color-error" role="alert" className="mt-2 type-meta text-destructive">
             {colorError}
           </p>
         )}

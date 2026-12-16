@@ -12,9 +12,9 @@ import { cn } from "@/lib/utils";
 import "./marketing.css";
 
 const footerHeadingClass =
-  "text-sm font-semibold uppercase tracking-[0.1em] text-foreground";
+  "type-eyebrow text-foreground";
 const footerLinkClass =
-  "block min-h-8 content-center [overflow-wrap:anywhere] text-sm text-muted-foreground hover:text-foreground";
+  "block min-h-8 content-center [overflow-wrap:anywhere] type-body-sm text-muted-foreground hover:text-foreground";
 
 const productLinks = [
   { href: "/#features", label: "Features" },
@@ -76,7 +76,7 @@ export const revalidate = 300;
 
 export default function MarketingLayout({ children }) {
   return (
-    <div className="marketing min-h-screen bg-card text-base text-foreground">
+    <div className="marketing min-h-screen bg-card type-body text-foreground">
       <MarketingSession />
       <MarketingNav />
       {children}
@@ -90,7 +90,7 @@ export default function MarketingLayout({ children }) {
               <Link href="/" aria-label="Tellvira homepage" className="inline-flex min-h-11 items-center">
                 <BrandWordmark />
               </Link>
-              <p className="mt-4 max-w-sm text-sm leading-[1.6] text-muted-foreground">
+              <p className="mt-4 max-w-sm type-body-sm text-muted-foreground">
                 AI chatbot for small business websites. Answers visitor questions and captures leads.
               </p>
             </div>
@@ -104,7 +104,7 @@ export default function MarketingLayout({ children }) {
             <FooterColumn title="Company" className="min-w-0" links={companyLinks} />
             <FooterColumn title="Legal" links={legalLinks} />
           </div>
-          <div className="mt-10 border-t border-border pt-6 text-sm text-muted-foreground md:mt-12">
+          <div className="mt-10 border-t border-border pt-6 type-meta md:mt-12">
             <p>
               © {new Date().getFullYear()} {brand.name}. All rights reserved.
             </p>

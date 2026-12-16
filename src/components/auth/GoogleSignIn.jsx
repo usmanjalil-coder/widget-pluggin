@@ -100,22 +100,22 @@ export default function GoogleSignIn({ destination }) {
       />
       <div
         ref={wrapper}
-        className="flex min-h-11 w-full items-center justify-center"
+        className="flex h-10 w-full items-center justify-center"
         aria-busy={busy}
       >
         <div ref={host} inert={busy} className={busy ? "opacity-50" : undefined} />
       </div>
       {busy && (
-        <p role="status" className="mt-2 text-center text-sm text-muted-foreground">
+        <p role="status" className="mt-2 text-center type-body-sm text-muted-foreground">
           Signing in…
         </p>
       )}
       {error && (
-        <p role="alert" className="mt-2 text-sm text-destructive">
+        <p role="alert" className="mt-2 type-meta text-destructive">
           {error}
         </p>
       )}
-      <div className="mt-4 flex items-center gap-3 text-xs font-medium text-muted-foreground">
+      <div className="mt-4 flex items-center gap-3 type-meta font-medium">
         <span className="h-px flex-1 bg-border" />
         or
         <span className="h-px flex-1 bg-border" />

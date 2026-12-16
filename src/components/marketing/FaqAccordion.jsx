@@ -24,14 +24,14 @@ export function FaqAccordion({ items = homeFaq }) {
     >
       {items.map(({ question, answer, links }, index) => (
         <AccordionItem data-faq-item key={question} value={`faq-${index}`}>
-          <AccordionTrigger data-faq-question>
+          <AccordionTrigger data-faq-question className="type-body">
             {question}
           </AccordionTrigger>
           <AccordionContent
             forceMount
             hidden={expanded !== `faq-${index}`}
             data-faq-answer
-            className="text-base leading-[1.6] text-muted-foreground"
+            className="type-body text-muted-foreground"
           >
             <span className="block">{answer}</span>
             {Array.isArray(links) && links.length > 0 ? (

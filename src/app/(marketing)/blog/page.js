@@ -36,13 +36,13 @@ export default function BlogPage() {
         ]}
       />
       <div className="max-w-3xl">
-        <p className="text-sm font-medium uppercase tracking-[0.16em] text-primary">
+        <p className="type-eyebrow text-primary">
           Tellvira blog
         </p>
-        <h1 className="mt-4 text-[32px] font-semibold leading-[1.2] text-foreground sm:text-[40px]">
+        <h1 className="mt-4 type-page-h1 text-foreground">
           Practical guides for small business websites
         </h1>
-        <p className="mt-6 max-w-[65ch] marketing-body text-muted-foreground">
+        <p className="mt-6 max-w-[65ch] type-lead text-muted-foreground">
           Learn how to answer visitor questions and handle inquiries. Explore{" "}
           <Link href="/solutions" className="text-primary">
             solutions by industry
@@ -60,21 +60,21 @@ export default function BlogPage() {
             key={post.slug}
             className="group relative flex min-w-0 flex-col rounded-xl border border-border bg-card p-5 shadow-sm hover:border-primary/50 focus-within:ring-2 focus-within:ring-ring"
           >
-            <p className="text-[13px] leading-5 text-muted-foreground">
+            <p className="type-meta">
               <span className="marketing-link font-medium">{post.category}</span> ·{" "}
               <time dateTime={post.publishedAt}>{formatDate(post.publishedAt)}</time> ·{" "}
               {readingMinutes(post)} min read
             </p>
-            <h2 className="mt-3 text-xl font-semibold leading-[1.3] text-foreground">
+            <h2 className="mt-3 type-card-title text-foreground">
               {post.title}
             </h2>
-            <p className="mt-3 pb-5 text-[15px] leading-[1.6] text-muted-foreground">
+            <p className="mt-3 pb-5 type-body text-muted-foreground">
               {post.excerpt}
             </p>
             <Link
               href={`/blog/${post.slug}`}
               aria-label={`Read: ${post.title}`}
-              className="marketing-action mt-auto self-start text-sm font-medium after:absolute after:inset-0 group-hover:underline"
+              className="marketing-action mt-auto self-start type-body-sm font-medium after:absolute after:inset-0 group-hover:underline"
             >
               Read article <ArrowRight className="size-4" aria-hidden="true" />
             </Link>

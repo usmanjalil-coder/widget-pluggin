@@ -11,7 +11,7 @@ function SidebarLinks({ pathname, onNavigate }) {
     <div className="space-y-6">
       {docsSidebarGroups.map((group) => (
         <div key={group.title}>
-          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+          <p className="type-eyebrow text-muted-foreground">
             {group.title}
           </p>
           <ul className="mt-2.5 space-y-1 border-l border-border">
@@ -23,7 +23,7 @@ function SidebarLinks({ pathname, onNavigate }) {
                     href={item.href}
                     aria-current={active ? "page" : undefined}
                     onClick={onNavigate}
-                    className={`-ml-px block border-l-2 py-1.5 pl-3 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                    className={`-ml-px block border-l-2 py-1.5 pl-3 type-body-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                       active
                         ? "border-primary font-medium text-primary"
                         : "border-transparent text-muted-foreground hover:border-border hover:text-foreground"
@@ -54,7 +54,7 @@ export function DocsSidebar() {
         ref={detailsRef}
         className="rounded-xl border border-border bg-card p-3 lg:hidden"
       >
-        <summary className="flex cursor-pointer list-none items-center justify-between text-sm font-semibold text-foreground [&::-webkit-details-marker]:hidden">
+        <summary className="flex cursor-pointer list-none items-center justify-between type-body-sm font-semibold text-foreground [&::-webkit-details-marker]:hidden">
           <span>Documentation menu</span>
           <ChevronDown className="size-4 text-muted-foreground" aria-hidden="true" />
         </summary>

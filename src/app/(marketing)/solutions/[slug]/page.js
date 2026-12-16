@@ -51,10 +51,10 @@ export default async function NichePage({ params }) {
             ]}
           />
           <div className="max-w-3xl">
-            <p className="marketing-eyebrow marketing-link">
+            <p className="type-eyebrow marketing-link">
               {niche.name}
             </p>
-            <h1 className="marketing-h1 mt-4 text-foreground">
+            <h1 className="type-page-h1 mt-4 text-foreground">
               {highlightIndex === -1 ? (
                 niche.h1
               ) : (
@@ -63,7 +63,7 @@ export default async function NichePage({ params }) {
                 </>
               )}
             </h1>
-            <p className="marketing-body mt-6 max-w-prose text-muted-foreground">{niche.intro}</p>
+            <p className="type-lead mt-6 max-w-prose text-muted-foreground">{niche.intro}</p>
             <div className="marketing-cta mt-8">
               <MarketingAuthCta variant="primary" size="lg" loggedOutLabel="Start free" />
               <Button asChild variant="secondary" size="lg">
@@ -76,7 +76,7 @@ export default async function NichePage({ params }) {
 
       <section className="marketing-section border-y border-border bg-muted/30">
         <div className="marketing-container">
-          <h2 className="marketing-h2 text-foreground">
+          <h2 className="type-h2 text-foreground">
             {niche.painPointsHeading || "Questions this helps with"}
           </h2>
           <div className="mt-8 grid gap-6 md:grid-cols-3">
@@ -85,8 +85,8 @@ export default async function NichePage({ params }) {
                 key={point.title}
                 className="rounded-xl border border-border bg-card p-6 shadow-sm transition-colors duration-150 hover:border-primary/50"
               >
-                <h3 className="marketing-h3 text-foreground">{point.title}</h3>
-                <p className="marketing-body mt-3 text-muted-foreground">{point.body}</p>
+                <h3 className="type-card-title text-foreground">{point.title}</h3>
+                <p className="type-body mt-3 text-muted-foreground">{point.body}</p>
               </article>
             ))}
           </div>
@@ -95,7 +95,7 @@ export default async function NichePage({ params }) {
 
       <section className="marketing-section">
         <div className="marketing-container">
-          <h2 className="marketing-h2 text-foreground">
+          <h2 className="type-h2 text-foreground">
             {niche.useCasesHeading || "What your assistant can handle"}
           </h2>
           <div className="mt-8 grid gap-6 md:grid-cols-3">
@@ -104,8 +104,8 @@ export default async function NichePage({ params }) {
                 key={useCase.title}
                 className="rounded-xl border border-border bg-card p-6 shadow-sm transition-colors duration-150 hover:border-primary/50"
               >
-                <h3 className="marketing-h3 text-foreground">{useCase.title}</h3>
-                <p className="marketing-body mt-3 text-muted-foreground">{useCase.body}</p>
+                <h3 className="type-card-title text-foreground">{useCase.title}</h3>
+                <p className="type-body mt-3 text-muted-foreground">{useCase.body}</p>
               </article>
             ))}
           </div>
@@ -114,7 +114,7 @@ export default async function NichePage({ params }) {
 
       <section className="marketing-section bg-background">
         <div className="marketing-container">
-          <h2 className="marketing-h2 text-foreground">
+          <h2 className="type-h2 text-foreground">
             {niche.howItWorksHeading || "Set up and install"}
           </h2>
           <ol className="mt-8 grid gap-6 md:grid-cols-3">
@@ -123,9 +123,9 @@ export default async function NichePage({ params }) {
                 key={step.title}
                 className="rounded-xl border border-border bg-card p-6 shadow-sm"
               >
-                <span className="inline-flex size-7 items-center justify-center rounded-full border border-primary/30 bg-accent-soft text-sm font-semibold text-highlight" aria-label={`Step ${index + 1}`}>{index + 1}</span>
-                <h3 className="marketing-h3 mt-3 text-foreground">{step.title}</h3>
-                <p className="marketing-body mt-3 text-muted-foreground">{step.body}</p>
+                <span className="inline-flex size-7 items-center justify-center rounded-full border border-primary/30 bg-accent-soft type-body-sm font-semibold text-highlight" aria-label={`Step ${index + 1}`}>{index + 1}</span>
+                <h3 className="type-card-title mt-3 text-foreground">{step.title}</h3>
+                <p className="type-body mt-3 text-muted-foreground">{step.body}</p>
               </li>
             ))}
           </ol>
@@ -136,14 +136,14 @@ export default async function NichePage({ params }) {
         <section className="marketing-section">
           <div className="marketing-container">
             <div className="max-w-2xl">
-              <h2 className="marketing-h2 text-foreground">{niche.exampleHeading || "Sample conversation"}</h2>
+              <h2 className="type-h2 text-foreground">{niche.exampleHeading || "Sample conversation"}</h2>
               <div className="mt-8 space-y-4 rounded-xl border border-border bg-card p-6">
                 {niche.sampleConversation.map((message, index) => (
                   <p
                     key={index}
                     className={message.from === "visitor"
-                      ? "marketing-body text-foreground"
-                      : "marketing-body border-l-2 border-primary bg-accent-soft pl-2 text-foreground"}
+                      ? "type-body text-foreground"
+                      : "type-body border-l-2 border-primary bg-accent-soft pl-2 text-foreground"}
                   >
                     <strong className="mr-2">{message.from === "visitor" ? "Visitor:" : "Assistant:"}</strong>
                     {message.text}
@@ -159,12 +159,12 @@ export default async function NichePage({ params }) {
         <section key={section.heading} className="marketing-section">
           <div className="marketing-container">
             <div className="max-w-2xl">
-              <h2 className="marketing-h2 text-foreground">{section.heading}</h2>
+              <h2 className="type-h2 text-foreground">{section.heading}</h2>
               {section.paragraphs.map((paragraph) => (
-                <p key={paragraph} className="marketing-body mt-5 text-muted-foreground">{paragraph}</p>
+                <p key={paragraph} className="type-body mt-5 text-muted-foreground">{paragraph}</p>
               ))}
               {section.bullets?.length > 0 && (
-                <ul className="marketing-body mt-5 list-disc space-y-2 pl-6 text-muted-foreground">
+                <ul className="type-body mt-5 list-disc space-y-2 pl-6 text-muted-foreground">
                   {section.bullets.map((bullet) => <li key={bullet}>{bullet}</li>)}
                 </ul>
               )}
@@ -177,8 +177,8 @@ export default async function NichePage({ params }) {
         <section className="marketing-section bg-muted/30">
           <div className="marketing-container">
             <div className="max-w-2xl">
-              <h2 className="marketing-h2 text-foreground">What to add to your knowledge base</h2>
-              <ul className="marketing-body mt-6 list-disc space-y-3 pl-6 text-muted-foreground marker:text-primary">
+              <h2 className="type-h2 text-foreground">What to add to your knowledge base</h2>
+              <ul className="type-body mt-6 list-disc space-y-3 pl-6 text-muted-foreground marker:text-primary">
                 {niche.knowledgeChecklist.map((item) => <li key={item}>{item}</li>)}
               </ul>
             </div>
@@ -189,21 +189,21 @@ export default async function NichePage({ params }) {
       <section className="marketing-section">
         <div className="marketing-container">
           <div className="max-w-2xl">
-            <h2 className="marketing-h2 text-foreground">Frequently asked questions</h2>
+            <h2 className="type-h2 text-foreground">Frequently asked questions</h2>
             <div className="mt-8 divide-y divide-border rounded-xl border border-border bg-card px-6">
               {niche.faq.map(({ question, answer }) => (
                 <div data-faq-item key={question} className="py-5">
-                  <h3 data-faq-question className="marketing-h3 text-foreground">
+                  <h3 data-faq-question className="type-h3 text-foreground">
                     {question}
                   </h3>
-                  <p data-faq-answer className="marketing-body mt-2 text-muted-foreground">
+                  <p data-faq-answer className="type-body mt-2 text-muted-foreground">
                     {answer}
                   </p>
                 </div>
               ))}
             </div>
             {niche.safetyNote && (
-              <p className="marketing-body mt-6 rounded-xl border border-border bg-card p-4 text-muted-foreground">
+              <p className="type-body mt-6 rounded-xl border border-border bg-card p-4 text-muted-foreground">
                 <Info aria-hidden="true" className="mr-2 inline-block size-4 align-text-bottom" />
                 {niche.safetyNote}
               </p>
@@ -215,8 +215,8 @@ export default async function NichePage({ params }) {
       <section className="marketing-section">
         <div className="marketing-container">
           <div className="rounded-2xl border border-border bg-muted/30 p-8">
-            <h2 className="marketing-h2 text-foreground">Ready to try Tellvira?</h2>
-            <p className="marketing-body mt-3 text-muted-foreground">
+            <h2 className="type-h2 text-foreground">Ready to try Tellvira?</h2>
+            <p className="type-body mt-3 text-muted-foreground">
               Start free and set up your assistant from the dashboard. Need help?{" "}
               <Link href="/contact" className="marketing-link">Contact Tellvira</Link>.
             </p>
@@ -227,8 +227,8 @@ export default async function NichePage({ params }) {
               </Button>
             </div>
           </div>
-          <div className="mt-8 text-sm text-muted-foreground">
-            <h2 className="marketing-h2 text-foreground">Related industries</h2>
+          <div className="mt-8 type-body-sm text-muted-foreground">
+            <h2 className="type-h2 text-foreground">Related industries</h2>
             <div className="mt-2 flex flex-wrap gap-4">
               {related.map((item) => (
                 <Link

@@ -13,7 +13,7 @@ export const metadata = buildMetadata({
 
 export default function ReactNativeDocsPage() {
   return (
-    <article className="space-y-10">
+    <article className="max-w-[72ch] space-y-10">
       <div>
         <Breadcrumbs
           items={[
@@ -23,21 +23,21 @@ export default function ReactNativeDocsPage() {
             { name: "React Native", path: "/docs/widget/react-native" },
           ]}
         />
-        <header className="max-w-3xl">
-          <h1 className="text-4xl font-semibold leading-tight tracking-tight text-foreground sm:text-5xl">
+        <header className="max-w-[72ch]">
+          <h1 className="type-page-h1 text-foreground">
             {reactNativeDoc.title}
           </h1>
-          <p className="mt-4 text-lg leading-relaxed text-muted-foreground">
+          <p className="mt-4 type-body text-muted-foreground">
             {reactNativeDoc.subtitle}
           </p>
         </header>
       </div>
 
       <section aria-labelledby="rn-steps" className="space-y-4">
-        <h2 id="rn-steps" className="text-2xl font-semibold text-foreground">
+        <h2 id="rn-steps" className="type-h2 text-foreground">
           WebView setup
         </h2>
-        <ol className="list-decimal space-y-4 pl-5 text-base leading-7 text-muted-foreground">
+        <ol className="list-decimal space-y-4 pl-5 type-body text-muted-foreground">
           <li>
             <strong className="font-semibold text-foreground">Install.</strong>
             <div className="mt-2">
@@ -55,15 +55,15 @@ export default function ReactNativeDocsPage() {
       </section>
 
       <section aria-labelledby="rn-notes" className="space-y-3">
-        <h2 id="rn-notes" className="text-2xl font-semibold text-foreground">
+        <h2 id="rn-notes" className="type-h2 text-foreground">
           Notes
         </h2>
-        <ul className="list-disc space-y-2.5 pl-5 text-base leading-7 text-muted-foreground">
+        <ul className="list-disc space-y-2.5 pl-5 type-body text-muted-foreground">
           {reactNativeDoc.notes.map((note) => (
             <li key={note}>{note}</li>
           ))}
         </ul>
-        <p className="text-base leading-7 text-muted-foreground">
+        <p className="type-body text-muted-foreground">
           For a fully native UI instead of a WebView, use the{" "}
           <Link
             href="/docs/api"

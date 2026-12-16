@@ -297,3 +297,209 @@ html[data-auth="in"] [data-marketing-auth="out"] {
     scroll-behavior: auto !important;
   }
 }
+
+/* Public typography. Apply a role independently of the semantic heading level. */
+@layer components {
+  .type-display-h1 {
+    font-size: 2.25rem;
+    line-height: 2.75rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  .type-page-h1 {
+    font-size: 2rem;
+    line-height: 2.5rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  .type-post-h1,
+  [data-docs] .type-page-h1 {
+    font-size: 1.75rem;
+    line-height: 2.25rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  .type-h2 {
+    font-size: 1.625rem;
+    line-height: 2.125rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  .type-h3 {
+    font-size: 1.25rem;
+    line-height: 1.75rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  .type-price {
+    font-size: 2.25rem;
+    line-height: 2.75rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  .type-lead {
+    font-size: 1.0625rem;
+    line-height: 1.625rem;
+    font-weight: 400;
+    letter-spacing: normal;
+  }
+
+  .type-body-sm,
+  .marketing-action,
+  [data-docs] :where(pre, code, table),
+  .type-prose :where(pre, code, table) {
+    font-size: 0.875rem;
+    line-height: 1.375rem;
+    font-weight: 400;
+    letter-spacing: normal;
+  }
+
+  .type-meta {
+    font-weight: 400;
+    letter-spacing: normal;
+    color: var(--muted-foreground);
+  }
+
+  .type-eyebrow {
+    font-size: 0.8125rem;
+    line-height: 1.25rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .type-prose {
+    font-size: 1.0625rem;
+    line-height: 1.7;
+    font-weight: 400;
+    letter-spacing: normal;
+    max-width: 70ch;
+  }
+
+  .type-prose :where(h2) {
+    font-size: 1.75rem;
+    line-height: 2.25rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  .type-prose :where(h3) {
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  .type-prose pre {
+    overflow-x: auto;
+  }
+
+  @media (min-width: 48rem) {
+    .type-display-h1 {
+      font-size: 3rem;
+      line-height: 3.5rem;
+    }
+
+    .type-page-h1 {
+      font-size: 2.5rem;
+      line-height: 3rem;
+    }
+
+    .type-post-h1 {
+      font-size: 2.25rem;
+      line-height: 2.75rem;
+    }
+
+    [data-docs] .type-page-h1,
+    .type-h2 {
+      font-size: 2rem;
+      line-height: 2.5rem;
+    }
+
+    .type-h3 {
+      font-size: 1.375rem;
+      line-height: 1.875rem;
+    }
+
+    .type-lead {
+      font-size: 1.125rem;
+      line-height: 1.75rem;
+    }
+  }
+}
+
+/* Public card and accordion slots also carry the UI primitives' default utilities. */
+@layer utilities {
+  .type-meta,
+  .type-meta[data-slot="tabs-trigger"],
+  [data-auth-form] [id$="-help"] {
+    font-size: 0.8125rem;
+    line-height: 1.25rem;
+  }
+
+  [data-auth-form] input[inputmode="numeric"],
+  .type-card-title,
+  .marketing [data-slot="card-title"] {
+    font-size: 1.25rem;
+    line-height: 1.75rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  .type-body,
+  .marketing [data-slot="card-description"],
+  .marketing [data-faq-question].type-body {
+    font-size: 1rem;
+    line-height: 1.625rem;
+    font-weight: 400;
+    letter-spacing: normal;
+  }
+
+  /* Reading layouts keep the existing roles at a smaller scale. */
+  :is([data-docs], .type-prose.type-body) .type-h2 {
+    @apply text-2xl leading-8;
+  }
+
+  [data-docs] h3 {
+    @apply text-lg leading-6.5 font-semibold;
+  }
+
+  .type-prose :where(h3),
+  [data-auth-form] .type-h3 {
+    font-size: 1.375rem;
+    line-height: 1.875rem;
+  }
+
+  @media (min-width: 48rem) {
+    [data-auth-form] .type-h3 {
+      @apply text-2xl leading-8;
+    }
+  }
+}
+
+[data-auth-form] :is(
+  input:not([inputmode="numeric"], [type="checkbox"], [type="radio"], [type="range"], [type="hidden"]),
+  select
+) {
+  height: 2.5rem;
+  min-height: 2.5rem;
+}
+
+[data-auth-form] :is(input:not([inputmode="numeric"]), textarea, select) {
+  font-size: var(--text-sm);
+}
+
+@media (width < 48rem) {
+  [data-auth-form] :is(input:not([inputmode="numeric"]), textarea, select) {
+    font-size: var(--text-base);
+  }
+}
+
+[data-auth-form] [data-variant="primary"][data-size="md"] {
+  height: var(--button-height);
+  min-height: var(--button-height);
+}

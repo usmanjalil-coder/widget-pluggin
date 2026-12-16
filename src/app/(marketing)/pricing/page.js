@@ -28,13 +28,13 @@ export default function PricingPage() {
             ]}
           />
           <div className="mx-auto max-w-2xl text-center">
-            <p className="marketing-eyebrow text-muted-foreground">
+            <p className="type-eyebrow text-muted-foreground">
               Pricing
             </p>
-            <h1 className="marketing-h1 mt-3 text-foreground">
+            <h1 className="type-page-h1 mt-3 text-foreground">
               Choose a plan that fits your traffic
             </h1>
-            <p className="marketing-body mt-4 text-muted-foreground">
+            <p className="type-lead mt-4 text-muted-foreground">
               Simple tiers with a clear monthly cap and no hidden fees.
             </p>
           </div>
@@ -42,12 +42,12 @@ export default function PricingPage() {
       </header>
       <div className="marketing-container marketing-section pt-0">
         <section aria-labelledby="plans-heading">
-          <h2 id="plans-heading" className="marketing-h2">
+          <h2 id="plans-heading" className="type-h2">
             Monthly plans
           </h2>
           <MarketingPlans compare />
         </section>
-        <p className="mt-8 text-center text-sm text-muted-foreground">
+        <p className="mt-8 text-center type-body-sm text-muted-foreground">
           Review our{" "}
           <Link className="marketing-link font-medium underline-offset-4 hover:underline" href="/terms">
             Terms
@@ -69,14 +69,14 @@ export default function PricingPage() {
           .
         </p>
         <section className="mx-auto mt-20 max-w-4xl">
-          <h2 className="marketing-h2 text-center text-foreground">
+          <h2 className="type-h2 text-center text-foreground">
             Frequently asked questions
           </h2>
           <div className="mt-6">
             <FaqAccordion items={billingFaq} />
           </div>
         </section>
-        <p className="mt-8 text-center text-sm text-muted-foreground">
+        <p className="mt-8 text-center type-body-sm text-muted-foreground">
           Need a custom setup for a larger site?{" "}
           <Link href="/contact" className="marketing-link font-medium">
             Contact us

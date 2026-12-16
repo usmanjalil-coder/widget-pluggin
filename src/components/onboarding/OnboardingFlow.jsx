@@ -253,14 +253,15 @@ export default function OnboardingFlow() {
   if (loadFailed || !state.botId)
     return (
       <main
+        data-auth-form
         className={`${styles.flow} flex min-h-screen items-center justify-center bg-background p-4`}
       >
         <Card className="w-full max-w-md space-y-3 p-6 text-center">
-          <h1 className="text-2xl font-semibold">Onboarding is unavailable</h1>
-          <p role="alert" className="text-sm text-muted-foreground">
+          <h1 className="type-h3">Onboarding is unavailable</h1>
+          <p role="alert" className="type-meta">
             {error || "No assistant was found for this account."}
           </p>
-          <Button type="button" onClick={() => window.location.reload()}>
+          <Button type="button" className="w-full" onClick={() => window.location.reload()}>
             Retry
           </Button>
           <Button asChild variant="secondary">
@@ -278,7 +279,7 @@ export default function OnboardingFlow() {
   );
 
   return (
-    <div className={`${styles.flow} min-h-dvh bg-background text-foreground`}>
+    <div data-auth-form className={`${styles.flow} min-h-dvh bg-background text-foreground`}>
       <header className="sticky top-0 z-20 border-b bg-card px-4 md:px-6">
         <div className="mx-auto flex min-h-[52px] max-w-[1040px] items-center justify-between">
           <Link
@@ -318,12 +319,12 @@ export default function OnboardingFlow() {
                 <h1
                   ref={headingRef}
                   tabIndex={-1}
-                  className="text-xl font-semibold tracking-tight outline-none"
+                  className="type-h3 outline-none"
                 >
                   {STEPS[step]}
                 </h1>
                 {DESCRIPTIONS[step] && (
-                  <p className="mt-1 text-sm text-muted-foreground">{DESCRIPTIONS[step]}</p>
+                  <p className="mt-1 type-body-sm text-muted-foreground">{DESCRIPTIONS[step]}</p>
                 )}
               </div>
               {withPreview && !desktop && (
@@ -378,7 +379,7 @@ export default function OnboardingFlow() {
               >
                 <ChevronLeft /> Back
               </Button>
-              <Button type="submit">
+              <Button type="submit" className="w-full min-w-0 flex-1">
                 {step === 3 ? "Continue" : "Next"} <ChevronRight />
               </Button>
             </footer>

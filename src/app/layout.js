@@ -12,7 +12,7 @@ const inter = localFont({
   src: "../assets/inter-latin.woff2",
   variable: "--font-inter",
   display: "swap",
-  weight: "100 900",
+  weight: "400 700",
 });
 
 export const metadata = {

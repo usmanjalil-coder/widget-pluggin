@@ -113,7 +113,7 @@ export default function HeroDemo() {
         and a sample lead appearing in the dashboard for follow-up.
       </p>
       <div ref={frame} data-paused="true" className={styles.demo}>
-        <div className={styles.sequence}>
+        <div className={`type-meta ${styles.sequence}`}>
           {LABELS.map((label, index) => (
             <span
               key={label}
@@ -149,14 +149,14 @@ export default function HeroDemo() {
               <div className="flex shrink-0 items-center gap-2 border-b border-border bg-card px-3 py-3">
                 <Logo size={28} showWordmark={false} />
                 <div>
-                  <p className="text-xs font-semibold text-foreground">Tellvira assistant</p>
-                  <p className="text-xs text-muted-foreground">Sample conversation</p>
+                  <p className="type-meta font-semibold text-foreground">Tellvira assistant</p>
+                  <p className="type-meta">Sample conversation</p>
                 </div>
                 <span className="ml-auto size-2 shrink-0 rounded-full bg-success" />
-                <span className="hidden text-xs text-muted-foreground sm:inline lg:hidden xl:inline">Online</span>
+                <span className="hidden type-meta sm:inline lg:hidden xl:inline">Online</span>
               </div>
               <div className="relative flex min-h-0 flex-1 flex-col justify-end overflow-hidden p-3">
-                <div className="shrink-0 space-y-2 text-xs leading-relaxed text-foreground sm:text-sm lg:text-xs xl:text-sm">
+                <div className="shrink-0 space-y-2 type-body-sm text-foreground">
                   {at >= 2000 && (
                     <p className="ml-auto w-fit rounded-xl rounded-br-sm bg-primary px-3 py-2 text-primary-foreground">
                       {QUESTION}
@@ -181,7 +181,7 @@ export default function HeroDemo() {
                     <div key="form" className={`${styles.form} space-y-2 rounded-xl border border-border bg-card p-3`}>
                       {FIELDS.map(([label, value, filledAt]) => (
                         <div key={label}>
-                          <p className="mb-0.5 text-xs text-muted-foreground">{label}</p>
+                          <p className="mb-0.5 type-meta">{label}</p>
                           <div className="flex h-7 items-center rounded-md border border-input bg-background px-2 text-xs">
                             {at >= filledAt ? value : <span className="text-muted-foreground">…</span>}
                           </div>
@@ -206,7 +206,7 @@ export default function HeroDemo() {
                   )}
                 </div>
               </div>
-              <div className="flex h-11 shrink-0 items-center gap-2 border-t border-border px-3 text-xs text-muted-foreground">
+              <div className="flex h-11 shrink-0 items-center gap-2 border-t border-border px-3 type-meta">
                 <span className="min-w-0 flex-1 truncate">
                   {at < 2000 ? QUESTION.slice(0, characters) : "Type your message…"}
                   {at < 2000 && <span className={styles.caret}>|</span>}
@@ -217,10 +217,10 @@ export default function HeroDemo() {
             <div className="relative hidden min-w-0 flex-col rounded-xl border border-border bg-background p-3 md:flex">
               <div className="rounded-lg border border-border bg-muted/30 p-3">
                 <div className="flex items-start justify-between gap-2 text-muted-foreground">
-                  <p className="text-xs">Leads captured</p>
+                  <p className="type-meta">Leads captured</p>
                   <span className="text-xs">Sample</span>
                 </div>
-                <p className="mt-2 text-3xl font-semibold tabular-nums">{captured ? 37 : 36}</p>
+                <p className="mt-2 type-h2 tabular-nums">{captured ? 37 : 36}</p>
               </div>
               <p className="mb-2 mt-4 text-xs font-medium text-foreground">Latest leads</p>
               <div className="grid min-h-0 flex-1 grid-rows-4 overflow-hidden rounded-lg border border-border text-xs">
@@ -234,13 +234,13 @@ export default function HeroDemo() {
                   <div key={name} style={{ gridRow: index + 2 }} className="flex items-center gap-1 border-b border-border px-2 py-3 last:border-0">
                     <span className="flex-1 font-medium text-foreground">{name}</span>
                     <span className="rounded-full bg-accent px-1 py-0.5 text-xs text-accent-foreground">{status}</span>
-                    <span className="text-xs text-muted-foreground">{time}</span>
+                    <span className="type-meta">{time}</span>
                   </div>
                 ))}
               </div>
             </div>
           </div>
-          <div className={styles.chips}>
+          <div className={`type-meta ${styles.chips}`}>
             <span data-captured={captured}>
               <BellRing className="size-4 text-success" /> New lead captured
             </span>
