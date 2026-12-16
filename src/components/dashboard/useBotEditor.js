@@ -8,8 +8,17 @@ import { getBot, updateBot } from "@/lib/api/bots.api";
 import { getErrorMessage, getFieldErrors } from "@/lib/api-errors";
 import { useDashboard } from "./dashboard-context";
 import { HEX_COLOR } from "@/lib/limits";
+import { normalizeWindowSize } from "../../../widget/src/config.js";
 
+const notifyAppearance = (message) => notify(message, { position: "top-right" });
 const textValue = (value) => (typeof value === "string" ? value : "");
+
+function withWindowSize(bot) {
+  if (!bot?.theme) return bot;
+  const windowSize = normalizeWindowSize(bot.theme.windowSize);
+  if (bot.theme.windowSize === windowSize) return bot;
+  return { ...bot, theme: { ...bot.theme, windowSize } };
+}
 
 function appearancePayload(draft) {
   const texts = draft.texts || {};
@@ -24,6 +33,7 @@ function appearancePayload(draft) {
       offsetY: theme.offsetY ?? 0,
       borderRadius: Number.isInteger(theme.borderRadius) ? theme.borderRadius : 16,
       fontFamily: textValue(theme.fontFamily) || "system",
+      windowSize: normalizeWindowSize(theme.windowSize),
     },
     texts: {
       botName: textValue(texts.botName),
@@ -45,6 +55,30 @@ function appearancePayload(draft) {
   };
 }
 
+function withSettingsDefaults(bot) {
+  if (!bot) return bot;
+  const settings = bot.settings ?? {};
+  if (settings.language != null && settings.leadNotificationsEnabled != null) return bot;
+  return {
+    ...bot,
+    settings: {
+      ...settings,
+      language: settings.language ?? "auto",
+      leadNotificationsEnabled: settings.leadNotificationsEnabled ?? true,
+    },
+  };
+}
+
+function settingsPayload(draft) {
+  return {
+    settings: draft.settings,
+    features: {
+      leadCapture: Boolean(draft.features?.leadCapture),
+      allowRestartAfterLimit: draft.features?.allowRestartAfterLimit !== false,
+    },
+  };
+}
+
 function requiredAppearanceErrors(payload) {
   const errors = {};
   if (!payload.texts.botName.trim()) errors["texts.botName"] = "Bot name is required.";
@@ -61,7 +95,7 @@ function requiredAppearanceErrors(payload) {
   return errors;
 }
 
-export default function useBotEditor({ selectedBotId, setBots }) {
+export default function useBotEditor({ selectedBotId, setBots, appearance = false }) {
   const { registerNavigationGuard } = useDashboard();
   const {
     data: bot = null,
@@ -71,6 +105,7 @@ export default function useBotEditor({ selectedBotId, setBots }) {
   } = useQuery({
     queryKey: botQueryKey(selectedBotId),
     queryFn: () => getBot(selectedBotId),
+    select: appearance ? withWindowSize : withSettingsDefaults,
     enabled: Boolean(selectedBotId),
     staleTime: 5 * 60 * 1000,
     gcTime: 30 * 60 * 1000,
@@ -158,18 +193,40 @@ export default function useBotEditor({ selectedBotId, setBots }) {
       } else setDraft(bot);
     };
     const currentUrl = window.location.href;
-    const onPopState = () => {
-      if (!window.confirm("Discard unsaved bot changes?"))
+    // Some routers synchronously unmount the editor during popstate. Check
+    // same-document Back/Forward before that happens where supported.
+    let confirmedTraversal = false;
+    const onNavigate = (event) => {
+      if (
+        event.navigationType !== "traverse" ||
+        !event.destination.sameDocument ||
+        !event.cancelable ||
+        event.destination.url === currentUrl
+      ) return;
+      confirmedTraversal = window.confirm("Discard unsaved bot changes?");
+      if (!confirmedTraversal) event.preventDefault();
+    };
+    const onPopState = (event) => {
+      if (confirmedTraversal) {
+        confirmedTraversal = false;
+        return;
+      }
+      if (!window.confirm("Discard unsaved bot changes?")) {
+        event.stopImmediatePropagation();
         window.history.pushState(null, "", currentUrl);
-      else setDraft(bot);
+      } else {
+        setDraft(bot);
+      }
     };
     window.addEventListener("beforeunload", beforeUnload);
     document.addEventListener("click", onClick, true);
-    window.addEventListener("popstate", onPopState);
+    window.navigation?.addEventListener("navigate", onNavigate);
+    window.addEventListener("popstate", onPopState, true);
     return () => {
       window.removeEventListener("beforeunload", beforeUnload);
       document.removeEventListener("click", onClick, true);
-      window.removeEventListener("popstate", onPopState);
+      window.navigation?.removeEventListener("navigate", onNavigate);
+      window.removeEventListener("popstate", onPopState, true);
     };
   }, [unsavedChanges, bot, setDraft]);
 
@@ -195,7 +252,7 @@ export default function useBotEditor({ selectedBotId, setBots }) {
     const validationErrors = requiredAppearanceErrors(payload);
     if (Object.keys(validationErrors).length > 0) {
       setAppearanceErrors(validationErrors);
-      notify("Please correct the highlighted appearance fields.");
+      notifyAppearance("Please correct the highlighted appearance fields.");
       return;
     }
     setSavingAppearance(true);
@@ -217,10 +274,10 @@ export default function useBotEditor({ selectedBotId, setBots }) {
             : item,
         ),
       );
-      notify("Appearance saved. The public widget is updated.");
+      notifyAppearance("Appearance saved. The public widget is updated.");
     } catch (error) {
       setAppearanceErrors(getFieldErrors(error));
-      notify(getErrorMessage(error, "Unable to save this appearance yet."));
+      notifyAppearance(getErrorMessage(error, "Unable to save this appearance yet."));
     } finally {
       setSavingAppearance(false);
     }
@@ -236,18 +293,13 @@ export default function useBotEditor({ selectedBotId, setBots }) {
     setSettingsErrors({});
     setSavingSettings(true);
     try {
-      const saved = await updateBot(selectedBotId, {
-        settings: draft.settings,
-        features: {
-          leadCapture: Boolean(draft.features?.leadCapture),
-          allowRestartAfterLimit: draft.features?.allowRestartAfterLimit !== false,
-        },
-      });
-      setDraft(saved);
-      notify("Settings saved.");
+      const saved = await updateBot(selectedBotId, settingsPayload(draft));
+      setDraft(withSettingsDefaults(saved));
+      notify("Settings saved.", { position: "top-right" });
+      return saved;
     } catch (error) {
       setSettingsErrors(getFieldErrors(error));
-      notify(getErrorMessage(error, "Unable to save settings."));
+      notify(getErrorMessage(error, "Unable to save settings."), { position: "top-right" });
     } finally {
       setSavingSettings(false);
     }

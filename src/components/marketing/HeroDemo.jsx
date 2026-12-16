@@ -128,7 +128,8 @@ export default function HeroDemo() {
               {label}
             </span>
           ))}
-          <button
+          <Button
+            variant="ghost"
             type="button"
             aria-label="Replay demo"
             disabled={!finished}
@@ -137,11 +138,11 @@ export default function HeroDemo() {
               setStep(0);
               setRun((previous) => previous + 1);
             }}
-            className={`ml-auto inline-flex shrink-0 items-center gap-1 rounded-md p-2 text-[11px] font-medium text-muted-foreground hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:invisible ${finished ? "" : "invisible"}`}
+            className={`ml-auto motion-reduce:invisible ${finished ? "" : "invisible"}`}
           >
             <RotateCcw className="size-3.5" aria-hidden="true" />
             <span className="hidden sm:inline">Replay</span>
-          </button>
+          </Button>
         </div>
         <div aria-hidden="true" className="rounded-xl border border-border bg-card p-3 shadow-lg sm:p-4">
           <div className={`${styles.scene} ${at >= 12000 ? styles.fading : ""} grid h-[400px] min-w-0 gap-3 md:grid-cols-[1.15fr_1fr]`}>
@@ -187,10 +188,10 @@ export default function HeroDemo() {
                         </div>
                       ))}
                       <Button
+                        variant="secondary"
                         type="button"
                         tabIndex={-1}
-                        size="sm"
-                        className={`h-7 w-full pointer-events-none text-[11px] ${at >= 7600 ? styles.pressed : ""}`}
+                        className={`w-full pointer-events-none ${at >= 7600 ? styles.pressed : ""}`}
                       >
                         Submit
                       </Button>

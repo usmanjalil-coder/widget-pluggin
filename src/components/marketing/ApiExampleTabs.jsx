@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import { Check, Copy } from "lucide-react";
 import { useCopyToClipboard } from "@/hooks/useCopyToClipboard";
@@ -20,26 +21,20 @@ export function ApiExampleTabs({ examples }) {
           {examples.map((example) => {
             const isActive = example.id === activeId;
             return (
-              <button
+              <Button
+                variant="secondary"
                 key={example.id}
                 type="button"
                 role="tab"
                 aria-selected={isActive}
                 onClick={() => setActiveId(example.id)}
-                className={`rounded-md px-2.5 py-1 text-xs font-medium text-white/70 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40${
-                  isActive ? " bg-white/15 text-white" : ""
-                }`}
               >
                 {example.label}
-              </button>
+              </Button>
             );
           })}
         </div>
-        <button
-          type="button"
-          onClick={handleCopy}
-          className="inline-flex items-center gap-1.5 rounded-md border border-white/15 bg-white/10 px-2.5 py-1 text-xs font-medium text-white transition-colors hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
-        >
+        <Button variant="secondary" type="button" onClick={handleCopy}>
           {copied ? (
             <>
               <Check className="size-3.5" aria-hidden="true" />
@@ -51,7 +46,7 @@ export function ApiExampleTabs({ examples }) {
               Copy
             </>
           )}
-        </button>
+        </Button>
       </div>
       <pre className="mt-3 min-h-0 flex-1 overflow-auto text-[13px] leading-5">
         <code className="font-mono text-slate-100">{current.code}</code>

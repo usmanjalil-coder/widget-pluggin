@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import Link from "next/link";
 
 export const metadata = {
@@ -13,12 +14,9 @@ export default function NotFound() {
       <p className="mt-4 text-muted-foreground">
         The link may have changed or the page may no longer exist.
       </p>
-      <Link
-        href="/"
-        className="mt-8 inline-flex font-semibold text-primary underline underline-offset-4"
-      >
-        Return to the Tellvira homepage
-      </Link>
+      <Button asChild variant="link" className="mt-8">
+        <Link href="/">Return to the Tellvira homepage</Link>
+      </Button>
     </main>
   );
 }

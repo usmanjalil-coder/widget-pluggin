@@ -1,0 +1,106 @@
+.frame {
+  display: flex;
+  align-items: center;
+  min-height: 100dvh;
+  padding: clamp(0.75rem, 3vw, 1.5rem);
+  background: var(--background);
+  color: var(--foreground);
+  font-size: 0.8125rem;
+  line-height: 1.125rem;
+  overflow-wrap: anywhere;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 1.25rem;
+  padding: 1.5rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl, 0.75rem);
+  background: var(--card);
+}
+
+.recovery {
+  max-height: calc(100dvh - 2rem);
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+}
+
+.panel[data-compact="true"] {
+  gap: 1rem;
+}
+
+.panel :is(h1, [data-slot="dialog-title"]) {
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.75rem;
+  letter-spacing: -0.015em;
+}
+
+.panel footer {
+  margin-top: auto;
+  border-top: 1px solid var(--border);
+  padding-top: 0.5rem;
+  text-align: center;
+}
+
+:is(.frame, .recovery) :global(.text-muted-foreground),
+.panel [data-slot="dialog-description"] {
+  color: color-mix(in srgb, var(--muted-foreground) 80%, var(--foreground));
+}
+
+:is(.frame, .recovery) :global(.text-primary):not(:disabled) {
+  color: color-mix(in srgb, var(--primary-text) 85%, var(--foreground));
+}
+
+.panel [role="alert"] {
+  font-size: 0.8125rem;
+  color: color-mix(in srgb, var(--destructive) 65%, var(--foreground));
+}
+
+.panel [data-slot="label"] {
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
+.panel input {
+  height: 2.5rem;
+  border-radius: var(--radius-md, 0.5rem);
+  background-color: var(--card);
+}
+
+.panel[data-compact="true"] input {
+  height: 2.25rem;
+  font-size: 0.8125rem;
+}
+
+.panel input[inputmode="numeric"] {
+  height: 3rem;
+  font-size: 1.25rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.panel :is(a, button):focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+@media (width < 40rem) {
+  .panel {
+    padding: 1rem;
+  }
+  .panel input {
+    min-height: 2.75rem;
+  }
+  .panel input:not([inputmode]) {
+    font-size: 1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel :is(input, button, a, svg) {
+    transition: none;
+    animation: none;
+  }
+}

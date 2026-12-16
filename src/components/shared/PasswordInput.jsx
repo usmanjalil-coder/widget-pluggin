@@ -24,7 +24,7 @@ export default function PasswordInput({ id, className, disabled, ...props }) {
         type="button"
         variant="ghost"
         size="icon-sm"
-        className="absolute top-1/2 right-1 -translate-y-1/2"
+        className="absolute top-1/2 right-0 -translate-y-1/2"
         disabled={disabled}
         aria-label={visible ? "Hide password" : "Show password"}
         aria-controls={inputId}

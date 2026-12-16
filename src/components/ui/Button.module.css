@@ -1,0 +1,145 @@
+.control {
+  min-height: var(--button-height);
+  min-width: 0;
+  max-width: 100%;
+  gap: 0.5rem;
+  padding: 0.25rem var(--button-padding);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md, 8px);
+  font-size: var(--button-font, 0.875rem);
+  font-weight: 600;
+  line-height: 1.25;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  transition-property: background-color, border-color, color, box-shadow;
+}
+
+.small {
+  --button-height: 2rem;
+  --button-padding: 0.75rem;
+}
+
+.medium {
+  --button-height: 2.5rem;
+  --button-padding: 1rem;
+}
+
+.large {
+  --button-height: 3rem;
+  --button-padding: 1.5rem;
+  --button-font: 1rem;
+}
+
+.control.icon {
+  width: var(--button-height);
+  height: var(--button-height);
+  flex-shrink: 0;
+  padding: 0;
+}
+
+.primary {
+  background: var(--button-orange);
+  color: var(--button-on-orange);
+  --button-hover: color-mix(in srgb, var(--button-orange) 85%, var(--contrast-light));
+}
+
+.secondary {
+  background: var(--card);
+  border-color: color-mix(in srgb, var(--border) 85%, var(--foreground));
+  color: var(--foreground);
+  --button-hover: var(--muted);
+}
+
+.destructive {
+  background: color-mix(in srgb, var(--destructive) 90%, var(--contrast-dark));
+  color: var(--destructive-foreground);
+  --button-hover: color-mix(in srgb, var(--destructive) 78%, var(--contrast-dark));
+}
+
+.ghost {
+  color: var(--foreground);
+  --button-hover: var(--muted);
+}
+
+.link {
+  padding-inline: 0;
+  color: color-mix(in srgb, var(--primary-text) 80%, var(--foreground));
+  text-underline-offset: 0.2em;
+}
+
+.control:is(.ghost, .secondary):is([aria-pressed="true"], [aria-selected="true"]) {
+  background: var(--accent);
+  color: var(--accent-foreground);
+}
+
+@media (hover: hover) {
+  .control:hover:not(:disabled, [aria-disabled="true"]) {
+    background-color: var(--button-hover, transparent);
+  }
+
+  .control.link:hover {
+    text-decoration: underline;
+  }
+}
+
+.control:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.control:active:not(:disabled, [aria-disabled="true"]) {
+  box-shadow: inset 0 0 0 2px currentColor;
+}
+
+.control:is(:disabled, [aria-disabled="true"]) {
+  background: var(--muted);
+  color: color-mix(in srgb, var(--muted-foreground) 75%, var(--foreground));
+  border-color: transparent;
+  cursor: not-allowed;
+}
+
+.control[aria-busy="true"] {
+  cursor: progress;
+}
+
+.labels {
+  display: inline-grid;
+  align-items: center;
+  min-width: 0;
+}
+
+.labels > span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  grid-area: 1 / 1;
+}
+
+.hiddenLabel {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.hiddenLabel svg {
+  animation: none;
+}
+
+@media (width < 40rem) {
+  .medium {
+    --button-padding: 0.5rem;
+  }
+}
+
+@media (pointer: coarse) {
+  .control {
+    min-height: max(2.75rem, var(--button-height));
+    min-width: 2.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .control {
+    transition: none;
+  }
+}

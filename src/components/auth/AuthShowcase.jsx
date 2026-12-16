@@ -1,45 +1,51 @@
 import { Check, Sparkles } from "lucide-react";
 
-export default function AuthShowcase({ title, description, items }) {
+export default function AuthShowcase({ signup }) {
+  const features = signup
+    ? ["Train on your own content", "Customize the look and voice", "Track leads and requests"]
+    : ["Answer from your own docs", "Capture leads and requests", "Match your brand"];
+
   return (
-    <aside className="relative order-2 hidden min-h-[620px] overflow-hidden rounded-3xl bg-linear-to-br from-primary via-primary to-primary-hover p-8 text-primary-foreground shadow-sm lg:flex lg:flex-col lg:justify-between">
-      <div className="pointer-events-none absolute -top-24 -right-20 size-80 rounded-full bg-primary-foreground/5 blur-3xl" />
-      <div className="relative">
-        <h1 className="mt-14 max-w-md text-4xl font-semibold leading-tight tracking-tight">
-          {title}
-        </h1>
-        <p className="mt-5 max-w-sm text-sm leading-6 text-primary-foreground">{description}</p>
+    <aside
+      className={
+        "hidden flex-col justify-between gap-6 rounded-xl border p-7 lg:flex " +
+        (signup ? "bg-muted" : "bg-accent/70 dark:bg-muted")
+      }
+    >
+      <div className="space-y-2">
+        <h2 className="text-[28px] leading-[34px] font-semibold tracking-[-0.02em] text-balance">
+          {signup
+            ? "Start with your content. Make it yours."
+            : "Your website assistant, ready to help"}
+        </h2>
+        <p className="text-sm text-muted-foreground">
+          {signup
+            ? "Set up an assistant that answers questions and fits your site."
+            : "Answer questions and capture leads with the content you already have."}
+        </p>
       </div>
-      <div className="relative space-y-5">
-        <div className="ml-auto max-w-[370px] rounded-2xl border border-primary-foreground/20 bg-card p-4 text-foreground shadow-lg">
-          <div className="flex items-center gap-2 border-b border-border pb-3">
-            <span className="grid size-8 place-items-center rounded-lg bg-accent text-primary">
-              <Sparkles className="size-4" />
-            </span>
-            <span className="text-sm font-semibold">Assistant preview</span>
-            <span className="ml-auto size-2 rounded-full bg-success" />
-          </div>
-          <div className="mt-4 space-y-3">
-            <p className="w-fit max-w-[85%] rounded-xl bg-muted px-3 py-2 text-sm">
-              Hi! How can I help?
-            </p>
-            <p className="ml-auto w-fit max-w-[85%] rounded-xl bg-primary px-3 py-2 text-sm text-primary-foreground">
-              What are your hours?
-            </p>
-            <p className="w-fit max-w-[85%] rounded-xl bg-muted px-3 py-2 text-sm">
-              I can help with that.
-            </p>
-          </div>
+      <div className="rounded-xl border bg-card p-4">
+        <div className="mb-3 flex items-center gap-2 text-sm font-semibold">
+          <Sparkles aria-hidden="true" className="size-[18px] text-primary" />
+          Assistant preview
+          <span className="ml-auto size-2 rounded-full bg-success" />
         </div>
-        <div className="grid gap-2">
-          {items.map((item) => (
-            <p key={item} className="flex items-center gap-2 text-sm text-primary-foreground">
-              <Check className="size-4" />
-              {item}
-            </p>
-          ))}
+        <div className="flex flex-col items-start gap-2.5">
+          <p className="rounded-xl bg-muted px-3 py-2">Hi! How can I help?</p>
+          <p className="self-end rounded-xl bg-primary px-3 py-2 text-primary-foreground">
+            What are your hours?
+          </p>
+          <p className="rounded-xl bg-muted px-3 py-2">I can help with that.</p>
         </div>
       </div>
+      <ul className="space-y-2">
+        {features.map((item) => (
+          <li key={item} className="flex items-center gap-2">
+            <Check aria-hidden="true" className="size-4 text-primary" />
+            {item}
+          </li>
+        ))}
+      </ul>
     </aside>
   );
 }

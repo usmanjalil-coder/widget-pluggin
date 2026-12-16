@@ -19,7 +19,7 @@ function LocalLogoPreview({ file }) {
   return <img ref={image} width={48} height={48} alt="Selected logo preview" className="size-full object-contain" />;
 }
 
-export default function LogoPicker({ value = "", file, onFileChange, onUrlChange }) {
+export default function LogoPicker({ value = "", file, onFileChange, onUrlChange, fieldError }) {
   const [choice, setChoice] = useState(null);
   const [error, setError] = useState("");
   const fileInput = useRef(null);
@@ -27,9 +27,9 @@ export default function LogoPicker({ value = "", file, onFileChange, onUrlChange
   const source = dashboardAvatarUrl(value);
 
   return (
-    <div className="space-y-3 md:col-span-2">
-      <Label>Logo / avatar</Label>
-      <div className="flex gap-2" role="group" aria-label="Logo source">
+    <div className="space-y-2">
+      <Label htmlFor="appearance-logo-file">Logo / avatar</Label>
+      <div className="flex flex-wrap gap-2" role="group" aria-label="Logo source">
         {[
           ["upload", "Upload image", Upload],
           ["link", "Use link", LinkIcon],
@@ -37,9 +37,8 @@ export default function LogoPicker({ value = "", file, onFileChange, onUrlChange
           <Button
             key={key}
             type="button"
-            variant={mode === key ? "primary" : "outline"}
+            variant="secondary"
             aria-pressed={mode === key}
-            size="sm"
             onClick={() => {
               setChoice(key);
               setError("");
@@ -97,13 +96,13 @@ export default function LogoPicker({ value = "", file, onFileChange, onUrlChange
           error={value && !source ? "Use an HTTPS URL." : undefined}
         />
       )}
-      {error && (
+      {(error || fieldError) && (
         <p id="appearance-logo-error" role="alert" className="text-xs text-destructive">
-          {error}
+          {error || fieldError}
         </p>
       )}
       {(source || file) && (
-        <div className="flex items-center gap-3 rounded-lg border border-border p-3">
+        <div className="flex flex-wrap items-center gap-3 rounded-lg border border-border p-3">
           <div className="grid size-12 shrink-0 place-items-center overflow-hidden rounded-lg bg-muted">
             {file ? (
               <LocalLogoPreview file={file} />
@@ -117,7 +116,6 @@ export default function LogoPicker({ value = "", file, onFileChange, onUrlChange
           <Button
             type="button"
             variant="ghost"
-            size="sm"
             onClick={() => {
               onFileChange(null);
               onUrlChange("");

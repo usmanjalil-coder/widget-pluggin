@@ -11,18 +11,24 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
-export default function ThemeToggle({ className }) {
+export default function ThemeToggle({ className, menuClassName }) {
   const { theme, setTheme } = useTheme();
 
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button type="button" variant="ghost" size="icon" aria-label="Choose color theme" className={className}>
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          aria-label="Choose color theme"
+          className={className}
+        >
           <Sun className="hidden size-4 dark:block" aria-hidden="true" />
           <Moon className="size-4 dark:hidden" aria-hidden="true" />
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end">
+      <DropdownMenuContent align="end" className={menuClassName}>
         <DropdownMenuRadioGroup value={theme} onValueChange={setTheme} aria-label="Color theme">
           <DropdownMenuRadioItem value="system">
             <Monitor aria-hidden="true" /> System

@@ -6,6 +6,7 @@ const DEFAULT_CONFIG = {
     position: "right",
     borderRadius: 16,
     fontFamily: "system",
+    windowSize: "standard",
   },
   texts: {
     botName: "Assistant",
@@ -43,6 +44,9 @@ function deepMerge(base, value) {
   });
   return result;
 }
+export function normalizeWindowSize(value) {
+  return value === "compact" ? "compact" : DEFAULT_CONFIG.theme.windowSize;
+}
 function sanitizeConfig(raw, preview = false) {
   const config = deepMerge(DEFAULT_CONFIG, raw || {});
   config.theme.primaryColor = HEX_COLOR.test(config.theme.primaryColor)
@@ -52,6 +56,7 @@ function sanitizeConfig(raw, preview = false) {
     ? config.theme.mode
     : "light";
   config.theme.position = config.theme.position === "left" ? "left" : "right";
+  config.theme.windowSize = normalizeWindowSize(config.theme.windowSize);
   config.theme.borderRadius = Math.max(
     0,
     Math.min(

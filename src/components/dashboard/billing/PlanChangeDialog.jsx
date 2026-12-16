@@ -1,7 +1,9 @@
 "use client";
 
+import PanelLoading from "@/components/shared/PanelLoading";
+import styles from "@/components/dashboard/PanelStyles.module.css";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { AlertTriangle, LoaderCircle, RefreshCw } from "lucide-react";
+import { AlertTriangle, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui";
 import {
   Dialog,
@@ -158,6 +160,7 @@ export default function PlanChangeDialog({
   return (
     <Dialog open={Boolean(plan)} onOpenChange={(open) => !open && onClose()}>
       <DialogContent
+        className={`${styles.surface} ${styles.overviewScale}`}
         onCloseAutoFocus={(event) => {
           event.preventDefault();
           triggerRef.current?.focus();
@@ -172,33 +175,22 @@ export default function PlanChangeDialog({
 
         <div className="min-h-20 rounded-xl border bg-muted/30 p-4" aria-live="polite">
           {!preview && !error && (
-            <p className="flex items-center gap-2 text-sm text-muted-foreground">
-              <LoaderCircle
-                className="size-4 animate-spin motion-reduce:animate-none"
-                aria-hidden="true"
-              />
-              Calculating your plan change…
-            </p>
+            <PanelLoading inline className="min-h-12" label="Calculating your plan change…" />
           )}
           {error && (
-            <div className="space-y-3">
+            <div className="space-y-4">
               <p className="flex items-start gap-2 text-sm text-destructive">
                 <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
                 {error}
               </p>
-              <Button
-                type="button"
-                variant="secondary"
-                className="min-h-10"
-                onClick={loadPreview}
-              >
+              <Button type="button" variant="secondary" onClick={loadPreview}>
                 <RefreshCw className="size-4" aria-hidden="true" />
                 Retry
               </Button>
             </div>
           )}
           {preview && (
-            <div className="space-y-3">
+            <div className="space-y-4">
               <p className="text-sm leading-relaxed">{message}</p>
               {preview.botsOverLimit > 0 && (
                 <p className="flex items-start gap-2 rounded-lg border border-warning/25 bg-warning-bg p-3 text-sm text-warning-foreground">
@@ -212,16 +204,19 @@ export default function PlanChangeDialog({
         </div>
 
         <DialogFooter>
-          <Button type="button" variant="secondary" className="min-h-10" onClick={onClose}>
+          <Button type="button" variant="secondary" onClick={onClose}>
             Go back
           </Button>
           <Button
+            loadingLabel="Updating…"
+            loading={pending || submitting}
             type="button"
-            className="min-h-10"
             disabled={!preview || Boolean(error) || pending || submitting}
             onClick={confirm}
           >
-            {informational || preview?.action === "unchanged" ? "Got it" : pending ? "Updating…" : confirmLabel(preview?.action, plan?.name)}
+            {informational || preview?.action === "unchanged"
+              ? "Got it"
+              : confirmLabel(preview?.action, plan?.name)}
           </Button>
         </DialogFooter>
       </DialogContent>

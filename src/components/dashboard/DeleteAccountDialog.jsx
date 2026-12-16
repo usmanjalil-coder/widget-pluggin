@@ -1,5 +1,6 @@
 "use client";
 
+import styles from "@/components/dashboard/PanelStyles.module.css";
 import { useState } from "react";
 import { Button, Input, Label } from "@/components/ui";
 import {
@@ -58,13 +59,13 @@ export default function DeleteAccountDialog({ open, email, onOpenChange, onDelet
         if (!next) close();
       }}
     >
-      <DialogContent>
+      <DialogContent className={`${styles.surface} ${styles.overviewScale}`}>
         <DialogHeader>
           <DialogTitle>Delete account?</DialogTitle>
           <DialogDescription>{NOTICE}</DialogDescription>
         </DialogHeader>
         <form className="space-y-4" onSubmit={submit}>
-          <div className="space-y-2">
+          <div className="space-y-1.5">
             <Label htmlFor="delete-account-password">Current password</Label>
             <PasswordInput
               id="delete-account-password"
@@ -79,7 +80,7 @@ export default function DeleteAccountDialog({ open, email, onOpenChange, onDelet
               }}
             />
           </div>
-          <div className="space-y-2">
+          <div className="space-y-1.5">
             <Label htmlFor="delete-account-confirm">Type {email} to confirm</Label>
             <Input
               id="delete-account-confirm"
@@ -112,8 +113,14 @@ export default function DeleteAccountDialog({ open, email, onOpenChange, onDelet
             <Button type="button" variant="secondary" disabled={deleting} onClick={close}>
               Cancel
             </Button>
-            <Button type="submit" variant="destructive" disabled={!canSubmit}>
-              {deleting ? "Deleting…" : "Delete account"}
+            <Button
+              loadingLabel="Deleting…"
+              loading={deleting}
+              type="submit"
+              variant="destructive"
+              disabled={!canSubmit}
+            >
+              Delete account
             </Button>
           </DialogFooter>
         </form>

@@ -1,5 +1,7 @@
 "use client";
 
+import PanelLoading from "@/components/shared/PanelLoading";
+import styles from "@/components/dashboard/PanelStyles.module.css";
 import { useState } from "react";
 import Link from "next/link";
 import {
@@ -20,8 +22,6 @@ import { Badge, Button, Card, EmptyState, Input } from "@/components/ui";
 import PageHeader from "@/components/shared/PageHeader";
 import StatCard from "@/components/shared/StatCard";
 import { getErrorMessage, getFieldErrors } from "@/lib/api-errors";
-import useDelayedLoading from "./useDelayedLoading";
-import DelayedLoadingIndicator from "./DelayedLoadingIndicator";
 import StatusBadge from "@/components/bots/StatusBadge";
 import {
   Table,
@@ -79,7 +79,7 @@ function DocumentName({ item, Icon }) {
     <div className="min-w-0">
       <div className="flex items-center gap-2 font-medium">
         <Icon className="size-4 shrink-0 text-primary" />
-        <span className="min-w-0 truncate" title={item.name}>
+        <span className="min-w-0 wrap-anywhere" title={item.name}>
           {item.name}
         </span>
       </div>
@@ -88,7 +88,7 @@ function DocumentName({ item, Icon }) {
           href={url}
           target="_blank"
           rel="noopener noreferrer"
-          className="mt-1 block break-all text-xs text-primary underline-offset-2 hover:underline focus-visible:rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="mt-1 block wrap-anywhere text-xs text-primary underline-offset-2 hover:underline focus-visible:rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           {item.sourceUrl ?? item.name}
         </a>
@@ -134,7 +134,6 @@ export default function KnowledgeBasePanel({
   const [urlError, setUrlError] = useState("");
   const [fileError, setFileError] = useState("");
   const [deleteError, setDeleteError] = useState("");
-  const showLoading = useDelayedLoading(loading);
   const maxFileMb = planLimits?.maxFileSizeMb ?? DEFAULT_MAX_FILE_MB;
   const maxFileBytes = maxFileMb * BYTES_PER_MB;
   const crawlingOn = planLimits?.websiteCrawling ?? false;
@@ -180,12 +179,12 @@ export default function KnowledgeBasePanel({
   const actions = (compact = false) => (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button type="button" variant={compact ? "secondary" : "default"} size="sm">
+        <Button type="button" disabled={waiting} variant={compact ? "secondary" : "primary"}>
           <Plus className="size-4" />
           Add content
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end">
+      <DropdownMenuContent className={`${styles.surface} ${styles.overviewScale}`} align="end">
         <DropdownMenuItem onSelect={() => setDialog("url")}>
           <Globe />
           Website URL
@@ -198,56 +197,48 @@ export default function KnowledgeBasePanel({
     </DropdownMenu>
   );
 
-  if (loading)
-    return (
-      <Card className="flex min-h-72 items-center justify-center" aria-busy="true">
-        <DelayedLoadingIndicator visible={showLoading} />
-      </Card>
-    );
-  if (error)
-    return (
-      <Card>
-        <p className="text-destructive">{error}</p>
-        <Button className="mt-4" onClick={onReload}>
-          Retry
-        </Button>
-      </Card>
-    );
+  const waiting = loading || Boolean(error);
+  const retry = error ? onReload : undefined;
 
   return (
-    <div className="space-y-6">
+    <div className={`${styles.surface} ${styles.overviewScale} space-y-4`}>
       {!embedded && <PageHeader title="Knowledge Base" />}
-      {stats.sources > 0 && <>
+      {(waiting || stats.sources > 0) && <>
           <div className="flex flex-wrap items-center gap-2">
             <Button
+              loadingLabel="Refreshing..."
+              loading={!waiting && refreshing}
               type="button"
-              variant="outline"
-              size="sm"
-              disabled={refreshing}
+              variant="secondary"
+              disabled={waiting || refreshing}
               onClick={() => void onReload()}
             >
-              <RotateCw
-                className={refreshing ? "size-4 animate-spin motion-reduce:animate-none" : "size-4"}
-              />
-              {refreshing ? "Refreshing..." : "Refresh"}
+              <RotateCw aria-hidden="true" className="size-4" />
+              Refresh
             </Button>
             {actions()}
           </div>
 
       <div className="grid gap-4 sm:grid-cols-3">
         <StatCard
+          loading={loading}
+          onRetry={retry}
           label="Sources"
           value={stats.sources}
           icon={FileText}
           description="All content sources"
         />
         <StatCard
+          loading={loading}
+          onRetry={retry}
           label="Ready"
           value={stats.ready}
           icon={Globe}
           description="Available to answer from"
         />
         <StatCard
+          loading={loading}
+          onRetry={retry}
           label="Needs attention"
           value={stats.needs_attention}
           icon={AlertCircle}
@@ -255,12 +246,13 @@ export default function KnowledgeBasePanel({
         />
       </div>
       </>}
-      {stats.sources > 0 ? (
+      {waiting || stats.sources > 0 ? (
         <>
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="relative w-full sm:max-w-sm">
               <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
               <Input
+                disabled={waiting}
                 value={query}
                 onChange={(event) => onSearchChange(event.target.value)}
                 className="pl-9"
@@ -268,11 +260,11 @@ export default function KnowledgeBasePanel({
                 aria-label="Search sources"
               />
             </div>
-            <Select value={status} onValueChange={onStatusChange}>
-              <SelectTrigger className="w-full sm:w-40">
+            <Select disabled={waiting} value={status} onValueChange={onStatusChange}>
+              <SelectTrigger aria-label="Source status" className="w-full sm:w-40">
                 <SelectValue />
               </SelectTrigger>
-              <SelectContent>
+              <SelectContent className={styles.overviewScale}>
                 <SelectItem value="all">All statuses</SelectItem>
                 <SelectItem value="ready">Ready</SelectItem>
                 <SelectItem value="processing">Processing</SelectItem>
@@ -280,8 +272,8 @@ export default function KnowledgeBasePanel({
               </SelectContent>
             </Select>
           </div>
-          <Card className="p-0" aria-busy={refreshing}>
-            <div className="hidden overflow-x-auto md:block">
+          <Card className="min-w-0 overflow-hidden p-0 max-md:border-0 max-md:bg-transparent max-md:shadow-none" aria-busy={loading || refreshing}>
+            <div className="hidden min-w-0 md:block">
               <Table>
                 <TableHeader>
                   <TableRow>
@@ -301,7 +293,7 @@ export default function KnowledgeBasePanel({
                     const Icon = detail.icon;
                     return (
                       <TableRow key={item.id}>
-                        <TableCell className="max-w-72 lg:max-w-96">
+                        <TableCell className="min-w-44 max-w-72 whitespace-normal lg:max-w-96">
                           <DocumentName item={item} Icon={Icon} />
                         </TableCell>
                         <TableCell>
@@ -310,7 +302,7 @@ export default function KnowledgeBasePanel({
                         <TableCell>
                           {item.status === "processing" ? (
                             <Badge tone="info">
-                              <LoaderCircle className="size-3 animate-spin" />
+                              <LoaderCircle className="size-3 animate-spin motion-reduce:animate-none" />
                               Processing
                             </Badge>
                           ) : item.status === "failed" ? (
@@ -318,9 +310,14 @@ export default function KnowledgeBasePanel({
                               <Badge tone="danger">Failed</Badge>
                               <Tooltip>
                                 <TooltipTrigger asChild>
-                                  <button type="button" className="text-muted-foreground">
+                                  <Button
+                                    aria-label="Source processing error"
+                                    size="icon-sm"
+                                    variant="ghost"
+                                    type="button"
+                                  >
                                     <AlertCircle className="size-4" />
-                                  </button>
+                                  </Button>
                                 </TooltipTrigger>
                                 <TooltipContent>
                                   {item.error || "We could not read this source."}
@@ -340,13 +337,13 @@ export default function KnowledgeBasePanel({
                             <DropdownMenuTrigger asChild>
                               <Button
                                 variant="ghost"
-                                size="icon"
+                                size="icon-sm"
                                 aria-label={"Actions for " + item.name}
                               >
                                 <MoreHorizontal className="size-4" />
                               </Button>
                             </DropdownMenuTrigger>
-                            <DropdownMenuContent align="end">
+                            <DropdownMenuContent className={`${styles.surface} ${styles.overviewScale}`} align="end">
                               {item.type === "url" && (
                                 <DropdownMenuItem onSelect={() => void onUpdate(item.id, "resync")}>
                                   <RotateCw />
@@ -375,12 +372,12 @@ export default function KnowledgeBasePanel({
                 </TableBody>
               </Table>
             </div>
-            <div className="space-y-3 p-4 md:hidden">
+            <div className="space-y-4 md:hidden">
               {documents.map((item) => {
                 const detail = typeDetails[item.type];
                 const Icon = detail.icon;
                 return (
-                  <Card key={item.id} className="gap-3 p-4">
+                  <Card key={item.id} className="flex min-w-0 flex-col gap-4 p-4">
                     <div className="min-w-0">
                       <DocumentName item={item} Icon={Icon} />
                       <div className="min-w-0 pl-6">
@@ -389,10 +386,10 @@ export default function KnowledgeBasePanel({
                         </p>
                       </div>
                     </div>
-                    <div className="flex items-center justify-between">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
                       {item.status === "processing" ? (
                         <Badge tone="info">
-                          <LoaderCircle className="size-3 animate-spin" />
+                          <LoaderCircle className="size-3 animate-spin motion-reduce:animate-none" />
                           Processing
                         </Badge>
                       ) : item.status === "failed" ? (
@@ -419,7 +416,9 @@ export default function KnowledgeBasePanel({
                 );
               })}
             </div>
+            {waiting && <PanelLoading inline className="min-h-72" onRetry={retry} />}
           </Card>
+          {!waiting && <>
           <div
             className="flex flex-wrap items-center justify-between gap-3"
             aria-label="Source pagination"
@@ -431,7 +430,7 @@ export default function KnowledgeBasePanel({
             </p>
             <div className="flex flex-wrap items-center gap-2">
               <Button
-                variant="outline"
+                variant="secondary"
                 size="sm"
                 disabled={refreshing || !pagination || pagination.current_page <= 1}
                 onClick={() => onPageChange(pagination.current_page - 1)}
@@ -442,7 +441,7 @@ export default function KnowledgeBasePanel({
                 Page {pagination?.current_page ?? 1} of {pagination?.last_page ?? 1}
               </span>
               <Button
-                variant="outline"
+                variant="secondary"
                 size="sm"
                 disabled={
                   refreshing || !pagination || pagination.current_page >= pagination.last_page
@@ -454,11 +453,12 @@ export default function KnowledgeBasePanel({
             </div>
           </div>
           {!documents.length && (
-            <EmptyState title="No matching sources" body="Try another search or status filter." />
+            <EmptyState className={styles.empty} title="No matching sources" body="Try another search or status filter." />
           )}
+          </>}
         </>
       ) : (
-        <EmptyState
+        <EmptyState className={styles.empty}
           title="No knowledge added yet"
           body="Add a website or upload a file so your assistant can answer from real content."
           action={<div className="flex flex-wrap justify-center gap-2">{actions(true)}</div>}
@@ -477,7 +477,7 @@ export default function KnowledgeBasePanel({
           }
         }}
       >
-        <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto">
+        <DialogContent className={`${styles.surface} ${styles.overviewScale}`}>
           <DialogHeader>
             <DialogTitle>{dialog === "url" ? "Import website" : "Upload files"}</DialogTitle>
             <DialogDescription>
@@ -518,7 +518,7 @@ export default function KnowledgeBasePanel({
                     return (
                       <label
                         key={option.value}
-                        className={`flex gap-3 rounded-lg border p-3 ${selected ? "border-primary bg-primary/5" : "border-border"} ${disabled ? "cursor-not-allowed opacity-60" : "cursor-pointer"}`}
+                        className={`flex gap-3 rounded-lg border p-3 ${selected ? "border-primary bg-primary/5" : "border-border"} ${disabled ? "cursor-not-allowed bg-muted" : "cursor-pointer"}`}
                       >
                         <input
                           type="radio"
@@ -533,12 +533,9 @@ export default function KnowledgeBasePanel({
                           <span className="block text-sm font-medium">{option.title}</span>
                           <span className="text-xs text-muted-foreground">{option.description}</span>
                           {option.value === "site" && !crawlingOn && (
-                            <Link
-                              href="/dashboard/billing"
-                              className="mt-1 inline-block text-xs font-medium text-primary underline-offset-4 hover:underline"
-                            >
-                              Upgrade to crawl your website
-                            </Link>
+                            <Button asChild variant="link" className="mt-1">
+                              <Link href="/dashboard/billing">Upgrade to crawl your website</Link>
+                            </Button>
                           )}
                         </span>
                       </label>
@@ -572,9 +569,9 @@ export default function KnowledgeBasePanel({
             </form>
           )}
           {dialog === "file" && (
-            <div className="space-y-3">
+            <div className="space-y-4">
               <label
-                className={`flex cursor-pointer flex-col items-center rounded-lg border border-dashed p-8 text-center ${dragging ? "border-primary bg-primary/5" : "border-border bg-muted/30"}`}
+                className={`flex cursor-pointer flex-col items-center rounded-lg border p-5 focus-within:ring-2 focus-within:ring-ring text-center ${dragging ? "border-primary bg-primary/5" : "border-border bg-muted/30"}`}
                 onDragOver={(event) => {
                   event.preventDefault();
                   setDragging(true);
@@ -614,12 +611,11 @@ export default function KnowledgeBasePanel({
                   key={`${file.name}-${index}`}
                   className="flex items-center justify-between gap-2 rounded-lg border px-3 py-2 text-sm"
                 >
-                  <span className="min-w-0 truncate">
+                  <span className="min-w-0 wrap-anywhere">
                     {file.name} · {Math.ceil(file.size / 1024)} KB
                   </span>
                   <Button
                     type="button"
-                    size="sm"
                     variant="ghost"
                     onClick={() =>
                       setFiles((current) => current.filter((_, position) => position !== index))
@@ -651,6 +647,8 @@ export default function KnowledgeBasePanel({
               Cancel
             </Button>
             <Button
+              loadingLabel="Adding..."
+              loading={saving}
               type={dialog === "url" ? "submit" : "button"}
               form={dialog === "url" ? "import-url-form" : undefined}
               onClick={
@@ -698,7 +696,7 @@ export default function KnowledgeBasePanel({
               }
               disabled={saving || (dialog === "url" ? !url.trim() : !files.length)}
             >
-              {saving ? "Adding..." : dialog === "url" ? "Import" : "Upload files"}
+              {dialog === "url" ? "Import" : "Upload files"}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -712,7 +710,7 @@ export default function KnowledgeBasePanel({
           }
         }}
       >
-        <DialogContent>
+        <DialogContent className={`${styles.surface} ${styles.overviewScale}`}>
           <DialogHeader>
             <DialogTitle>Delete source?</DialogTitle>
             <DialogDescription>
@@ -732,6 +730,7 @@ export default function KnowledgeBasePanel({
               Cancel
             </Button>
             <Button
+              loading={saving}
               variant="destructive"
               disabled={saving || refreshing}
               onClick={async () => {

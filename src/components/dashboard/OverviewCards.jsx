@@ -1,278 +1,191 @@
-"use client";
-
-import { useQuery } from "@tanstack/react-query";
-import { listDocuments } from "@/lib/api/bots.api";
-import { listLeads } from "@/lib/api/leads.api";
 import Link from "next/link";
 import {
-  BarChart3,
+  ArrowRight,
   BookOpen,
-  Check,
+  CircleCheck,
   ChevronRight,
   Code2,
+  MessagesSquare,
   MessageSquare,
-  Sparkles,
-  Users,
+  SlidersHorizontal,
 } from "lucide-react";
-import { Badge, Button, Card } from "@/components/ui";
-import useDelayedLoading from "./useDelayedLoading";
-import DelayedLoadingIndicator from "./DelayedLoadingIndicator";
+import { Badge, Button, Card, EmptyState } from "@/components/ui";
+import MiniBarChart from "@/components/shared/MiniBarChart";
+import UsageRow from "@/components/shared/UsageRow";
+import PanelLoading from "@/components/shared/PanelLoading";
+import { age, metrics } from "./overview-data";
 
-const number = new Intl.NumberFormat("en-US");
-
-function cycleDate(period) {
-  if (!/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(period || "")) return null;
-  const [year, month, day] = period.split("-").map(Number);
-  const date = new Date(Date.UTC(year, month - 1, day));
-  if (date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) return null;
-  return new Intl.DateTimeFormat("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-    timeZone: "UTC",
-  }).format(date);
+function CardFeedback({ query, className = "flex-1" }) {
+  return <PanelLoading inline className={className} onRetry={query.isError ? query.refetch : undefined} />;
 }
 
-export function UsageCard({ billing, billingLoading, billingError, usagePercent }) {
-  const showLoading = useDelayedLoading(billingLoading);
-  const plan = billing?.currentPlan;
-  const conversations = plan?.features?.find((item) => item.key === "conversations");
-  const used = conversations?.used;
-  const limit = conversations?.value;
-  const hasCounts = typeof used === "number" && typeof limit === "number";
-  const percent = hasCounts
-    ? limit > 0
-      ? Math.min(100, Math.max(0, (used / limit) * 100))
-      : 100
-    : typeof usagePercent === "number"
-      ? Math.min(100, Math.max(0, usagePercent))
-      : null;
-  const reached = hasCounts ? used >= limit : percent >= 100;
-  const high = percent >= 80;
-  const start = cycleDate(billing?.period);
-
+function Action({ href, children }) {
   return (
-    <Card className="min-h-80 min-w-0 space-y-6" aria-busy={billingLoading}>
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h2 className="text-base font-semibold">Conversation usage</h2>
-          <p className="mt-1 text-[13px] text-muted-foreground">
-            {plan?.name ? `${plan.name} plan · This cycle · Across all bots` : "This cycle · Across all bots"}
-          </p>
-        </div>
-        {start && <span className="text-xs text-muted-foreground">Cycle started {start}</span>}
+    <Button asChild variant="link">
+      <Link href={href}>
+        {children}
+        <ArrowRight className="size-4" />
+      </Link>
+    </Button>
+  );
+}
+
+export function UsageCard({ plan, empty, pending }) {
+  const cycle =
+    plan.start && (empty || !plan.end)
+      ? "Cycle started " + plan.start
+      : plan.end && "Cycle resets " + plan.end;
+  return (
+    <Card aria-busy={pending?.isPending} className="flex min-h-[446px] min-w-0 gap-4 p-5">
+      <header>
+        <h2 className="font-semibold">Plan usage</h2>
+        <p className="min-h-5 text-[13px] text-muted-foreground">
+          {[plan.name, cycle].filter(Boolean).join(" · ")}
+        </p>
+      </header>
+      <div className="space-y-4">
+        {pending?.isError ? <CardFeedback query={pending} className="min-h-60" /> : pending ? metrics.map(({ key, label }) => (
+          <UsageRow key={key} label={label} loading />
+        )) : plan.rows.map(({ key, ...row }) => (
+          <UsageRow key={key} {...row} />
+        ))}
       </div>
-      {billingLoading ? (
-        <div className="flex min-h-48 items-center justify-center">
-          <DelayedLoadingIndicator visible={showLoading} />
-        </div>
-      ) : (
-        <>
-          <div className="space-y-2">
-            {hasCounts ? (
-              <>
-                <p className="text-2xl font-semibold tracking-tight tabular-nums sm:text-3xl">
-                  {number.format(used)}{" "}
-                  <span className="text-base font-normal text-muted-foreground">
-                    of {number.format(limit)} conversations
-                  </span>
-                </p>
-                <p className="text-[13px] text-muted-foreground">
-                  {number.format(Math.max(0, limit - used))} left this billing cycle
-                </p>
-              </>
-            ) : percent !== null ? (
-              <p className="text-2xl font-semibold tracking-tight tabular-nums">
-                {Math.round(percent)}%{" "}
-                <span className="text-base font-normal text-muted-foreground">
-                  of conversation allowance used
-                </span>
-              </p>
-            ) : (
-              <p className="text-sm text-muted-foreground">
-                {billingError
-                  ? "Usage details are temporarily unavailable."
-                  : "Usage details are not available yet."}
-              </p>
-            )}
-          </div>
-          {percent !== null && (
-            <div
-              role="progressbar"
-              aria-label="Conversation usage this billing cycle"
-              aria-valuemin={0}
-              aria-valuemax={hasCounts ? Math.max(1, limit) : 100}
-              aria-valuenow={hasCounts ? Math.min(used, Math.max(1, limit)) : percent}
-              aria-valuetext={
-                hasCounts
-                  ? `${number.format(used)} of ${number.format(limit)} conversations`
-                  : `${Math.round(percent)}% of conversation allowance used`
-              }
-              className="h-2.5 overflow-hidden rounded-full bg-primary/15 ring-1 ring-inset ring-primary/10"
-            >
-              <div
-                className={`h-full rounded-full transition-[width] motion-reduce:transition-none ${reached ? "bg-destructive" : high ? "bg-warning" : "bg-primary"}`}
-                style={{ width: `${percent}%` }}
-              />
-            </div>
-          )}
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            {high && (
-              <p
-                role="status"
-                className={`text-[13px] font-medium ${reached ? "text-destructive" : "text-warning-foreground"}`}
-              >
-                {reached ? "Limit reached" : "You're close to your limit"}
-              </p>
-            )}
-            {reached && <Button asChild><Link href="/dashboard/billing">Upgrade plan</Link></Button>}
-            <Button asChild variant="ghost" className="min-h-10 text-primary">
-              <Link href="/dashboard/billing">Manage plan <ChevronRight className="size-4" aria-hidden="true" /></Link>
-            </Button>
-          </div>
-        </>
-      )}
+      <div className="mt-auto border-t pt-3">
+        <Action href="/dashboard/billing">Manage plan</Action>
+      </div>
     </Card>
   );
 }
 
-const sourceFilters = { page: 1, per_page: 10, search: "", status: "all" };
-
-export function GetStartedChecklist({ botId, loading: dashboardLoading = false }) {
-  const sources = useQuery({
-    queryKey: ["documents", botId, sourceFilters],
-    queryFn: ({ signal }) => listDocuments(botId, sourceFilters, signal),
-    enabled: Boolean(botId),
-    staleTime: 60_000,
-    refetchOnWindowFocus: false,
-    retry: false,
-  });
-  const botTab = (tab) => botId
-    ? `/dashboard/bots/${encodeURIComponent(botId)}?tab=${tab}`
-    : "/dashboard/bots?create=1";
+export function GetStartedChecklist({ done, botPath }) {
+  const count = done.filter(Boolean).length;
   const steps = [
-    { label: "Add your content", href: "/dashboard/knowledge", done: sources.data?.stats?.sources > 0, icon: BookOpen },
-    { label: "Customize your bot", href: botTab("settings"), icon: Sparkles },
-    { label: "Add the snippet to your website", href: botTab("install"), icon: Code2 },
-    { label: "Send a test message", href: botTab("appearance"), icon: MessageSquare },
+    ["Add your content", BookOpen, "knowledge"],
+    ["Customize your bot", SlidersHorizontal, "appearance"],
+    ["Add the snippet", Code2, "install"],
+    ["Send a test message", MessagesSquare, "appearance"],
   ];
-  const tracked = steps.filter((step) => typeof step.done === "boolean");
-  const completed = tracked.filter((step) => step.done).length;
-  const loading = dashboardLoading || (Boolean(botId) && sources.isPending);
-  const showLoading = useDelayedLoading(loading);
-
-  if (completed === tracked.length && completed > 0 && !loading) {
-    return <LatestLeads botId={botId} />;
-  }
-
   return (
-    <Card className="min-h-80 min-w-0" aria-busy={loading}>
-      <h2 className="text-base font-semibold">Get started</h2>
-      {loading ? (
-        <div className="flex min-h-64 items-center justify-center">
-          <DelayedLoadingIndicator visible={showLoading} />
-        </div>
+    <Card className="min-h-[140px] space-y-4 p-5">
+      <header>
+        <h2 className="font-semibold">Get started</h2>
+        <p className="text-[13px] text-muted-foreground">
+          {count} of 4{" "}
+          {count ? "steps complete" : "done · Complete these steps to launch your chatbot"}
+        </p>
+      </header>
+      <ol className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+        {steps.map(([label, Icon, tab], index) => (
+          <li key={tab + label}>
+            <Link
+              href={botPath(tab)}
+              className="flex min-h-11 items-center gap-2 rounded-lg border px-3 text-[13px] font-medium hover:bg-muted"
+            >
+              {done[index] ? (
+                <CircleCheck className="size-4 shrink-0 text-success" aria-label="Completed" />
+              ) : (
+                <Icon className="size-4 shrink-0 text-muted-foreground" />
+              )}
+              <span className={done[index] ? "text-muted-foreground line-through" : ""}>
+                {label}
+              </span>
+              {!done[index] && (
+                <ChevronRight className="ml-auto size-4 shrink-0 text-muted-foreground" />
+              )}
+            </Link>
+          </li>
+        ))}
+      </ol>
+    </Card>
+  );
+}
+
+const chats = "/dashboard/conversations";
+
+export function LatestConversations({ items, botId, pending }) {
+  return (
+    <Card aria-busy={pending?.isPending} className="flex min-h-[370px] min-w-0 gap-2 p-5">
+      <header className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className="font-semibold">Latest conversations</h2>
+        <Action href={chats}>View all</Action>
+      </header>
+      {pending ? <CardFeedback query={pending} /> : items.length === 0 ? (
+        <EmptyState
+          className="my-auto border-0 bg-transparent p-4"
+          icon={MessageSquare}
+          title="No conversations yet"
+          body="Once your widget is installed or you send a test message, visitor chats and leads will appear here."
+        />
       ) : (
-        <>
-          <p className="mt-1 text-[13px] text-muted-foreground">
-            {sources.isError ? "Setup progress is unavailable." : `${completed} of 4 done`}
-          </p>
-          {!sources.isError && <progress aria-label="Setup progress" value={completed} max={4} className="mt-2 block h-1.5 w-full overflow-hidden rounded-full appearance-none [&::-webkit-progress-bar]:bg-muted [&::-webkit-progress-value]:bg-primary [&::-moz-progress-bar]:bg-primary" />}
-          <ul className="mt-5 divide-y">
-            {steps.map(({ label, href, done, icon: Icon }) => (
-              <li key={label}>
-                <Link
-                  href={href}
-                  className="group flex min-h-14 items-center gap-3 rounded-lg py-2 outline-none hover:text-primary focus-visible:ring-2 focus-visible:ring-ring"
-                >
-                  <span
-                    className={`flex size-8 shrink-0 items-center justify-center rounded-lg ${done ? "bg-success-bg text-success-foreground" : "bg-primary/10 text-primary"}`}
+        <ul className="divide-y">
+          {items
+            .filter(Boolean)
+            .slice(0, 5)
+            .map((item, index) => {
+              const id = item.public_id ?? item.id;
+              const title =
+                item.lead_name ||
+                item.lead?.name ||
+                item.title ||
+                item.first_message ||
+                item.preview;
+              const time = item.last_message_at ?? item.created_at ?? item.createdAt;
+              const context = [item.bot_name, item.page_url ?? item.url]
+                .filter(Boolean)
+                .join(" · ");
+              const link =
+                id && (!item.bot_id || String(item.bot_id) === String(botId))
+                  ? chats + "?conversation=" + encodeURIComponent(id)
+                  : chats;
+              if (!title && !context) return null;
+              return (
+                <li key={id ?? index}>
+                  <Link
+                    href={link}
+                    className="-mx-2 flex min-h-[59px] items-center gap-3 rounded-lg px-2 py-2 hover:bg-muted"
                   >
-                    {done ? (
-                      <Check className="size-4" aria-hidden="true" />
-                    ) : (
-                      <Icon className="size-4" aria-hidden="true" />
-                    )}
-                  </span>
-                  <span className="min-w-0 flex-1 text-sm font-medium">{label}</span>
-                  {done && <span className="text-xs text-success-foreground">Done</span>}
-                  <ChevronRight
-                    className="size-4 shrink-0 text-muted-foreground group-hover:text-primary"
-                    aria-hidden="true"
-                  />
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-2 text-sm font-medium">
+                        <span className="truncate">{title || context}</span>
+                        {(item.lead_name || item.lead || item.has_lead) && (
+                          <Badge tone="success" className="px-2 py-0">
+                            Lead
+                          </Badge>
+                        )}
+                      </div>
+                      {title && context && (
+                        <p className="truncate text-[13px] text-muted-foreground">{context}</p>
+                      )}
+                    </div>
+                    <time dateTime={time} className="text-xs text-muted-foreground">
+                      {age(time)}
+                    </time>
+                  </Link>
+                </li>
+              );
+            })}
+        </ul>
       )}
     </Card>
   );
 }
 
-function LatestLeads({ botId }) {
-  const leads = useQuery({
-    queryKey: ["leads", botId, 1, "", "all"],
-    queryFn: ({ signal }) => listLeads(botId, { page: 1, search: "", status: "all" }, signal),
-    staleTime: 60_000,
-    refetchOnWindowFocus: false,
-    retry: false,
-  });
-  const items = leads.data?.items.slice(0, 5) ?? [];
-  const showLoading = useDelayedLoading(leads.isPending);
+export function ActivityCard({ days, cap, pending }) {
+  const total = days.reduce((sum, day) => sum + day.count, 0);
   return (
-    <Card className="min-h-80 min-w-0" aria-busy={leads.isPending}>
-      <h2 className="text-base font-semibold">Latest leads</h2>
-      <p className="mt-1 text-[13px] text-muted-foreground">For your selected bot</p>
-      {leads.isPending ? <div className="flex min-h-56 items-center justify-center"><DelayedLoadingIndicator visible={showLoading} /></div> : leads.isError ? (
-        <p role="alert" className="my-4 text-sm text-destructive">Latest leads could not be loaded.</p>
-      ) : items.length ? (
-        <ul className="my-3 divide-y">
-          {items.map((lead) => (
-            <li key={lead.id} className="flex min-h-10 items-center gap-2 text-sm">
-              <span className="min-w-0 flex-1 truncate">{lead.name}</span>
-              <Badge tone={lead.status === "done" ? "success" : lead.status === "confirmed" ? "info" : "warning"} className="capitalize">{lead.status}</Badge>
-              <time dateTime={lead.createdAt} className="text-xs text-muted-foreground">{leadAge(lead.createdAt)}</time>
-            </li>
-          ))}
-        </ul>
-      ) : <p className="my-5 text-sm text-muted-foreground">Your first lead will appear here when a visitor shares their details.</p>}
-      <Link href="/dashboard/leads" className="text-sm font-medium text-primary hover:underline">View all leads</Link>
+    <Card aria-busy={pending?.isPending} className="flex min-h-[214px] gap-4 p-5">
+      <header className="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 className="font-semibold">Last 7 days</h2>
+          <p className="text-[13px] text-muted-foreground">Daily conversations across all bots</p>
+        </div>
+        <span
+          className={`text-[13px] font-medium tabular-nums ${cap ? "text-destructive" : "text-muted-foreground"}`}
+        >
+          {pending ? null : cap ? cap + " cap reached" : total.toLocaleString("en-US") + " total"}
+        </span>
+      </header>
+      {pending ? <CardFeedback query={pending} /> : <MiniBarChart points={days} label="Daily conversations" />}
     </Card>
   );
 }
-
-function leadAge(date) {
-  const minutes = Math.max(0, Math.floor((Date.now() - Date.parse(date)) / 60000));
-  if (minutes < 1) return "Just now";
-  if (minutes < 60) return `${minutes}m ago`;
-  if (minutes < 1440) return `${Math.floor(minutes / 60)}h ago`;
-  return `${Math.floor(minutes / 1440)}d ago`;
-}
-
-export const overviewMetrics = [
-  {
-    label: "Conversations",
-    key: "total_conversations",
-    icon: MessageSquare,
-    href: "/dashboard/conversations",
-    zero: "All time · Across all bots",
-    helper: "All time · Across all bots",
-  },
-  {
-    label: "Bots",
-    key: "total_bots",
-    icon: BarChart3,
-    href: "/dashboard/bots",
-    zero: "Create your first bot",
-    helper: "Ready to answer",
-  },
-  {
-    label: "Leads",
-    key: "total_leads",
-    icon: Users,
-    href: "/dashboard/leads",
-    zero: "No leads yet",
-    helper: "New contacts",
-  },
-];

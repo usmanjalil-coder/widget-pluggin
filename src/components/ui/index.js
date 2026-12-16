@@ -1,5 +1,5 @@
 ﻿"use client";
-import { Button as PrimitiveButton } from "./button";
+export { Button } from "./button";
 import { Card as PrimitiveCard, CardTitle, CardDescription } from "./card";
 import { Badge as PrimitiveBadge } from "./badge";
 import { Switch as PrimitiveSwitch } from "./switch";
@@ -10,14 +10,6 @@ export { Input } from "./input";
 export { Textarea } from "./textarea";
 export { Label } from "./label";
 export { Skeleton } from "./skeleton";
-export function Button({ variant = "primary", ...props }) {
-  return (
-    <PrimitiveButton
-      variant={variant === "primary" ? "default" : variant === "secondary" ? "outline" : variant}
-      {...props}
-    />
-  );
-}
 export function Select({ className, ...props }) {
   return <NativeSelect className={cn("w-full bg-card", className)} {...props} />;
 }
@@ -69,11 +61,11 @@ export function Switch({ checked, onChange, label, id, ...props }) {
     control
   );
 }
-export function EmptyState({ title, body, action }) {
+export function EmptyState({ title, body, action, icon: Icon = Inbox, className }) {
   return (
-    <div className="rounded-xl border border-dashed bg-muted/40 p-8 text-center">
+    <div className={cn("rounded-xl border border-dashed bg-muted/40 p-8 text-center", className)}>
       <span className="mx-auto mb-4 flex size-12 items-center justify-center rounded-xl border bg-card text-muted-foreground">
-        <Inbox className="size-5" />
+        <Icon className="size-5" />
       </span>
       <h3 className="text-base font-semibold">{title}</h3>
       {body && <p className="mx-auto mt-2 max-w-sm text-[13px] text-muted-foreground">{body}</p>}

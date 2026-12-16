@@ -1,9 +1,11 @@
 "use client";
 
+import styles from "@/components/dashboard/PanelStyles.module.css";
+import PanelLoading from "@/components/shared/PanelLoading";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, ContactRound, Copy, Loader2, Search } from "lucide-react";
-import { Badge, Button, Card, EmptyState, Input, Skeleton } from "@/components/ui";
+import { Badge, Button, Card, EmptyState, Input } from "@/components/ui";
 import {
   Select,
   SelectContent,
@@ -13,8 +15,6 @@ import {
 } from "@/components/ui/select";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { renderChatMessage } from "@/lib/render-chat-message";
-import useDelayedLoading from "./useDelayedLoading";
-import DelayedLoadingIndicator from "./DelayedLoadingIndicator";
 
 const relativeTime = (value, now) => {
   const minutes = Math.max(0, Math.floor((now - new Date(value).getTime()) / 60000));
@@ -49,7 +49,7 @@ function AssistantMessage({ text }) {
   return (
     <div
       ref={render}
-      className="[&_p:not(:last-child)]:mb-2 [&_strong]:font-semibold [&_em]:italic [&_a]:font-medium [&_a]:underline [&_ul]:mt-[7px] [&_ul]:mb-[3px] [&_ul]:list-disc [&_ul]:pl-[18px]"
+      className="[&_p:not(:last-child)]:mb-2 [&_strong]:font-semibold [&_em]:italic [&_a]:font-medium [&_a]:underline [&_ul]:mt-2 [&_ul]:mb-1 [&_ul]:list-disc [&_ul]:pl-4"
     />
   );
 }
@@ -62,74 +62,86 @@ function Transcript({
   onStatusChange,
   statusSaving,
 }) {
-  if (loading) return <Skeleton className="m-5 h-[440px] rounded-xl" />;
-  if (error) {
+  if (loading || error) return <PanelLoading inline className="h-full" onRetry={error ? onRetry : undefined} />;
+  if (!conversation) {
     return (
-      <div className="p-5">
-        <p className="text-sm text-destructive">{error}</p>
-        <Button className="mt-3" onClick={onRetry}>Retry</Button>
+      <div className="grid h-full place-items-center">
+        <EmptyState className={styles.insetEmpty} title="Select a conversation" />
       </div>
     );
   }
-  if (!conversation) return <EmptyState title="Select a conversation" />;
 
   return (
-    <div className="flex h-full min-h-0 flex-col">
-      <div className="shrink-0 border-b border-border p-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="min-w-0 flex-1 truncate font-semibold text-foreground" title={conversationTitle(conversation)}>
+    <div className="flex h-full min-h-0 flex-col overflow-y-auto">
+      <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b p-4">
+        <div className="min-w-0 flex-[1_1_13rem]">
+          <h2 className="min-w-24 flex-1 truncate text-[15px] font-semibold text-foreground" title={conversationTitle(conversation)}>
             {conversationTitle(conversation)}
           </h2>
-          <div className="flex items-center gap-2">
-            {conversation.status !== "resolved" && (
-              <Button type="button" size="sm" variant="secondary" disabled={statusSaving}
-                onClick={() => onStatusChange("resolved")}
-              >Mark as resolved</Button>
+          <p className="mt-1 text-xs text-muted-foreground" title={fullDateTime(conversation.createdAt)}>
+            Started {shortDateTime(conversation.createdAt)} ·{" "}
+            {conversation.messageUsage?.used ?? conversation.transcript?.length ?? 0} messages
+            {conversation.messageUsage?.reached && (
+              <span className="ml-2 font-medium text-destructive">· Message limit reached</span>
             )}
-            <Select value={conversation.status} onValueChange={onStatusChange} disabled={statusSaving}>
-              <SelectTrigger aria-label="Update conversation status" className="w-40">
-                <Badge tone={statusTone(conversation.status)}>
-                  {statusLabel[conversation.status] || "Open"}
-                </Badge>
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="open">Open</SelectItem>
-                <SelectItem value="needs_followup">Needs follow-up</SelectItem>
-                <SelectItem value="resolved">Resolved</SelectItem>
-              </SelectContent>
-            </Select>
+          </p>
+          <div className="mt-1 flex items-center gap-1 text-xs text-muted-foreground">
+            <span className="truncate" title={conversation.id}>ID: {conversation.id}</span>
+            <Button
+              size="icon"
+              variant="ghost"
+              type="button"
+              title="Copy conversation ID"
+              aria-label="Copy conversation ID"
+              onClick={() => navigator.clipboard?.writeText(conversation.id).catch(() => {})}
+            >
+              <Copy className="size-3.5" />
+            </Button>
           </div>
         </div>
-        <p className="mt-1 text-xs text-muted-foreground" title={fullDateTime(conversation.createdAt)}>
-          Started {shortDateTime(conversation.createdAt)} ·{" "}
-          {conversation.messageUsage?.used ?? conversation.transcript?.length ?? 0} messages
-          {conversation.messageUsage?.reached && (
-            <span className="ml-2 font-medium text-destructive">· Message limit reached</span>
+        <div className="flex flex-wrap items-center gap-2">
+          {conversation.status !== "resolved" && (
+            <Button
+              loading={statusSaving}
+              type="button"
+              variant="secondary"
+              disabled={statusSaving}
+              onClick={() => onStatusChange("resolved")}
+            >
+              Mark as resolved
+            </Button>
           )}
-        </p>
-        <div className="mt-1 flex items-center gap-1 text-xs text-muted-foreground">
-          <span className="truncate" title={conversation.id}>ID: {conversation.id}</span>
-          <button type="button" title="Copy conversation ID" aria-label="Copy conversation ID"
-            className="rounded p-1 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            onClick={() => navigator.clipboard?.writeText(conversation.id).catch(() => {})}
-          ><Copy className="size-3.5" /></button>
+          <Select value={conversation.status} onValueChange={onStatusChange} disabled={statusSaving}>
+            <SelectTrigger aria-label="Update conversation status" className="w-40">
+              <Badge tone={statusTone(conversation.status)}>
+                {statusLabel[conversation.status] || "Open"}
+              </Badge>
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="open">Open</SelectItem>
+              <SelectItem value="needs_followup">Needs follow-up</SelectItem>
+              <SelectItem value="resolved">Resolved</SelectItem>
+            </SelectContent>
+          </Select>
         </div>
       </div>
       {conversation.lead && (
-        <div className="shrink-0 border-b border-border p-3">
-          <div className="rounded-lg border border-border bg-muted/30 p-3 text-sm">
+        <div className="shrink-0 border-b bg-muted px-4 py-3">
+          <div className="text-[13px]">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="font-semibold text-foreground">{conversation.lead.name || "Lead captured"}</span>
-              <Link href="/dashboard/leads" className="text-xs font-medium text-primary underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">Open in Leads</Link>
+              <Button asChild variant="link">
+                <Link href="/dashboard/leads">Open in Leads</Link>
+              </Button>
             </div>
-            <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
+            <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-muted-foreground">
               {conversation.lead.phone && <a className="hover:text-primary hover:underline" href={`tel:${conversation.lead.phone}`}>{conversation.lead.phone}</a>}
               {conversation.lead.email && <a className="break-all hover:text-primary hover:underline" href={`mailto:${conversation.lead.email}`}>{conversation.lead.email}</a>}
             </div>
           </div>
         </div>
       )}
-      <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-4">
+      <div className="min-h-48 flex-1 space-y-3 overflow-y-auto bg-background p-4">
         {conversation.transcript?.map((message, index) => (
           <div key={`${conversation.id}-${index}`}>
             {(index === 0 || messageDay(message.time) !== messageDay(conversation.transcript[index - 1].time)) && (
@@ -139,10 +151,10 @@ function Transcript({
             )}
             <div className={`flex ${message.role === "user" ? "justify-end" : "justify-start"}`}>
               <div
-                className={`max-w-[85%] rounded-2xl px-4 py-3 text-sm leading-relaxed wrap-anywhere ${
+                className={`max-w-[85%] md:max-w-[78%] rounded-lg px-3.5 py-2.5 text-[13px] leading-[18px] wrap-anywhere ${
                   message.role === "user"
                     ? "bg-primary text-primary-foreground"
-                    : "bg-muted text-foreground"
+                    : "border bg-card text-foreground"
                 }`}
               >
                 {message.role === "assistant" ? <AssistantMessage text={message.text} /> : <p>{message.text}</p>}
@@ -169,6 +181,7 @@ export default function ConversationsPanel({
   onConversationStatusChange,
   statusSaving,
   loading,
+  waitingForBot,
   refreshing,
   error,
   onRetry,
@@ -190,8 +203,8 @@ export default function ConversationsPanel({
   const [mobileOpen, setMobileOpen] = useState(
     () => Boolean(selectedId && typeof window !== "undefined" && window.innerWidth < 768),
   );
+  const showLoader = botId ? loading : waitingForBot;
   const filtersActive = Boolean(query || status !== "all" || range !== "all");
-  const showLoading = useDelayedLoading(loading);
   useEffect(() => {
     const closeOnDesktop = () => {
       if (window.innerWidth >= 768) setMobileOpen(false);
@@ -200,23 +213,13 @@ export default function ConversationsPanel({
     return () => window.removeEventListener("resize", closeOnDesktop);
   }, []);
 
-  if (error) {
-    return (
-      <Card>
-        <p className="text-destructive">{error}</p>
-        <Button className="mt-4" onClick={onRetry}>
-          Retry
-        </Button>
-      </Card>
-    );
-  }
   return (
     <>
-      <div className="grid min-h-[min(680px,calc(100dvh-13rem))] min-w-0 gap-4 md:min-h-0 md:flex-1 md:grid-cols-[minmax(300px,36%)_minmax(0,1fr)] md:grid-rows-[minmax(0,1fr)]">
-        <Card className="flex min-h-0 min-w-0 flex-col overflow-hidden p-0">
+      <div className="grid min-h-[min(680px,calc(100dvh-13rem))] min-w-0 gap-4 md:min-h-0 md:flex-1 md:grid-cols-[minmax(17.5rem,5fr)_minmax(0,7fr)] md:grid-rows-[minmax(0,1fr)]">
+        <Card className="flex min-h-0 min-w-0 flex-col gap-0 overflow-hidden rounded-lg p-0 shadow-none">
           <div className="border-b border-border p-3">
-            <div className="flex flex-wrap gap-2">
-            <div className="relative min-w-[150px] flex-1">
+            <div className="grid gap-2">
+            <div className="relative min-w-0">
               <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
               <Input
                 aria-label="Search conversations"
@@ -227,9 +230,9 @@ export default function ConversationsPanel({
                 className="pl-9"
               />
             </div>
-            <div className="flex gap-2">
+            <div className="grid grid-cols-2 gap-2">
               <Select value={status} onValueChange={onStatusChange} disabled={loading}>
-                <SelectTrigger aria-label="Filter by status" className="w-[132px]">
+                <SelectTrigger aria-label="Filter by status" className="w-full min-w-0">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -240,7 +243,7 @@ export default function ConversationsPanel({
                 </SelectContent>
               </Select>
               <Select value={range} onValueChange={onRangeChange} disabled={loading}>
-                <SelectTrigger aria-label="Filter by date" className="w-[112px]">
+                <SelectTrigger aria-label="Filter by date" className="w-full min-w-0">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -252,37 +255,41 @@ export default function ConversationsPanel({
             </div>
             </div>
             {filtersActive && (
-              <button type="button" onClick={onClearFilters} disabled={loading}
-                className="mt-2 text-xs text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              >Clear filters</button>
+              <Button
+                variant="link"
+                type="button"
+                onClick={onClearFilters}
+                disabled={loading}
+                className="mt-2"
+              >
+                Clear filters
+              </Button>
             )}
             {refreshing && (
               <span
                 role="status"
                 className="inline-flex items-center gap-1.5 text-xs text-muted-foreground"
               >
-                <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
+                <Loader2 className="size-3.5 animate-spin motion-reduce:animate-none" aria-hidden="true" />
                 Updating…
               </span>
             )}
           </div>
           <div
             className="flex min-h-0 flex-1 flex-col overflow-y-auto"
-            aria-busy={loading}
+            aria-busy={showLoader}
           >
-            {loading ? (
-              <div className="flex flex-1 items-center justify-center">
-                <DelayedLoadingIndicator visible={showLoading} />
-              </div>
+            {showLoader || error ? (
+              <PanelLoading inline className="flex-1" onRetry={error ? onRetry : undefined} />
             ) : conversations.length ? conversations.map((item) => (
-              <button
+              <Button variant="ghost"
                 key={item.id}
                 type="button"
                 onClick={() => {
                   onSelect(item.id);
                   if (window.matchMedia("(max-width: 767px)").matches) setMobileOpen(true);
                 }}
-                className={`block w-full p-4 text-left transition-colors hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${selectedId === item.id ? "bg-primary/10 shadow-[inset_3px_0_0_var(--primary)] hover:bg-primary/15" : ""}`}
+                className={`block w-full border-0! border-b! border-border! py-3! text-left font-normal! ${selectedId === item.id ? "bg-accent shadow-[inset_3px_0_0_var(--primary)]" : ""}`}
               >
                 <div className="flex items-center justify-between gap-2">
                   <span className="min-w-0 truncate text-sm font-semibold text-foreground">
@@ -292,8 +299,8 @@ export default function ConversationsPanel({
                     {relativeTime(item.createdAt, now)}
                   </span>
                 </div>
-                <p className="mt-1 truncate text-sm text-muted-foreground">{item.preview}</p>
-                <div className="mt-2 flex items-center gap-2">
+                <p className="mt-1 truncate text-[13px] text-muted-foreground">{item.preview}</p>
+                <div className="mt-2 flex flex-wrap items-center gap-2">
                   <Badge tone={statusTone(item.status)}>
                     {statusLabel[item.status] || "Open"}
                   </Badge>
@@ -308,38 +315,46 @@ export default function ConversationsPanel({
                       : `${item.messageUsage?.used ?? 0}/${item.messageUsage?.limit ?? "—"} messages`}
                   </span>
                 </div>
-              </button>
+              </Button>
             )) : filtersActive || page > 1 ? (
               <div className="flex flex-1 items-center justify-center p-4">
                 <EmptyState
+                  className={styles.insetEmpty}
                   title="No conversations match your filters"
-                  action={<Button variant="outline" onClick={onClearFilters}>Clear filters</Button>}
+                  action={<Button variant="secondary" onClick={onClearFilters}>
+                    Clear filters
+                  </Button>}
                 />
               </div>
             ) : (
               <div className="flex flex-1 items-center justify-center p-4">
                 <EmptyState
+                  className={styles.insetEmpty}
                   title="No conversations yet"
                   body="Conversations will appear here once visitors chat with your bot."
-                  action={<Button asChild><Link href={`/dashboard/bots/${botId}?tab=install`}>Open Install tab</Link></Button>}
+                  action={botId && (
+                    <Button asChild>
+                      <Link href={`/dashboard/bots/${botId}?tab=install`}>Open Install tab</Link>
+                    </Button>
+                  )}
                 />
               </div>
             )}
           </div>
-          <div className="flex items-center justify-between border-t border-border px-4 py-3 text-sm">
-            <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => onPageChange(page - 1)}>
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t px-4 py-3 text-[13px]">
+            <Button variant="secondary" disabled={page <= 1} onClick={() => onPageChange(page - 1)}>
               Previous
             </Button>
             <span className="text-muted-foreground">Page {page}</span>
-            <Button variant="outline" size="sm" disabled={!nextPage} onClick={() => onPageChange(nextPage)}>
+            <Button variant="secondary" disabled={!nextPage} onClick={() => onPageChange(nextPage)}>
               Next
             </Button>
           </div>
         </Card>
-        <Card className="hidden min-h-0 min-w-0 overflow-hidden p-0 md:block">
+        <Card className="hidden min-h-0 min-w-0 overflow-hidden rounded-lg p-0 shadow-none md:block">
           <Transcript
             conversation={loading ? null : conversation}
-            loading={loading ? false : detailLoading}
+            loading={showLoader || Boolean(botId && detailLoading)}
             error={detailError}
             onRetry={onDetailRetry}
             onStatusChange={onConversationStatusChange}
@@ -350,7 +365,7 @@ export default function ConversationsPanel({
       <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
         <SheetContent
           side="right"
-          className="w-full max-w-none gap-0 p-0 sm:max-w-none md:hidden"
+          className={`${styles.surface} ${styles.collection} w-full max-w-none gap-0 motion-reduce:animate-none p-0 sm:max-w-none md:hidden`}
           showCloseButton={false}
         >
           <SheetHeader className="sr-only">
@@ -362,7 +377,7 @@ export default function ConversationsPanel({
           <div className="min-h-0 flex-1">
             <Transcript
               conversation={loading ? null : conversation}
-              loading={loading ? false : detailLoading}
+              loading={showLoader || Boolean(botId && detailLoading)}
               error={detailError}
               onRetry={onDetailRetry}
               onStatusChange={onConversationStatusChange}

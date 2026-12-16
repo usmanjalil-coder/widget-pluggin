@@ -1,13 +1,13 @@
 "use client";
 
+import styles from "@/components/dashboard/PanelStyles.module.css";
+import PanelLoading from "@/components/shared/PanelLoading";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Bell, KeyRound, Shield, Trash2, UserRound } from "lucide-react";
 import { toast } from "sonner";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button, Card, EmptyState, Input, Label, Switch } from "@/components/ui";
-import useDelayedLoading from "./useDelayedLoading";
-import DelayedLoadingIndicator from "./DelayedLoadingIndicator";
 import { forgotPassword } from "@/lib/api/auth.api";
 import { getErrorMessage, getFieldErrors } from "@/lib/api-errors";
 import PasswordInput from "@/components/shared/PasswordInput";
@@ -29,7 +29,7 @@ function SettingsNav({ active, onChange }) {
   return (
     <nav
       aria-label="Settings sections"
-      className="flex min-w-0 gap-2 overflow-x-auto pb-2 md:flex-col md:self-start md:overflow-visible md:pb-0"
+      className="flex min-w-0 gap-1 overflow-x-auto lg:col-span-3 lg:flex-col lg:overflow-visible"
     >
       {sections.map(({ key, label, icon: Icon }) => (
         <a
@@ -41,9 +41,9 @@ function SettingsNav({ active, onChange }) {
             window.history.pushState(null, "", `#${key}`);
             onChange(key);
           }}
-          className={`flex shrink-0 items-center gap-2 rounded-full px-4 py-2.5 text-sm font-medium transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:rounded-lg ${active === key ? "bg-primary/10 text-primary" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}
+          className={`${styles.accountLink} flex min-h-11 shrink-0 items-center gap-2.5 rounded-md border border-transparent px-3 text-[13px] leading-[18px] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring motion-safe:transition-colors lg:min-h-9`}
         >
-          <Icon className="size-4 shrink-0" aria-hidden="true" />
+          <Icon className="size-[18px] shrink-0" aria-hidden="true" />
           {label}
         </a>
       ))}
@@ -91,6 +91,7 @@ export default function AccountSettingsPanel({
   planName,
   planKey,
   planLoading,
+  onPlanRetry,
   loading,
   error,
   onRetry,
@@ -109,7 +110,6 @@ export default function AccountSettingsPanel({
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState("");
   const [saveFieldErrors, setSaveFieldErrors] = useState({});
-  const showLoading = useDelayedLoading(loading);
 
   useEffect(() => {
     const syncHash = () => {
@@ -126,6 +126,10 @@ export default function AccountSettingsPanel({
   }, []);
 
   const data = draft || account;
+  const waiting = !data && (loading || Boolean(error));
+  const feedback = (height) => (
+    <PanelLoading inline className={height} onRetry={error ? onRetry : undefined} />
+  );
   const dirty = Boolean(
     draft && JSON.stringify(editable(draft)) !== JSON.stringify(editable(account)),
   );
@@ -209,61 +213,47 @@ export default function AccountSettingsPanel({
   };
 
   return (
-    <div className={`space-y-6 ${editableSection ? "pb-24" : ""}`}>
+    <div className={`${styles.surface} ${styles.account} mx-auto -mt-3 max-w-[1000px] space-y-5 ${editableSection ? "pb-24" : ""}`}>
       <PageHeader
         title="Settings"
         description="Manage your account and notification preferences."
       />
-      {loading ? (
-        <div className="grid min-w-0 gap-6 md:grid-cols-[12rem_minmax(0,1fr)]">
-          <SettingsNav active={active} onChange={setActive} />
-          <Card className="flex min-h-96 items-center justify-center" aria-busy="true">
-            <DelayedLoadingIndicator visible={showLoading} />
-          </Card>
-        </div>
-      ) : error ? (
-        <Card>
-          <p role="alert" className="text-destructive">
-            {error}
-          </p>
-          <Button className="mt-4" onClick={onRetry}>
-            Retry
-          </Button>
-        </Card>
-      ) : !data ? (
-        <EmptyState title="Account unavailable" body="Please retry loading your account." />
+      {!data && !loading && !error ? (
+        <EmptyState className={styles.empty} title="Account unavailable" body="Please retry loading your account." />
       ) : (
-        <div className="grid min-w-0 gap-6 md:grid-cols-[12rem_minmax(0,1fr)]">
+        <div className="grid min-w-0 items-start gap-4 lg:grid-cols-12 lg:gap-5">
           <SettingsNav active={active} onChange={setActive} />
-          <div className="min-w-0">
+          <div className="min-w-0 lg:col-span-9">
             {active === "profile" && (
               <section aria-label="Profile" className="space-y-4">
                 <Card title="Profile" subtitle="Your personal details and account email.">
-                  <div className="space-y-6">
-                    <div className="flex flex-wrap items-center gap-4">
-                      <Avatar className="size-20">
-                        <AvatarFallback className="bg-primary/10 text-2xl text-primary">
+                  <div className="space-y-5">
+                    {waiting ? feedback("min-h-11") : (
+                    <div className="flex items-center gap-3">
+                      <Avatar className="size-11">
+                        <AvatarFallback className="bg-sidebar-accent text-[15px] font-semibold text-sidebar-accent-foreground">
                           {initials(data.name)}
                         </AvatarFallback>
                       </Avatar>
                       <div className="min-w-0">
-                        <p className="break-words font-semibold">{data.name}</p>
+                        <p className="break-words text-sm font-semibold">{data.name}</p>
                         {memberSince && (
-                          <p className="mt-1 text-sm text-muted-foreground">
+                          <p className="text-xs text-muted-foreground">
                             Member since {memberSince}
                           </p>
                         )}
                       </div>
                     </div>
-                    <div className="grid gap-5 sm:grid-cols-2">
-                      <div className="space-y-2">
+                    )}
+                    <div className="grid gap-4 sm:grid-cols-2">
+                      <div className="space-y-1.5">
                         <Label htmlFor="account-name">Name</Label>
                         <Input
                           id="account-name"
                           autoComplete="name"
                           maxLength={80}
-                          value={data.name}
-                          disabled={saving}
+                          value={data?.name ?? ""}
+                          disabled={waiting || saving}
                           aria-invalid={Boolean(saveFieldErrors.name)}
                           aria-describedby={saveFieldErrors.name ? "account-name-error" : undefined}
                           onChange={(event) => update({ name: event.target.value })}
@@ -274,22 +264,23 @@ export default function AccountSettingsPanel({
                           </p>
                         )}
                       </div>
-                      <div className="space-y-2">
+                      <div className="space-y-1.5">
                         <Label htmlFor="account-email">Email</Label>
                         <Input
                           id="account-email"
                           type="email"
                           autoComplete="email"
                           maxLength={254}
-                          value={data.email}
+                          value={data?.email ?? ""}
+                          disabled={waiting}
                           readOnly
                           aria-readonly="true"
                           aria-describedby="email-help"
-                          className="bg-muted/40 text-muted-foreground"
+                          className="cursor-not-allowed text-muted-foreground"
                         />
                         <p
                           id="email-help"
-                          className="text-xs leading-relaxed text-muted-foreground"
+                          className="text-xs text-muted-foreground"
                         >
                           To change your email, contact{" "}
                           <a
@@ -302,28 +293,25 @@ export default function AccountSettingsPanel({
                         </p>
                       </div>
                     </div>
-                    <div className="flex min-h-10 flex-wrap items-center justify-between gap-3 border-t pt-5">
-                      {planLoading ? (
-                        <p className="text-sm text-muted-foreground">
-                          Plan: <span className="font-medium text-foreground">—</span>
-                        </p>
+                    <div className="flex flex-wrap items-center justify-between gap-4 border-t pt-4">
+                      {planLoading || onPlanRetry ? (
+                        <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                          Plan: <PanelLoading inline onRetry={onPlanRetry} label="Plan" className="min-w-10" />
+                        </div>
                       ) : (
-                        <p className="text-sm text-muted-foreground">
+                        <p className="text-[13px] text-muted-foreground">
                           {planName ? (
                             <>
-                              Plan: <span className="font-medium text-foreground">{planName}</span>
+                              Plan: <span className="ml-1 text-sm font-semibold text-foreground">{planName}</span>
                             </>
                           ) : (
                             "Plan details unavailable"
                           )}
                         </p>
                       )}
-                      <Link
-                        href="/dashboard/billing"
-                        className="text-sm font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                      >
-                        Manage plan
-                      </Link>
+                      <Button asChild variant="link">
+                        <Link href="/dashboard/billing">Manage plan</Link>
+                      </Button>
                     </div>
                   </div>
                 </Card>
@@ -332,27 +320,38 @@ export default function AccountSettingsPanel({
             {active === "security" && (
               <section aria-label="Security">
                 <Card title="Password" subtitle="Keep your account secure with a unique password.">
-                  {account.has_password === false || needsSetup ? (
+                  {waiting ? feedback("min-h-80") : account.has_password === false || needsSetup ? (
                     <div className="space-y-3">
                       <p>You signed in with Google, so you don&apos;t have a password yet. Use Forgot password to set one.</p>
-                      <Button disabled={passwordSaving} onClick={async () => {
-                        setPasswordSaving(true);
-                        setPasswordSuccess("");
-                        setPasswordErrors({});
-                        try {
-                          await forgotPassword(account.email);
-                          setPasswordSuccess("Check your email for a password reset link.");
-                        } catch (sendError) {
-                          setPasswordErrors({
-                            form: getErrorMessage(sendError, "Could not send the email. Please try again."),
-                          });
-                        } finally { setPasswordSaving(false); }
-                      }}>Send password setup email</Button>
+                      <Button
+                        loading={passwordSaving}
+                        disabled={passwordSaving}
+                        onClick={async () => {
+                          setPasswordSaving(true);
+                          setPasswordSuccess("");
+                          setPasswordErrors({});
+                          try {
+                            await forgotPassword(account.email);
+                            setPasswordSuccess("Check your email for a password reset link.");
+                          } catch (sendError) {
+                            setPasswordErrors({
+                              form: getErrorMessage(
+                                sendError,
+                                "Could not send the email. Please try again.",
+                              ),
+                            });
+                          } finally {
+                            setPasswordSaving(false);
+                          }
+                        }}
+                      >
+                        Send password setup email
+                      </Button>
                       <p role="status">{passwordSuccess || passwordErrors.form}</p>
                     </div>
-                  ) : <form className="max-w-lg space-y-5" onSubmit={submitPassword}>
+                  ) : <form className="max-w-[440px] space-y-4" onSubmit={submitPassword}>
                     {["currentPassword", "newPassword", "confirmPassword"].map((key) => (
-                      <div key={key} className="space-y-2">
+                      <div key={key} className="space-y-1.5">
                         <Label htmlFor={key}>
                           {key === "currentPassword"
                             ? "Current password"
@@ -389,11 +388,11 @@ export default function AccountSettingsPanel({
                         )}
                         {key === "newPassword" && (
                           <>
-                            <p id="password-hint" className="text-xs text-muted-foreground">
+                            <p id="password-hint" className="text-xs text-pretty text-muted-foreground">
                               At least 8 characters, with uppercase and lowercase letters and a
                               number. Use a different password from your current one.
                             </p>
-                            <div className="min-h-6" aria-live="polite">
+                            <div className="empty:hidden" aria-live="polite">
                               {passwords.newPassword && (
                                 <div className="flex items-center gap-3">
                                   <div className="flex w-24 gap-1" aria-hidden="true">
@@ -404,7 +403,7 @@ export default function AccountSettingsPanel({
                                       />
                                     ))}
                                   </div>
-                                  <span className="text-xs text-muted-foreground">
+                                  <span className="text-[13px] text-muted-foreground">
                                     {strength.label}
                                   </span>
                                 </div>
@@ -415,7 +414,7 @@ export default function AccountSettingsPanel({
                         {key === "confirmPassword" &&
                           passwords.confirmPassword &&
                           passwords.newPassword !== passwords.confirmPassword && (
-                            <p className="text-xs text-destructive">New passwords do not match.</p>
+                            <p className="text-[13px] text-destructive">New passwords do not match.</p>
                           )}
                       </div>
                     ))}
@@ -429,32 +428,42 @@ export default function AccountSettingsPanel({
                         {passwordSuccess}
                       </p>
                     )}
-                    <Button type="submit" disabled={!passwordValid || passwordSaving}>
-                      {passwordSaving ? "Updating…" : "Update password"}
+                    <Button
+                      loadingLabel="Updating…"
+                      loading={passwordSaving}
+                      className="mt-1"
+                      type="submit"
+                      disabled={!passwordValid || passwordSaving}
+                    >
+                      Update password
                     </Button>
                   </form>}
                 </Card>
               </section>
             )}
             {active === "notifications" && (
-              <section aria-label="Notifications" className="space-y-4">
+              <section aria-label="Notifications">
                 <Card title="Email notifications" subtitle="Choose which updates you receive.">
+                  {waiting && error && feedback("min-h-10")}
                   <div className="divide-y divide-border">
                     {preferences.map(({ key, label, description }) => (
                       <div
                         key={key}
-                        className="flex items-center justify-between gap-4 py-5 first:pt-0 last:pb-0"
+                        className="flex items-center justify-between gap-5 py-4 first:pt-0"
                       >
-                        <div>
-                          <Label htmlFor={`notification-${key}`}>{label}</Label>
+                        <div className="min-w-0">
+                          <Label className="cursor-pointer font-medium" htmlFor={`notification-${key}`}>
+                            {label}
+                          </Label>
                           <p
                             id={`notification-${key}-help`}
-                            className="mt-1 text-sm text-muted-foreground"
+                            className="mt-0.5 text-[13px] leading-[18px] text-muted-foreground"
                           >
                             {description}
                           </p>
                         </div>
-                        <Switch
+                        {waiting ? (loading && <PanelLoading inline className="min-h-6 min-w-10" label={label} />) : <Switch
+                          className={styles.preferenceSwitch}
                           id={`notification-${key}`}
                           aria-label={label}
                           aria-describedby={`notification-${key}-help`}
@@ -463,38 +472,43 @@ export default function AccountSettingsPanel({
                           onChange={(value) =>
                             update({ notifications: { ...data.notifications, [key]: value } })
                           }
-                        />
+                        />}
                       </div>
                     ))}
                   </div>
+                  <div className="flex flex-col items-start gap-1 border-t pt-4 text-[13px] leading-[18px] sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+                    <p className="text-muted-foreground">
+                      Per-bot recipients are set in each bot&apos;s Settings.
+                    </p>
+                    <Button asChild variant="link">
+                      <Link href="/dashboard/bots">Open Bots</Link>
+                    </Button>
+                  </div>
                 </Card>
-                <p className="text-sm text-muted-foreground">
-                  Per-bot recipients are set in each bot&apos;s Settings.{" "}
-                  <Link
-                    href="/dashboard/bots"
-                    className="font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                  >
-                    Open Bots
-                  </Link>
-                </p>
               </section>
             )}
             {active === "api-keys" && (
-              <ApiKeysSection planKey={planKey} planLoading={planLoading} />
+              waiting || onPlanRetry ? (
+                <PanelLoading title="API keys" subtitle="Manage server-to-server keys for the direct chat API."
+                  className="min-h-72" onRetry={waiting ? (error ? onRetry : undefined) : onPlanRetry} />
+              ) : <ApiKeysSection planKey={planKey} planLoading={planLoading} />
             )}
             {active === "danger" && (
               <section aria-label="Danger zone">
-                <Card title="Danger zone">
-                  <div className="space-y-4 rounded-xl border border-destructive/30 p-5">
-                    <h2 className="text-base font-semibold">Delete account</h2>
-                    <p className="text-sm leading-relaxed text-muted-foreground">
+                <Card className="space-y-4 border-destructive/40">
+                  <div className="space-y-1">
+                    <h2 className="text-[15px] leading-[22px] font-semibold tracking-[-0.01em] text-destructive">
+                      Delete account
+                    </h2>
+                    <p className="text-[13px] leading-[18px] text-pretty text-muted-foreground">
                       Deleting your account cancels your subscription and permanently removes your
                       bots, knowledge sources, conversations and leads. This cannot be undone.
                     </p>
-                    <Button variant="destructive" onClick={() => setDeleteOpen(true)}>
-                      Delete account
-                    </Button>
                   </div>
+                  {waiting && feedback("min-h-12")}
+                  <Button disabled={waiting} variant="destructive" onClick={() => setDeleteOpen(true)}>
+                    Delete account
+                  </Button>
                   <DeleteAccountDialog
                     open={deleteOpen}
                     email={account?.email || ""}
@@ -512,7 +526,7 @@ export default function AccountSettingsPanel({
           </div>
         </div>
       )}
-      {editableSection && !error && (
+      {editableSection && (!error || data) && (
         <BotSaveBar
           dirty={dirty}
           saving={saving}

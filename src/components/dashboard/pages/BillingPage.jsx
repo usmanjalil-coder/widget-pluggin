@@ -1,5 +1,8 @@
 "use client";
 
+import styles from "@/components/dashboard/PanelStyles.module.css";
+import UsageRow from "@/components/shared/UsageRow";
+import PanelLoading, { LoadingValue } from "@/components/shared/PanelLoading";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AlertTriangle, ExternalLink, FileText } from "lucide-react";
 import { Suspense, useEffect, useState } from "react";
@@ -17,8 +20,6 @@ import dynamic from "next/dynamic";
 import UsageByBot from "../billing/UsageByBot";
 import PageHeader from "@/components/shared/PageHeader";
 import { PricingCards } from "@/components/marketing/PricingCards";
-import useDelayedLoading from "../useDelayedLoading";
-import DelayedLoadingIndicator from "../DelayedLoadingIndicator";
 import planFallback from "@/content/plan-fallback.json";
 import {
   cancelBillingPlan,
@@ -75,40 +76,33 @@ function UsageMeter({ item, onUpgrade, upgradeDisabled }) {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-end justify-between gap-2">
-        <div>
-          <p className="text-[13px] font-medium text-muted-foreground">
-            Conversations this billing cycle
-          </p>
-          <p className="mt-1 text-3xl font-semibold tracking-tight sm:text-4xl">
-            {number.format(item.used)}{" "}
-            <span className="text-lg font-normal text-muted-foreground">
-              of {number.format(item.value)} conversations
-            </span>
+      <UsageRow
+        label="Conversation usage this billing cycle"
+        used={item.used}
+        limit={item.value}
+        summary={`${number.format(item.used)} of ${number.format(item.value)} conversations`}
+      >
+        <div className="flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <p className="text-sm font-medium text-muted-foreground">
+              Conversations this billing cycle
+            </p>
+            <p className="mt-1 text-[28px] leading-[34px] font-semibold tracking-tight tabular-nums">
+              {number.format(item.used)}{" "}
+              <span className="text-sm font-normal text-muted-foreground">
+                of {number.format(item.value)} conversations
+              </span>
+            </p>
+          </div>
+          <p className="text-sm font-medium text-muted-foreground">
+            {number.format(Math.max(0, item.value - item.used))} left this cycle
           </p>
         </div>
-        <p className="text-sm font-medium text-muted-foreground">
-          {number.format(Math.max(0, item.value - item.used))} left this cycle
-        </p>
-      </div>
-      <div
-        role="progressbar"
-        aria-label="Conversation usage this billing cycle"
-        aria-valuemin={0}
-        aria-valuemax={item.value}
-        aria-valuenow={Math.min(item.used, item.value)}
-        aria-valuetext={`${number.format(item.used)} of ${number.format(item.value)} conversations`}
-        className="h-2.5 overflow-hidden rounded-full bg-primary/15 ring-1 ring-inset ring-primary/10"
-      >
-        <div
-          className={`h-full rounded-full transition-[width] motion-reduce:transition-none ${reached ? "bg-destructive" : high ? "bg-warning" : "bg-primary"}`}
-          style={{ width: `${percent}%` }}
-        />
-      </div>
+      </UsageRow>
       {high && (
         <div
           role="status"
-          className={`flex flex-wrap items-center justify-between gap-3 rounded-xl border p-4 text-sm ${reached ? "border-destructive/25 bg-destructive-bg text-destructive" : "border-warning/25 bg-warning-bg text-warning-foreground"}`}
+          className={`flex flex-wrap items-center justify-between gap-2 rounded-xl border px-4 py-3 text-sm ${reached ? "border-destructive/25 bg-destructive-bg text-destructive" : "border-warning/25 bg-warning-bg text-warning-foreground"}`}
         >
           <span className="flex items-start gap-2">
             <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
@@ -116,13 +110,7 @@ function UsageMeter({ item, onUpgrade, upgradeDisabled }) {
               ? "Limit reached. New visitors will see an unavailable message."
               : "You are approaching your conversation limit for this cycle."}
           </span>
-          <Button
-            type="button"
-            variant="secondary"
-            className="min-h-10"
-            onClick={onUpgrade}
-            disabled={upgradeDisabled}
-          >
+          <Button type="button" variant="secondary" onClick={onUpgrade} disabled={upgradeDisabled}>
             Upgrade
           </Button>
         </div>
@@ -150,7 +138,7 @@ function CurrentPlan({
   const planPrice = price(plan);
 
   return (
-    <Card className="min-w-0 space-y-6 border-l-4 border-l-primary bg-primary/5">
+    <Card className="min-w-0 space-y-4 p-5">
       <SubscriptionBanner
         plan={plan}
         onCancel={onCancel}
@@ -166,10 +154,10 @@ function CurrentPlan({
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="space-y-1">
           <div className="flex flex-wrap items-center gap-2">
-            <h2 className="text-2xl font-semibold tracking-tight">{plan.name}</h2>
+            <h2 className="text-base font-semibold">{plan.name}</h2>
           </div>
           {planPrice && (
-            <p className="pt-2 text-3xl font-semibold tracking-tight">
+            <p className="text-[28px] leading-[34px] font-semibold tracking-tight tabular-nums">
               {planPrice}
               <span className="ml-1 text-sm font-normal text-muted-foreground">
                 / {plan.billingInterval}
@@ -178,7 +166,7 @@ function CurrentPlan({
           )}
         </div>
         {periodLabel(period) && (
-          <span className="text-[13px] text-muted-foreground">{periodLabel(period)}</span>
+          <span className="text-xs text-muted-foreground">{periodLabel(period)}</span>
         )}
       </div>
 
@@ -188,15 +176,28 @@ function CurrentPlan({
         <p className="text-sm text-muted-foreground">Conversation usage is not available yet.</p>
       )}
 
-      <div className="grid gap-4 border-t pt-5 sm:grid-cols-3">
+      <div className="grid gap-4 border-t pt-4 sm:grid-cols-3">
         {bots && typeof bots.used === "number" && (
           <div>
-            <p className="text-[13px] text-muted-foreground">Bots</p>
-            <p className="mt-1 text-lg font-semibold">
-              {number.format(bots.used)} of {number.format(bots.value)}
-            </p>
+            <UsageRow
+              label="Bots"
+              used={bots.used}
+              limit={bots.value}
+              countLimit
+              summary={`${number.format(bots.used)} of ${number.format(bots.value)}`}
+            >
+              <div>
+                <p className="text-sm text-muted-foreground">Bots</p>
+                <p className="mt-1 text-[28px] leading-[34px] font-semibold tracking-tight tabular-nums">
+                  {number.format(bots.used)}{" "}
+                  <span className="text-sm font-normal text-muted-foreground">
+                    of {number.format(bots.value)}
+                  </span>
+                </p>
+              </div>
+            </UsageRow>
             {bots.used > bots.value && (
-              <p className="mt-2 text-[13px] font-medium text-destructive">
+              <p className="mt-2 text-xs font-medium text-destructive">
                 You have more bots than this plan allows.
               </p>
             )}
@@ -204,26 +205,20 @@ function CurrentPlan({
         )}
         {messages && (
           <div>
-            <p className="text-[13px] text-muted-foreground">Max messages per conversation</p>
-            <p className="mt-1 text-lg font-semibold">{number.format(messages.value)}</p>
+            <p className="text-sm text-muted-foreground">Max messages per conversation</p>
+            <p className="mt-1 text-[28px] leading-[34px] font-semibold tabular-nums">{number.format(messages.value)}</p>
           </div>
         )}
         {typeof branding?.value === "boolean" && (
           <div>
-            <p className="text-[13px] text-muted-foreground">Powered-by badge</p>
-            <p className="mt-1 text-lg font-semibold">{branding.value ? "Removed" : "Shown"}</p>
+            <p className="text-sm text-muted-foreground">Powered-by badge</p>
+            <p className="mt-1 text-base font-semibold tabular-nums">{branding.value ? "Removed" : "Shown"}</p>
           </div>
         )}
       </div>
       {plan.canManageSubscription && !plan.cancelAtPeriodEnd && plan.subscriptionStatus !== "canceled" && (
-        <div className="flex flex-wrap justify-end border-t pt-5">
-          <Button
-            type="button"
-            variant="secondary"
-            onClick={onCancel}
-            disabled={actionPending}
-            className="min-h-10 hover:border-destructive/30 hover:bg-destructive-bg hover:text-destructive focus-visible:border-destructive/30 focus-visible:text-destructive focus-visible:ring-destructive/20"
-          >
+        <div className="flex flex-wrap justify-end border-t pt-4">
+          <Button type="button" variant="secondary" onClick={onCancel} disabled={actionPending}>
             Cancel subscription
           </Button>
         </div>
@@ -232,56 +227,25 @@ function CurrentPlan({
   );
 }
 
-function CurrentPlanPlaceholder() {
+export function CurrentPlanLoading({ onRetry }) {
   return (
-    <Card className="min-w-0 space-y-6 border-l-4 border-l-primary bg-primary/5" aria-busy="true">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div className="space-y-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <h2 className="text-2xl font-semibold tracking-tight">Current plan</h2>
+    <Card aria-busy={!onRetry} className="min-h-[26rem] min-w-0 space-y-4 p-5 sm:min-h-80">
+      <h2 className="text-base font-semibold">Current plan</h2>
+      {onRetry ? <PanelLoading inline className="min-h-52" onRetry={onRetry} /> : (
+        <>
+          <div className="text-[28px] leading-[34px] font-semibold"><LoadingValue /></div>
+          <UsageRow loading label="Conversations this billing cycle" />
+          <div className="grid gap-4 border-t pt-4 sm:grid-cols-3">
+            <UsageRow loading label="Bots" />
+            {["Max messages per conversation", "Powered-by badge"].map((label) => (
+              <div key={label}>
+                <p className="text-sm text-muted-foreground">{label}</p>
+                <p className="mt-1 text-[28px] leading-[34px] font-semibold"><LoadingValue /></p>
+              </div>
+            ))}
           </div>
-          <p className="pt-2 text-3xl font-semibold tracking-tight">—</p>
-        </div>
-      </div>
-      <div className="space-y-4">
-        <div className="flex flex-wrap items-end justify-between gap-2">
-          <div>
-            <p className="text-[13px] font-medium text-muted-foreground">
-              Conversations this billing cycle
-            </p>
-            <p className="mt-1 text-3xl font-semibold tracking-tight sm:text-4xl">—</p>
-          </div>
-          <p className="text-sm font-medium text-muted-foreground">—</p>
-        </div>
-        <div
-          role="progressbar"
-          aria-label="Conversation usage this billing cycle"
-          aria-valuemin={0}
-          aria-valuemax={0}
-          aria-valuenow={0}
-          className="h-2.5 overflow-hidden rounded-full bg-primary/15 ring-1 ring-inset ring-primary/10"
-        >
-          <div className="h-full rounded-full bg-primary" style={{ width: "0%" }} />
-        </div>
-      </div>
-      <div className="grid gap-4 border-t pt-5 sm:grid-cols-3">
-        {["Bots", "Max messages per conversation", "Powered-by badge"].map((label) => (
-          <div key={label}>
-            <p className="text-[13px] text-muted-foreground">{label}</p>
-            <p className="mt-1 text-lg font-semibold">—</p>
-          </div>
-        ))}
-      </div>
-      <div className="flex flex-wrap justify-end border-t pt-5">
-        <Button
-          type="button"
-          variant="secondary"
-          disabled
-          className="min-h-10 hover:border-destructive/30 hover:bg-destructive-bg hover:text-destructive focus-visible:border-destructive/30 focus-visible:text-destructive focus-visible:ring-destructive/20"
-        >
-          Cancel subscription
-        </Button>
-      </div>
+        </>
+      )}
     </Card>
   );
 }
@@ -323,7 +287,6 @@ export default function BillingPage() {
     refetchOnWindowFocus: false,
     retry: false,
   });
-  const showInvoicesLoading = useDelayedLoading(invoicesQuery.isPending);
   const changePlan = useMutation({
     mutationFn: changeBillingPlan,
     onSuccess: async (result) => {
@@ -383,36 +346,18 @@ export default function BillingPage() {
     }
   };
 
-  if (query.isError) {
-    return (
-      <div className="mx-auto max-w-6xl space-y-8">
-        <PageHeader
-          title="Usage & Billing"
-          description="Your plan and conversation usage this billing cycle."
-        />
-        <EmptyState
-          title="Billing unavailable"
-          body={getErrorMessage(query.error, "Please try again.")}
-          action={
-            <Button type="button" onClick={() => query.refetch()} disabled={query.isFetching}>
-              {query.isFetching ? "Retrying..." : "Retry"}
-            </Button>
-          }
-        />
-      </div>
-    );
-  }
-
-  const loading = query.isPending;
+  const retry = !query.data && query.isError ? query.refetch : undefined;
+  const loading = query.isPending || Boolean(retry);
   const { currentPlan, availablePlans = [], period, usageByBot } = query.data || {};
   if (!loading && !currentPlan) {
     return (
-      <div className="mx-auto max-w-6xl space-y-8">
+      <div className={`${styles.surface} ${styles.overviewScale} space-y-4`}>
         <PageHeader
           title="Usage & Billing"
           description="Your plan and conversation usage this billing cycle."
         />
         <EmptyState
+          className={styles.empty}
           title="No plan details yet"
           body="Your billing information is not available right now."
         />
@@ -431,7 +376,7 @@ export default function BillingPage() {
   ) ?? [];
 
   return (
-    <div className="mx-auto max-w-6xl space-y-8">
+    <div className={`${styles.surface} ${styles.overviewScale} space-y-4`}>
       <PageHeader
         title="Usage & Billing"
         description="Your plan and conversation usage this billing cycle."
@@ -439,19 +384,20 @@ export default function BillingPage() {
           currentPlan ? (
             <div className="flex flex-wrap items-center gap-3">
               {query.isFetching && (
-                <span role="status" className="text-[13px] text-muted-foreground">
+                <span role="status" className="text-xs text-muted-foreground">
                   Refreshing...
                 </span>
               )}
               {currentPlan.hasBillingPortal && (
                 <Button
+                  loadingLabel="Opening..."
+                  loading={pendingAction === "portal"}
                   type="button"
                   variant="secondary"
-                  className="min-h-10"
                   onClick={manageBillingAccount}
                   disabled={pendingAction === "portal"}
                 >
-                  {pendingAction === "portal" ? "Opening..." : "Manage billing"}
+                  Manage billing
                   <ExternalLink className="size-4" aria-hidden="true" />
                 </Button>
               )}
@@ -510,32 +456,42 @@ export default function BillingPage() {
           )}
         </>
       ) : (
-        <CurrentPlanPlaceholder />
+        <CurrentPlanLoading onRetry={retry} />
       )}
 
-      <section aria-labelledby="plans-heading" className="space-y-4">
+      <section aria-labelledby="plans-heading" className={`${styles.plans} space-y-4`}>
         <div>
           <h2 id="plans-heading" className="text-base font-semibold">
             Plans
           </h2>
-          <p className="mt-1 text-[13px] text-muted-foreground">
+          <p className="mt-1 text-xs text-muted-foreground">
             Choose the plan that fits your visitors. Upgrades apply immediately; downgrades and
             switching to Free take effect at period end.
           </p>
         </div>
         {plans.length ? (
-          <PricingCards
-            mode="dashboard"
-            plans={plans}
-            currentPlan={currentPlan}
-            loading={loading}
-            onSelectPlan={(plan) =>
-              setSelectedPlan({ ...plan, trigger: document.activeElement })
-            }
-            pendingPlanKey={changePlan.isPending ? changePlan.variables : ""}
-          />
+          <div className={loading ? styles.planList : undefined} aria-busy={query.isPending}>
+            <PricingCards
+              mode="dashboard"
+              plans={plans}
+              currentPlan={currentPlan}
+              loading={loading}
+              onSelectPlan={(plan) =>
+                setSelectedPlan({ ...plan, trigger: document.activeElement })
+              }
+              pendingPlanKey={changePlan.isPending ? changePlan.variables : ""}
+            />
+            {loading && (
+              <div className="grid gap-4 lg:grid-cols-3">
+                {plans.map((plan) => (
+                  <PanelLoading key={plan.key} title={plan.name} onRetry={retry} className="min-h-0 p-5" />
+                ))}
+              </div>
+            )}
+          </div>
         ) : (
           <EmptyState
+            className={styles.empty}
             title="No plans available"
             body="Available plans will appear here when published."
           />
@@ -547,46 +503,43 @@ export default function BillingPage() {
           <h2 id="billing-heading" className="text-base font-semibold">
             Billing
           </h2>
-          <p className="mt-1 text-[13px] text-muted-foreground">
+          <p className="mt-1 text-xs text-muted-foreground">
             Manage payment details and view your payment history.
           </p>
         </div>
-        <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+        <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
           <PaymentMethodCard
             canManage={currentPlan?.canManageSubscription}
-            loading={loading}
+            loading={query.isPending}
+            onRetry={retry}
           />
           <Card className="min-w-0">
-            <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <FileText className="size-4 text-primary" aria-hidden="true" />
                 <h2 className="text-base font-semibold">Invoices</h2>
               </div>
               {currentPlan?.hasBillingPortal && (
                 <Button
+                  loadingLabel="Opening..."
+                  loading={pendingAction === "portal"}
                   type="button"
                   variant="ghost"
-                  size="sm"
                   onClick={manageBillingAccount}
                   disabled={pendingAction === "portal"}
                 >
-                  {pendingAction === "portal" ? "Opening..." : "View receipts in billing portal"}
+                  View receipts in billing portal
                   <ExternalLink className="size-3.5" aria-hidden="true" />
                 </Button>
               )}
             </div>
             {invoicesQuery.isPending ? (
-              <div className="flex min-h-24 items-center justify-center" aria-busy="true">
-                <DelayedLoadingIndicator visible={showInvoicesLoading} />
-              </div>
-            ) : invoicesQuery.isError ? (
-              <EmptyState
-                title="Invoices unavailable"
-                body="Please refresh the page to try again."
-              />
+              <PanelLoading inline className="min-h-40" />
+            ) : !invoicesQuery.data && invoicesQuery.isError ? (
+              <PanelLoading inline className="min-h-40" onRetry={invoicesQuery.refetch} />
             ) : paidInvoices.length ? (
               <div>
-                <ul id="billing-invoices" className="divide-y">
+                <ul id="billing-invoices" className="divide-y divide-border border-t pt-3">
                   {(showAllInvoices ? paidInvoices : paidInvoices.slice(0, 5)).map(
                     (invoice) => (
                       <InvoiceRow
@@ -615,7 +568,7 @@ export default function BillingPage() {
                   <Button
                     type="button"
                     variant="ghost"
-                    className="mt-3 min-h-10 w-full"
+                    className="mt-3 w-full"
                     aria-expanded={showAllInvoices}
                     aria-controls="billing-invoices"
                     onClick={() => setShowAllInvoices((value) => !value)}
@@ -625,7 +578,7 @@ export default function BillingPage() {
                 )}
               </div>
             ) : (
-              <EmptyState title="No invoices yet" body="Your invoices will appear here." />
+              <EmptyState className={styles.insetEmpty} title="No invoices yet" body="Your invoices will appear here." />
             )}
           </Card>
         </div>

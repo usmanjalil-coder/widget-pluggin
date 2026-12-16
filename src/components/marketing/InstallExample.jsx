@@ -30,12 +30,7 @@ export default function InstallExample() {
     <div className="flex h-full flex-col rounded-xl border border-border bg-muted/30 p-3">
       <div className="flex items-center justify-between gap-2">
         <span className="text-[11px] font-medium text-muted-foreground">index.html</span>
-        <Button
-          size="xs"
-          variant="outline"
-          onClick={() => void copy(snippet, { fallback: fallbackCopy })}
-          className="motion-reduce:transition-none"
-        >
+        <Button variant="secondary" onClick={() => void copy(snippet, { fallback: fallbackCopy })}>
           <span aria-live="polite">{status}</span>
         </Button>
       </div>

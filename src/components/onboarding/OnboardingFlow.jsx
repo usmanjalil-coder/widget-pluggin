@@ -1,11 +1,25 @@
 "use client";
 
+import { useQueryClient } from "@tanstack/react-query";
+import { AUTH_USER_QUERY_KEY } from "@/components/auth/AuthenticatedRoute";
+import { LAST_BOT_STORAGE_KEY } from "@/lib/auth-storage";
+import { invalidateBotsCache } from "@/lib/query-client";
+import PanelLoading from "@/components/shared/PanelLoading";
+import AppearancePreview from "@/components/dashboard/AppearancePreview";
+import {
+  Sheet,
+  SheetTrigger,
+  SheetContent,
+  SheetTitle,
+  SheetDescription,
+} from "@/components/ui/sheet";
+import styles from "./Onboarding.module.css";
 import ThemeToggle from "@/components/shared/ThemeToggle";
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { AlertCircle, ChevronLeft } from "lucide-react";
+import { ChevronLeft, ChevronRight, Eye } from "lucide-react";
 import { Button, Card } from "@/components/ui";
 import { getOnboarding } from "@/lib/api/onboarding.api";
 import { getErrorMessage } from "@/lib/api-errors";
@@ -23,27 +37,47 @@ import { validateStep } from "./validation";
 const STORAGE_KEY = "onboarding-draft";
 const DESCRIPTIONS = [
   "Tell us a little about the business your assistant will represent.",
-  "Give the assistant information it can use to answer accurately.",
+  "",
   "Adjust the name, greeting, placement, and color before you publish.",
   "Add one snippet to make your assistant available on your website.",
 ];
 
 export default function OnboardingFlow() {
   const router = useRouter();
+  const queryClient = useQueryClient();
+  const [errors, setErrors] = useState({});
+  const [desktop, setDesktop] = useState(false);
+  useEffect(() => {
+    const media = window.matchMedia("(min-width: 64rem)");
+    const sync = () => setDesktop(media.matches);
+    sync();
+    media.addEventListener("change", sync);
+    return () => media.removeEventListener("change", sync);
+  }, []);
   const [state, setState] = useState(INITIAL);
   const [loading, setLoading] = useState(true);
   const [loadFailed, setLoadFailed] = useState(false);
   const [error, setError] = useState("");
-  const [later, setLater] = useState(false);
   const [storageKey, setStorageKey] = useState("");
   const headingRef = useRef(null);
   const step = Math.min(Math.max(Number(state.step) || 0, 0), 4);
-  const update = useCallback((patch) => setState((current) => ({ ...current, ...patch })), []);
+  const update = useCallback((patch) => {
+    setState((current) => ({ ...current, ...patch }));
+    setErrors((current) => {
+      const remaining = { ...current };
+      for (const key of Object.keys(patch)) delete remaining[key];
+      return remaining;
+    });
+  }, []);
   const defaults = CONTENT[state.industry] || CONTENT.other;
   const assistant = state.botName || defaults[0];
   const greeting = state.greeting || defaults[1];
 
   useEffect(() => {
+    if (queryClient.getQueryData(AUTH_USER_QUERY_KEY)?.data?.onboarding?.completed) {
+      router.replace(getOnboardingNext(new URLSearchParams(window.location.search).get("next")));
+      return;
+    }
     let mounted = true;
     async function load() {
       try {
@@ -58,7 +92,23 @@ export default function OnboardingFlow() {
         try {
           stored = JSON.parse(window.localStorage.getItem(storageKey) || "{}");
         } catch {}
-        setState({ ...INITIAL, ...stored, botId: public_bot_id });
+        // Resume only editable draft fields. Older drafts may contain source data.
+        const draft = { ...INITIAL, botId: public_bot_id };
+        for (const key of [
+          "businessName",
+          "websiteUrl",
+          "purpose",
+          "industry",
+          "botName",
+          "greeting",
+          "position",
+          "primaryColor",
+          "step",
+          "snippetCopied",
+        ]) {
+          if (typeof stored?.[key] === typeof INITIAL[key]) draft[key] = stored[key];
+        }
+        setState(draft);
         setStorageKey(storageKey);
       } catch (loadError) {
         if (mounted) {
@@ -73,14 +123,21 @@ export default function OnboardingFlow() {
     return () => {
       mounted = false;
     };
-  }, []);
+  }, [queryClient, router]);
 
   useEffect(() => {
-    if (!loading && storageKey) window.localStorage.setItem(storageKey, JSON.stringify(state));
+    if (loading || !storageKey) return;
+    try {
+      window.localStorage.setItem(storageKey, JSON.stringify(state));
+    } catch {
+      // The in-memory draft remains usable with browser storage disabled.
+    }
   }, [loading, state, storageKey]);
   useEffect(() => {
-    headingRef.current?.focus();
-  }, [step]);
+    if (loading) return;
+    headingRef.current?.focus({ preventScroll: true });
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }, [step, loading]);
 
   const config = useMemo(
     () => ({
@@ -106,34 +163,72 @@ export default function OnboardingFlow() {
   );
 
   const validationError = validateStep(step, state, assistant);
-  const stepValid = !validationError;
-
-  const next = useCallback(() => {
+  function next(event) {
+    event.preventDefault();
     if (validationError) {
-      setError(validationError);
+      const key =
+        step === 0
+          ? state.businessName.trim()
+            ? "websiteUrl"
+            : "businessName"
+          : assistant.trim()
+            ? "primaryColor"
+            : "botName";
+      setErrors({ [key]: validationError });
+      const ids = {
+        businessName: "business-name",
+        websiteUrl: "website-url",
+        botName: "assistant-name",
+        primaryColor: "primary-color",
+      };
+      document.getElementById(ids[key])?.focus();
       return;
     }
-    setError("");
-    update({ step: Math.min(step + 1, 4) });
-  }, [step, update, validationError]);
+    update({ step: step + 1 });
+  }
 
-  const back = useCallback(() => {
-    setError("");
-    update({ step: Math.max(0, step - 1) });
-  }, [step, update]);
+  function showErrors(fields) {
+    const business = ["businessName", "websiteUrl", "industry", "purpose"];
+    const appearance = ["botName", "greeting", "position", "primaryColor"];
+    const target = business.some((key) => fields[key])
+      ? 0
+      : appearance.some((key) => fields[key])
+        ? 2
+        : null;
+    if (target === null) return false;
+    setErrors(fields);
+    update({ step: target });
+    return true;
+  }
 
-  const continueAfterOnboarding = useCallback(() => {
-    const next = new URLSearchParams(window.location.search).get("next");
-    router.push(getOnboardingNext(next));
-  }, [router]);
-
-  const skip = useCallback(() => {
-    if (storageKey) window.localStorage.setItem(`${storageKey}:skipped`, "true");
-    continueAfterOnboarding();
-  }, [continueAfterOnboarding, storageKey]);
+  function leave(completed) {
+    try {
+      window.localStorage.setItem(LAST_BOT_STORAGE_KEY, state.botId);
+      if (completed) window.localStorage.removeItem(storageKey);
+      else window.localStorage.setItem(`${storageKey}:skipped`, "true");
+    } catch {}
+    if (completed) {
+      queryClient.setQueryData(
+        AUTH_USER_QUERY_KEY,
+        (response) =>
+          response && {
+            ...response,
+            data: {
+              ...response.data,
+              onboarding: { ...response.data.onboarding, completed: true },
+            },
+          },
+      );
+      void invalidateBotsCache();
+    }
+    const destination = getOnboardingNext(new URLSearchParams(window.location.search).get("next"));
+    if (completed) router.replace(destination);
+    else router.push(destination);
+  }
 
   const setIndustry = useCallback((industry) => {
     if (!CONTENT[industry]) return;
+    setErrors((current) => ({ ...current, industry: "", botName: "", greeting: "" }));
     setState((current) => ({
       ...current,
       industry,
@@ -148,47 +243,25 @@ export default function OnboardingFlow() {
     }));
   }, []);
 
-  const addLater = useCallback(() => {
-    setLater(true);
-    setError("");
-  }, []);
-
-  const handleKeyDown = useCallback(
-    (event) => {
-      if (
-        event.key === "Enter" &&
-        event.target.tagName !== "TEXTAREA" &&
-        event.target.tagName !== "BUTTON" &&
-        step < 4 &&
-        stepValid
-      ) {
-        event.preventDefault();
-        next();
-      }
-    },
-    [step, stepValid, next],
-  );
-
   if (loading)
     return (
-      <main className="min-h-screen bg-background">
-        <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6">
-          <div className="h-8 w-40 animate-pulse rounded bg-muted" />
-          <div className="mt-8 h-96 animate-pulse rounded-xl bg-muted" />
-        </div>
+      <main className="grid min-h-dvh place-items-center p-4">
+        <PanelLoading label="Loading onboarding" className="w-full max-w-[760px]" />
       </main>
     );
 
   if (loadFailed || !state.botId)
     return (
-      <main className="flex min-h-screen items-center justify-center bg-background p-4">
-        <Card className="w-full max-w-md p-6 text-center">
+      <main
+        className={`${styles.flow} flex min-h-screen items-center justify-center bg-background p-4`}
+      >
+        <Card className="w-full max-w-md space-y-3 p-6 text-center">
           <h1 className="text-2xl font-semibold">Onboarding is unavailable</h1>
           <p role="alert" className="text-sm text-muted-foreground">
             {error || "No assistant was found for this account."}
           </p>
           <Button type="button" onClick={() => window.location.reload()}>
-            Try again
+            Retry
           </Button>
           <Button asChild variant="secondary">
             <Link href="/dashboard">Go to dashboard</Link>
@@ -197,95 +270,121 @@ export default function OnboardingFlow() {
       </main>
     );
 
-  const content = [
-    <BusinessStep
-      key="business"
-      state={state}
-      config={config}
-      update={update}
-      setIndustry={setIndustry}
-    />,
-    <KnowledgeStep
-      key="knowledge"
-      state={state}
-      update={update}
-      later={later}
-      onAddLater={addLater}
-    />,
-    <AppearanceStep
-      key="appearance"
-      state={state}
-      config={config}
-      assistant={assistant}
-      greeting={greeting}
-      update={update}
-    />,
-    <InstallStep key="install" state={state} update={update} />,
-    <DoneStep
-      key="done"
-      state={state}
-      assistant={assistant}
-      greeting={greeting}
-      headingRef={headingRef}
-      onComplete={continueAfterOnboarding}
-    />,
-  ][step];
+  const withPreview = step === 0 || step === 2;
+  const preview = withPreview && (
+    <div className={styles.preview}>
+      <AppearancePreview botId={state.botId} config={config} mobileInline />
+    </div>
+  );
 
   return (
-    <main className="min-h-screen bg-background" onKeyDown={handleKeyDown}>
-      <header className="border-b border-border">
-        <div className="mx-auto flex h-16 max-w-4xl items-center justify-between px-4 sm:px-6">
-          <Link href="/" className="flex items-center" aria-label="Tellvira home">
-            <BrandWordmark />
+    <div className={`${styles.flow} min-h-dvh bg-background text-foreground`}>
+      <header className="sticky top-0 z-20 border-b bg-card px-4 md:px-6">
+        <div className="mx-auto flex min-h-[52px] max-w-[1040px] items-center justify-between">
+          <Link
+            href="/"
+            className="flex items-center [&_span.font-sans]:text-xl"
+            aria-label="Tellvira home"
+          >
+            <BrandWordmark size={28} boxClassName="w-auto" />
           </Link>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center">
             <ThemeToggle />
             {step < 4 && (
-              <Button type="button" variant="ghost" onClick={skip}>
+              <Button variant="ghost" onClick={() => leave(false)}>
                 Skip for now
               </Button>
             )}
           </div>
         </div>
       </header>
-      <div className="mx-auto max-w-4xl px-4 py-8 pb-28 sm:px-6 sm:py-10">
-        {step < 4 && <Stepper step={step} />}
-        {step < 4 && (
-          <div className="mt-9">
-            <h1
-              ref={headingRef}
-              tabIndex={-1}
-              className="text-2xl font-semibold tracking-tight text-foreground focus:outline-none"
-            >
-              {STEPS[step]}
-            </h1>
-            <p className="mt-2 text-sm text-muted-foreground">{DESCRIPTIONS[step]}</p>
-          </div>
+      <main
+        className={`mx-auto space-y-4 p-4 md:space-y-6 md:p-6 ${withPreview ? "max-w-[1040px]" : "max-w-[760px]"}`}
+      >
+        <Stepper step={step} />
+        {step === 4 ? (
+          <DoneStep
+            state={state}
+            assistant={assistant}
+            greeting={greeting}
+            headingRef={headingRef}
+            onComplete={() => leave(true)}
+            onInvalid={showErrors}
+          />
+        ) : (
+          <form noValidate onSubmit={next} className="space-y-4 max-lg:pb-24 md:space-y-6">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="min-w-[12rem] flex-1">
+                <h1
+                  ref={headingRef}
+                  tabIndex={-1}
+                  className="text-xl font-semibold tracking-tight outline-none"
+                >
+                  {STEPS[step]}
+                </h1>
+                {DESCRIPTIONS[step] && (
+                  <p className="mt-1 text-sm text-muted-foreground">{DESCRIPTIONS[step]}</p>
+                )}
+              </div>
+              {withPreview && !desktop && (
+                <Sheet>
+                  <SheetTrigger asChild>
+                    <Button type="button" variant="secondary" className="lg:hidden">
+                      <Eye /> Preview
+                    </Button>
+                  </SheetTrigger>
+                  <SheetContent
+                    side="bottom"
+                    className={`${styles.preview} max-h-[95dvh] overflow-auto rounded-t-2xl p-3 motion-reduce:animate-none`}
+                  >
+                    <SheetTitle className="sr-only">Assistant preview</SheetTitle>
+                    <SheetDescription className="sr-only">
+                      Test your current setup.
+                    </SheetDescription>
+                    {preview}
+                  </SheetContent>
+                </Sheet>
+              )}
+            </div>
+            {withPreview && (
+              <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
+                {step === 0 ? (
+                  <BusinessStep
+                    state={state}
+                    update={update}
+                    errors={errors}
+                    setIndustry={setIndustry}
+                  />
+                ) : (
+                  <AppearanceStep
+                    state={state}
+                    update={update}
+                    errors={errors}
+                    assistant={assistant}
+                    greeting={greeting}
+                  />
+                )}
+                {desktop && preview}
+              </div>
+            )}
+            {step === 1 && <KnowledgeStep botId={state.botId} />}
+            {step === 3 && <InstallStep state={state} update={update} />}
+            <footer className="flex items-center justify-between gap-3 border-t pt-4 max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-20 max-lg:bg-card max-lg:px-4 max-lg:py-3">
+              <Button
+                type="button"
+                variant="secondary"
+                onClick={() => update({ step: step - 1 })}
+                disabled={step === 0}
+              >
+                <ChevronLeft /> Back
+              </Button>
+              <Button type="submit">
+                {step === 3 ? "Continue" : "Next"} <ChevronRight />
+              </Button>
+            </footer>
+          </form>
         )}
-        {error && (
-          <div
-            role="alert"
-            className="mt-5 flex items-center gap-2 rounded-lg border border-destructive/20 bg-destructive-bg p-3 text-sm text-destructive"
-          >
-            <AlertCircle className="size-4" />
-            {error}
-          </div>
-        )}
-        <div className="mt-6 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-right-1 motion-safe:duration-200">
-          {content}
-        </div>
-        {step < 4 && (
-          <footer className="sticky bottom-0 mt-8 flex items-center justify-between border-t border-border bg-background/95 py-4 backdrop-blur">
-            <Button type="button" variant="ghost" onClick={back} disabled={step === 0}>
-              <ChevronLeft className="size-4" />
-              Back
-            </Button>
-            <Button type="button" onClick={next} disabled={!stepValid}>
-              {step === 3 ? "Continue" : "Next"}
-            </Button>
-          </footer>
-        )}
-      </div>
-    </main>
+      </main>
+    </div>
   );
 }

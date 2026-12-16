@@ -38,6 +38,7 @@ export default function AccountPage() {
       planName={billing.data?.currentPlan?.name}
       planKey={billing.data?.currentPlan?.key}
       planLoading={billing.isPending}
+      onPlanRetry={!billing.data && billing.isError ? billing.refetch : undefined}
       loading={loading}
       error={error}
       onRetry={reload}

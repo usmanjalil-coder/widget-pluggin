@@ -70,16 +70,22 @@ export default function MarketingNavControls({ brand }) {
         </nav>
 
         <div className="hidden items-center gap-2 md:flex">
-          <ThemeToggle className="size-11" />
-          <AuthActions />
+          <ThemeToggle />
+          <AuthActions
+            primary={
+              ["/blog", "/solutions", "/terms", "/privacy", "/refunds"].includes(pathname) ||
+              (pathname.startsWith("/docs") && pathname !== "/docs/api")
+            }
+          />
         </div>
 
         <div className="flex items-center gap-1 md:hidden">
-          <ThemeToggle className="size-11" />
+          <ThemeToggle />
           <Button
-            variant="ghost"
+            size="icon"
+            variant="secondary"
             type="button"
-            className="inline-flex size-11 items-center justify-center rounded-full border border-border text-foreground md:hidden"
+            className="md:hidden"
             onClick={toggleMenu}
             aria-label="Toggle navigation"
             aria-expanded={open}

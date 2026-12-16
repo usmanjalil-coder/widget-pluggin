@@ -1,11 +1,14 @@
 "use client";
 
+import styles from "@/components/dashboard/PanelStyles.module.css";
+import PanelLoading, { LoadingValue } from "@/components/shared/PanelLoading";
 import { useRef, useState } from "react";
 import Link from "next/link";
 import { toast } from "sonner";
 import {
   ChevronLeft,
   ChevronRight,
+  Copy,
   Download,
   Mail,
   Loader2,
@@ -13,7 +16,7 @@ import {
   Phone,
   Search,
 } from "lucide-react";
-import { Button, Card, EmptyState, Input, Skeleton } from "@/components/ui";
+import { Button, Card, EmptyState, Input } from "@/components/ui";
 import { getErrorMessage } from "@/lib/api-errors";
 import {
   Table,
@@ -40,8 +43,6 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
-import useDelayedLoading from "./useDelayedLoading";
-import DelayedLoadingIndicator from "./DelayedLoadingIndicator";
 
 const statuses = ["all", "new", "confirmed", "done"];
 const relativeTime = (value, now) => {
@@ -76,11 +77,12 @@ function Contact({ lead }) {
   if (!lead.email && !lead.phone) {
     return <span className="text-sm text-muted-foreground">No contact info</span>;
   }
-  return <div className="space-y-1 text-sm">
+  return <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-muted-foreground lg:[&_svg]:hidden">
     {lead.email && <a href={`mailto:${lead.email}`}
       className="flex items-center gap-1.5 break-all hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
       <Mail className="size-3.5 shrink-0" aria-hidden="true" />{lead.email}
     </a>}
+    {lead.email && lead.phone && <span aria-hidden="true" className="hidden lg:inline">·</span>}
     {lead.phone && <a href={`tel:${lead.phone}`}
       className="flex items-center gap-1.5 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
       <Phone className="size-3.5 shrink-0" aria-hidden="true" />{lead.phone}
@@ -97,14 +99,14 @@ function LeadName({ lead }) {
 
 function StatusSelect({ lead, onChange, saving }) {
   return (
-    <div data-no-row-click>
+    <div className="w-full min-w-32 max-w-full" data-no-row-click>
       <NativeSelect
         value={lead.status}
         onChange={(event) => onChange(lead.id, event.target.value)}
         disabled={saving}
         aria-label={`Status for ${lead.name}`}
         size="sm"
-        className="w-32 cursor-pointer capitalize bg-card font-medium"
+        className="w-full cursor-pointer capitalize bg-card font-medium"
       >
         {statuses.slice(1).map((status) => (
           <NativeSelectOption key={status} value={status}>
@@ -146,7 +148,6 @@ export default function LeadsPanel({
   const [savingId, setSavingId] = useState(null);
   const [exporting, setExporting] = useState(false);
   const returnFocusRef = useRef(null);
-  const showLoading = useDelayedLoading(loading);
   const openLead = (id, event) => {
     returnFocusRef.current = event.currentTarget;
     onSelect(id);
@@ -194,38 +195,27 @@ export default function LeadsPanel({
     }
   };
 
-  if (loading) {
-    return (
-      <Card className="flex min-h-72 items-center justify-center" aria-busy={loading}>
-        <DelayedLoadingIndicator visible={showLoading} />
-      </Card>
-    );
-  }
-  if (error)
-    return (
-      <Card>
-        <p className="text-destructive">{error}</p>
-        <Button className="mt-4" onClick={onRetry}>
-          Retry
-        </Button>
-      </Card>
-    );
-  if (!leads.length && !query && status === "all" && page === 1 && !counts?.all)
+  const waiting = loading || Boolean(error);
+  if (!waiting && !leads.length && !query && status === "all" && page === 1 && !counts?.all)
     return (
       <EmptyState
+        className={styles.empty}
         title="No leads yet"
         body="Leads captured by your bot will appear here."
-        action={<Button asChild><Link href={installHref}>Open Install</Link></Button>}
+        action={<Button asChild>
+          <Link href={installHref}>Open Install</Link>
+        </Button>}
       />
     );
 
   return (
     <>
-      <Card className="min-w-0">
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-          <div className="relative w-full lg:max-w-xs">
+      <Card aria-busy={loading} className="min-w-0 overflow-hidden rounded-lg p-0 shadow-none">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b p-4">
+          <div className="relative w-full md:min-w-48 md:max-w-xs md:flex-1">
             <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
             <Input
+              disabled={waiting}
               value={query}
               onChange={(event) => onQueryChange(event.target.value)}
               aria-label="Search leads"
@@ -233,42 +223,44 @@ export default function LeadsPanel({
               className="pl-9"
             />
           </div>
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex min-w-0 flex-wrap items-center gap-2">
             {refreshing && (
               <span
                 role="status"
                 className="inline-flex items-center gap-1.5 text-xs text-muted-foreground"
               >
-                <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
+                <Loader2 className="size-3.5 animate-spin motion-reduce:animate-none" aria-hidden="true" />
                 Updating…
               </span>
             )}
-            <div className="flex max-w-full gap-1 overflow-x-auto">
+            <div className="flex max-w-full flex-wrap gap-1 rounded-lg border bg-muted p-1">
               {statuses.map((item) => (
                 <Button
                   key={item}
+                  disabled={waiting}
                   type="button"
-                  size="sm"
-                  variant={status === item ? "default" : "ghost"}
+                  variant="ghost"
                   onClick={() => onFilterChange(item)}
+                  aria-pressed={status === item}
                   className="shrink-0 capitalize"
                 >
-                  {item} <span className="text-xs opacity-70">{counts?.[item] ?? 0}</span>
+                  {item} <span className="text-xs tabular-nums">{waiting ? <LoadingValue /> : counts?.[item] ?? 0}</span>
                 </Button>
               ))}
             </div>
             <Button
+              loadingLabel="Exporting…"
+              loading={exporting}
               type="button"
               variant="secondary"
-              size="sm"
               onClick={exportCsv}
               disabled={!pagination?.total || exporting}
             >
-              <Download className="size-4" /> {exporting ? "Exporting…" : "Export CSV"}
+              <Download className="size-4" /> Export CSV
             </Button>
           </div>
         </div>
-        <div className="mt-5 hidden overflow-x-auto md:block">
+        <div className="hidden overflow-x-auto lg:block">
           <Table>
             <TableHeader>
               <TableRow>
@@ -301,11 +293,11 @@ export default function LeadsPanel({
                     }
                   }}
                 >
-                  <TableCell><LeadName lead={lead} /></TableCell>
-                  <TableCell>
+                  <TableCell className="min-w-28 max-w-48 whitespace-normal"><LeadName lead={lead} /></TableCell>
+                  <TableCell className="min-w-44 max-w-96 whitespace-normal">
                     <Contact lead={lead} />
                   </TableCell>
-                  <TableCell>{lead.interest || "General inquiry"}</TableCell>
+                  <TableCell className="min-w-28 max-w-56 whitespace-normal">{lead.interest || "General inquiry"}</TableCell>
                   <TableCell>
                     <StatusSelect
                       lead={lead}
@@ -321,9 +313,17 @@ export default function LeadsPanel({
                   <TableCell data-no-row-click>
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
-                        <Button size="icon" variant="ghost" aria-label={`Actions for ${lead.name}`}
-                          onClick={(event) => { returnFocusRef.current = event.currentTarget.closest("tr"); }}
-                          onFocus={(event) => { returnFocusRef.current = event.currentTarget.closest("tr"); }}>
+                        <Button
+                          size="icon-sm"
+                          variant="ghost"
+                          aria-label={`Actions for ${lead.name}`}
+                          onClick={(event) => {
+                            returnFocusRef.current = event.currentTarget.closest("tr");
+                          }}
+                          onFocus={(event) => {
+                            returnFocusRef.current = event.currentTarget.closest("tr");
+                          }}
+                        >
                           <MoreHorizontal className="size-4" />
                         </Button>
                       </DropdownMenuTrigger>
@@ -339,13 +339,14 @@ export default function LeadsPanel({
             </TableBody>
           </Table>
         </div>
-        <div className="mt-5 space-y-3 md:hidden">
+        <div className="space-y-3 bg-background p-3 empty:hidden lg:hidden">
           {leads.map((lead) => (
             <Card key={lead.id} className="space-y-2 p-4">
-              <button
+              <Button
+                variant="ghost"
                 type="button"
                 onClick={(event) => openLead(lead.id, event)}
-                className="w-full text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="block w-full text-left p-0! font-normal!"
               >
                 <LeadName lead={lead} />
                 <span className="block text-sm text-foreground">
@@ -357,24 +358,33 @@ export default function LeadsPanel({
                 >
                   {relativeTime(lead.createdAt, now)}
                 </span>
-              </button>
+              </Button>
               <Contact lead={lead} />
               <StatusSelect lead={lead} onChange={setLeadStatus} saving={savingId === lead.id} />
             </Card>
           ))}
         </div>
+        {waiting ? <PanelLoading inline className="min-h-72" onRetry={error ? onRetry : undefined} /> : <>
         {!leads.length && (
-          <EmptyState title="No leads match" body="Try another search or status."
-            action={<Button variant="link" onClick={() => { onQueryChange(""); onFilterChange("all"); }}>Clear filters</Button>} />
+          <EmptyState className={styles.insetEmpty} title="No leads match" body="Try another search or status."
+            action={<Button
+              variant="link"
+              onClick={() => {
+                onQueryChange("");
+                onFilterChange("all");
+              }}
+            >
+              Clear filters
+            </Button>} />
         )}
-        <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4 text-sm text-muted-foreground">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-4 py-3 text-[13px] text-muted-foreground">
           <span>
             Showing {pagination?.from ?? 0}–{pagination?.to ?? 0} of {pagination?.total ?? 0}
           </span>
           <div className="flex items-center gap-2">
             <Button
               variant="secondary"
-              size="icon"
+              size="icon-sm"
               aria-label="Previous page"
               disabled={page <= 1}
               onClick={() => onPageChange(page - 1)}
@@ -386,7 +396,7 @@ export default function LeadsPanel({
             </span>
             <Button
               variant="secondary"
-              size="icon"
+              size="icon-sm"
               aria-label="Next page"
               disabled={page >= pages}
               onClick={() => onPageChange(page + 1)}
@@ -395,6 +405,7 @@ export default function LeadsPanel({
             </Button>
           </div>
         </div>
+        </>}
       </Card>
       <Sheet
         open={Boolean(selectedId)}
@@ -402,7 +413,7 @@ export default function LeadsPanel({
           if (!open) onClose();
         }}
       >
-        <SheetContent className="w-full overflow-y-auto p-6 sm:max-w-md"
+        <SheetContent className={`${styles.surface} ${styles.leadDrawer} w-full gap-5 overflow-y-auto bg-card p-5 motion-reduce:animate-none sm:max-w-[380px]`}
           onCloseAutoFocus={(event) => {
             if (returnFocusRef.current?.isConnected) {
               event.preventDefault();
@@ -415,23 +426,41 @@ export default function LeadsPanel({
               {selectedCreatedAt ? `Created ${shortDate(selectedCreatedAt)}` : "Contact and appointment request"}
             </SheetDescription>
           </SheetHeader>
-          {detailLoading && <Skeleton className="h-72 w-full rounded-xl" />}
-          {detailError && (
-            <div>
-              <p className="text-sm text-destructive">{detailError}</p>
-              <Button className="mt-3" onClick={onDetailRetry}>Retry</Button>
-            </div>
+          {(detailLoading || detailError) && (
+            <PanelLoading inline className="min-h-72" onRetry={detailError ? onDetailRetry : undefined} />
           )}
           {selected && !detailError && (
-            <div className="space-y-5 text-sm">
-              <div className="flex flex-wrap gap-2">
-                {selected.phone && <Button asChild size="sm" variant="secondary"><a href={`tel:${selected.phone}`}><Phone className="size-4" />Call</a></Button>}
-                {selected.email && <Button asChild size="sm" variant="secondary"><a href={`mailto:${selected.email}`}><Mail className="size-4" />Email</a></Button>}
-                {selected.phone && <Button size="sm" variant="secondary" onClick={async () => {
-                  try { await navigator.clipboard.writeText(selected.phone); toast.success("Phone copied."); }
-                  catch { toast.error("Could not copy phone."); }
-                }}>Copy phone</Button>}
+            <div className="flex flex-1 flex-col gap-5 text-sm">
+              <div className="grid grid-cols-[repeat(auto-fit,minmax(4.75rem,1fr))] gap-2">
+                {selected.phone && <Button asChild variant="secondary">
+                  <a href={`tel:${selected.phone}`}>
+                    <Phone className="size-4" />
+                    Call
+                  </a>
+                </Button>}
+                {selected.email && <Button asChild variant="secondary">
+                  <a href={`mailto:${selected.email}`}>
+                    <Mail className="size-4" />
+                    Email
+                  </a>
+                </Button>}
+                {selected.phone && <Button
+                  variant="secondary"
+                  onClick={async () => {
+                    try {
+                      await navigator.clipboard.writeText(selected.phone);
+                      toast.success("Phone copied.");
+                    } catch {
+                      toast.error("Could not copy phone.");
+                    }
+                  }}
+                  aria-label="Copy phone"
+                >
+                  <Copy className="size-4" />
+                  Copy
+                </Button>}
               </div>
+              <dl className="divide-y border-y">
               {[
                 ["Email", selected.email || "—"],
                 ["Phone", selected.phone || "—"],
@@ -440,13 +469,14 @@ export default function LeadsPanel({
                 [appointment.label, appointment.value],
                 ["Notes", selected.notes || "No notes yet."],
               ].map(([label, value]) => (
-                <div key={label}>
-                  <p className="text-xs uppercase tracking-wide text-muted-foreground">{label}</p>
-                  <p className="mt-1 break-all text-foreground">{value}</p>
+                <div key={label} className="py-2.5">
+                  <dt className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">{label}</dt>
+                  <dd className="mt-0.5 wrap-anywhere text-foreground">{value}</dd>
                 </div>
               ))}
+              </dl>
               <div>
-                <p className="mb-1 text-xs uppercase tracking-wide text-muted-foreground">Status</p>
+                <p className="mb-1 text-[11px] uppercase tracking-wide text-muted-foreground">Status</p>
                 <StatusSelect
                   lead={selected}
                   onChange={setLeadStatus}
@@ -454,7 +484,7 @@ export default function LeadsPanel({
                 />
               </div>
               {selected.conversationId && (
-                <Button asChild>
+                <Button asChild className="mt-auto w-full">
                   <Link
                     href={`/dashboard/conversations?conversation=${encodeURIComponent(selected.conversationId)}`}
                   >

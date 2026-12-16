@@ -6,7 +6,7 @@ import { getWidgetSnippet } from "@/lib/widget-script-url";
 
 const INSTRUCTIONS = {
   HTML: [
-    "Copy the snippet below.",
+    "Copy the snippet above.",
     "Paste it before the closing </body> tag.",
     "Publish your site.",
   ],
@@ -41,12 +41,12 @@ export default function InstallStep({ state, update }) {
   };
   return (
     <div className="space-y-5">
-      <div className="flex gap-1 overflow-x-auto rounded-lg border border-border bg-muted p-1">
+      <div className="flex gap-1 overflow-x-auto sm:grid sm:grid-cols-4 rounded-lg border border-border bg-muted p-1">
         {Object.keys(INSTRUCTIONS).map((item) => (
           <Button
             key={item}
+            aria-pressed={platform === item}
             type="button"
-            size="sm"
             variant={platform === item ? "secondary" : "ghost"}
             onClick={() => setPlatform(item)}
           >
@@ -54,10 +54,10 @@ export default function InstallStep({ state, update }) {
           </Button>
         ))}
       </div>
-      <Card className="p-6">
-        <div className="flex items-start justify-between gap-3 rounded-lg bg-foreground p-4 text-background">
-          <code className="min-w-0 break-all text-xs leading-5">{snippet}</code>
-          <Button type="button" size="sm" variant="secondary" onClick={copy}>
+      <Card className="space-y-4 p-4 sm:p-5">
+        <div className="flex flex-col gap-3 rounded-lg border bg-muted p-4 text-foreground sm:flex-row sm:items-start">
+          <code className="min-w-0 flex-1 break-all text-xs leading-5">{snippet}</code>
+          <Button type="button" variant="secondary" onClick={copy}>
             {state.snippetCopied ? (
               <>
                 <Check className="size-4" />
@@ -66,19 +66,20 @@ export default function InstallStep({ state, update }) {
             ) : (
               <>
                 <Clipboard className="size-4" />
-                Copy
+                Copy<span className="sm:hidden"> snippet</span>
               </>
             )}
           </Button>
         </div>
-        <ol className="mt-5 list-decimal space-y-2 pl-5 text-sm text-muted-foreground">
+        <ol className="list-decimal space-y-2 pl-5 text-sm">
           {INSTRUCTIONS[platform].map((item) => (
             <li key={item}>{item}</li>
           ))}
         </ol>
       </Card>
       <p className="text-sm text-muted-foreground">
-        Copy the snippet when the public widget API is available.
+        Copy the snippet when you&apos;re ready, or finish setup and grab it anytime from the
+        Install tab.
       </p>
     </div>
   );

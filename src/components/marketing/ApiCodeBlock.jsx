@@ -25,8 +25,7 @@ export function ApiCodeBlock({ code, label = "Code" }) {
       <Button
         type="button"
         variant="secondary"
-        size="sm"
-        className="absolute top-2.5 right-2.5 bg-card text-card-foreground dark:bg-card dark:hover:bg-accent"
+        className="absolute top-2.5 right-2.5"
         onClick={handleCopy}
       >
         {copied ? (

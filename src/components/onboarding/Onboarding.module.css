@@ -1,0 +1,44 @@
+.flow {
+  --muted-foreground: color-mix(in srgb, var(--foreground) 72%, var(--card));
+  --error-text: color-mix(in srgb, var(--foreground) 50%, var(--destructive));
+}
+
+.flow :global(.text-destructive) {
+  color: var(--error-text);
+}
+
+.flow :is(input, select) {
+  min-height: 2.5rem;
+}
+
+.flow :is(input, textarea, select, button, a) {
+  scroll-margin-block: 6rem;
+}
+
+.flow a:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+
+.preview [class~="min-h-[700px]"] {
+  min-height: clamp(26rem, 59dvh, 39rem);
+}
+
+@media (width < 64rem) {
+  .flow :is(a:not([data-slot="button"]), input, select) {
+    min-height: 44px;
+    min-width: 44px;
+  }
+
+  .preview [class~="min-h-[700px]"] {
+    min-height: max(20rem, calc(90dvh - 12rem));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flow *,
+  .preview * {
+    transition: none;
+    animation: none;
+  }
+}

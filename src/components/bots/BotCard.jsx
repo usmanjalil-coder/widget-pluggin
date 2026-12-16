@@ -1,5 +1,8 @@
 "use client";
 
+import PanelLoading, { LoadingValue } from "@/components/shared/PanelLoading";
+import { HEX_COLOR } from "@/lib/limits";
+import styles from "@/components/dashboard/PanelStyles.module.css";
 import { memo, useCallback, useState } from "react";
 import Link from "next/link";
 import { toast } from "sonner";
@@ -24,6 +27,41 @@ function relativeTime(value) {
   if (minutes < 60) return `${minutes}m ago`;
   if (minutes < 1440) return `${Math.floor(minutes / 60)}h ago`;
   return `${Math.floor(minutes / 1440)}d ago`;
+}
+
+function BotMetrics({ bot }) {
+  return (
+    <div className="pointer-events-none relative z-0 mx-5 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 border-y py-3 @max-[18rem]:mx-4 @max-[18rem]:gap-2">
+        <div className="flex min-w-0 items-center gap-2">
+          <MessageSquare className="size-4 shrink-0 text-muted-foreground @max-[19rem]:hidden" />
+          <div>
+            <p className="text-[15px] font-semibold tabular-nums leading-[22px] tracking-tight text-foreground">
+              {bot ? bot.conversations_count ?? "—" : <LoadingValue />}
+            </p>
+            <p className="text-xs text-muted-foreground">Conversations</p>
+          </div>
+        </div>
+        <span className="h-9 w-px bg-border" aria-hidden="true" />
+        <div className="flex min-w-0 items-center gap-2">
+          <Users className="size-4 shrink-0 text-muted-foreground @max-[19rem]:hidden" />
+          <div>
+            <p className="text-[15px] font-semibold tabular-nums leading-[22px] tracking-tight text-foreground">
+              {bot ? bot.leads_count ?? "—" : <LoadingValue />}
+            </p>
+            <p className="text-xs text-muted-foreground">Leads</p>
+          </div>
+        </div>
+      </div>
+  );
+}
+
+export function BotCardLoading() {
+  return (
+    <article aria-busy="true" className="@container flex min-h-[218px] min-w-0 flex-col rounded-lg border bg-card">
+      <PanelLoading inline className="min-h-20" label="Loading bot" />
+      <BotMetrics />
+    </article>
+  );
 }
 
 function BotCard({ bot, current, onSwitch, onDelete, onToggleStatus }) {
@@ -58,37 +96,34 @@ function BotCard({ bot, current, onSwitch, onDelete, onToggleStatus }) {
   }, [bot, onToggleStatus, statusLoading]);
   return (
     <article
-      className={`group relative flex min-w-0 flex-col overflow-hidden rounded-xl border border-border bg-card shadow-sm transition-[border-color,box-shadow] duration-150 hover:border-primary/30 hover:shadow-md focus-within:border-primary/30 focus-within:shadow-md ${current ? "ring-1 ring-primary/40" : ""}`}
+      className={`group @container relative flex min-w-0 flex-col overflow-hidden rounded-lg border border-border bg-card motion-safe:transition-colors hover:border-primary/40 focus-within:border-primary/40 ${current ? "ring-1 ring-primary/40" : ""}`}
     >
-      {current && (
-        <div
-          className="absolute inset-x-0 top-0 h-12 bg-gradient-to-b from-accent to-transparent"
-          aria-hidden="true"
-        />
-      )}
       <Link
         href={href}
-        className="absolute inset-0 z-0 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-ring"
+        className="absolute inset-0 z-0 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-ring"
         aria-label={`Open ${bot.name} Knowledge Base`}
       />
-      <div className="relative z-10 flex min-w-0 items-start gap-3 p-5 pointer-events-none">
-        <BotAvatar bot={bot} />
+      <div className="relative z-10 flex min-w-0 items-center gap-3 p-5 pb-4 pointer-events-none">
+        <BotAvatar
+          bot={bot}
+          className={HEX_COLOR.test(bot.theme?.primaryColor) ? "size-9 rounded-md" : "size-9 rounded-md text-primary-foreground!"}
+        />
         <div className="min-w-0 flex-1">
-          <h2 className="truncate text-sm font-semibold text-foreground" title={bot.name}>
+          <h2 className="truncate text-[15px] font-semibold text-foreground" title={bot.name}>
             {bot.name}
           </h2>
-          <div className="mt-1 flex min-w-0 items-center gap-1">
+          <div className="flex min-w-0 items-center gap-1">
             <span
-              className="min-w-0 truncate font-mono text-xs text-muted-foreground"
+              className="min-w-0 truncate tabular-nums text-[11px] text-muted-foreground"
               title={botId}
             >
               {botId}
             </span>
             <Button
               type="button"
-              size="icon"
+              size="icon-sm"
               variant="ghost"
-              className="pointer-events-auto size-6 shrink-0 text-muted-foreground"
+              className="pointer-events-auto"
               aria-label={`Copy ${bot.name} bot ID`}
               onClick={copyId}
             >
@@ -102,15 +137,14 @@ function BotCard({ bot, current, onSwitch, onDelete, onToggleStatus }) {
               <Button
                 type="button"
                 variant="ghost"
-                size="icon"
-                className="size-7"
+                size="icon-sm"
                 aria-label="Bot actions"
                 onClick={(event) => event.stopPropagation()}
               >
                 <MoreHorizontal className="size-4" />
               </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
+            <DropdownMenuContent className={styles.surface} align="end">
               {menus.map(([label, link]) => (
                 <DropdownMenuItem key={label} asChild>
                   <Link href={link}>
@@ -133,29 +167,9 @@ function BotCard({ bot, current, onSwitch, onDelete, onToggleStatus }) {
           </DropdownMenu>
         </div>
       </div>
-      <div className="pointer-events-none relative z-0 mx-5 grid grid-cols-[1fr_auto_1fr] items-center gap-4 border-t border-border py-5">
-        <div className="flex min-w-0 items-center gap-2">
-          <MessageSquare className="size-4 shrink-0 text-muted-foreground" />
-          <div>
-            <p className="text-lg font-semibold tabular-nums leading-6 text-foreground">
-              {bot?.conversations_count ?? "—"}
-            </p>
-            <p className="text-xs text-muted-foreground">Conversations</p>
-          </div>
-        </div>
-        <span className="h-9 w-px bg-border" aria-hidden="true" />
-        <div className="flex min-w-0 items-center gap-2">
-          <Users className="size-4 shrink-0 text-muted-foreground" />
-          <div>
-            <p className="text-lg font-semibold tabular-nums leading-6 text-foreground">
-              {bot?.leads_count ?? "—"}
-            </p>
-            <p className="text-xs text-muted-foreground">Leads</p>
-          </div>
-        </div>
-      </div>
-      <div className="relative z-10 mt-auto flex min-h-16 items-center justify-between gap-3 border-t border-border px-5 py-3 pointer-events-none">
-        <div className="pointer-events-auto flex min-w-0 items-center gap-2">
+      <BotMetrics bot={bot} />
+      <div className="relative z-10 mt-auto flex min-h-16 flex-wrap items-center justify-between gap-2 px-5 pt-4 pb-5 pointer-events-none">
+        <div className="pointer-events-auto flex min-w-0 max-w-full flex-1 basis-28 items-center gap-2">
           <Switch
             checked={isActive}
             disabled={statusLoading}
@@ -167,21 +181,23 @@ function BotCard({ bot, current, onSwitch, onDelete, onToggleStatus }) {
               {statusLoading ? "Updating..." : isActive ? "Active" : "Paused"}
             </span>
             {bot?.last_activity && (
-              <span className="block truncate text-xs text-muted-foreground">
+              <span className="block truncate text-[11px] text-muted-foreground">
                 Last active {relativeTime(bot.last_activity)}
               </span>
             )}
           </span>
           <Tooltip>
             <TooltipTrigger asChild>
-              <button
+              <Button
+                size="icon-sm"
+                variant="ghost"
                 type="button"
-                className="inline-flex size-6 items-center justify-center rounded-md text-muted-foreground outline-none transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring"
+                className="ml-auto"
                 aria-label="What happens when a bot is paused?"
                 onClick={(event) => event.stopPropagation()}
               >
                 <Info className="size-3.5" />
-              </button>
+              </Button>
             </TooltipTrigger>
             <TooltipContent className="max-w-64" sideOffset={6}>
               A paused bot cannot start or continue visitor conversations. Resume it whenever you
@@ -192,7 +208,6 @@ function BotCard({ bot, current, onSwitch, onDelete, onToggleStatus }) {
         {!current && (
           <Button
             type="button"
-            size="sm"
             variant="ghost"
             className="pointer-events-auto shrink-0"
             onClick={(event) => {

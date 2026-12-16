@@ -1,6 +1,6 @@
 "use client";
 
-import AuthLogo from "@/components/auth/AuthLogo";
+import styles from "./AuthFrame.module.css";
 
 import { useEffect, useRef, useState } from "react";
 import { forgotPassword } from "@/lib/api/auth.api";
@@ -98,7 +98,7 @@ export default function ForgotPasswordDialog({ open, onOpenChange, next = "/dash
     setSuccess(false);
     setError("");
     setThrottled(false);
-    inputRef.current?.focus();
+    requestAnimationFrame(() => inputRef.current?.focus());
   };
 
   const close = (nextState) => {
@@ -118,13 +118,20 @@ export default function ForgotPasswordDialog({ open, onOpenChange, next = "/dash
 
   return (
     <Dialog open={open} onOpenChange={close}>
-      <DialogContent className="sm:max-w-md">
-        <AuthLogo className="mb-2" />
+      <DialogContent
+        className={`${styles.panel} ${styles.recovery} sm:max-w-md motion-reduce:animate-none`}
+        onOpenAutoFocus={(event) => {
+          if (inputRef.current) {
+            event.preventDefault();
+            inputRef.current.focus();
+          }
+        }}
+      >
         {success ? (
           <>
-            <DialogHeader>
+            <DialogHeader className="gap-1 pr-6">
               <DialogTitle>Check your inbox</DialogTitle>
-              <DialogDescription>
+              <DialogDescription className="pt-1 text-[13px] leading-[18px]">
                 If an account exists for{" "}
                 <span className="font-medium text-foreground">{sentEmail}</span>, we sent a reset
                 link. Check your inbox and spam folder.
@@ -133,38 +140,39 @@ export default function ForgotPasswordDialog({ open, onOpenChange, next = "/dash
             {error ? (
               <p
                 role="alert"
-                className="rounded-lg border border-destructive/20 bg-destructive-bg px-3 py-2 text-sm text-destructive"
+                className="rounded-lg border border-destructive/20 bg-destructive-bg px-3 py-2 text-[13px] text-destructive"
               >
                 {error}
               </p>
             ) : (
-              <p aria-live="polite" className="text-sm text-muted-foreground">
+              <p aria-live="polite" className="text-[13px] text-muted-foreground empty:hidden">
                 {waitMessage}
               </p>
             )}
             <DialogFooter className="flex-col-reverse sm:flex-row">
-              <button
-                type="button"
-                onClick={useDifferentEmail}
-                className="text-sm font-medium text-primary underline-offset-4 hover:underline"
-              >
+              <Button variant="link" type="button" onClick={useDifferentEmail}>
                 Use a different email
-              </button>
-              <Button onClick={resend} disabled={loading || countdown > 0}>
-                {loading ? "Sending…" : countdown > 0 ? `Resend in ${countdown}s` : "Resend"}
+              </Button>
+              <Button
+                loadingLabel="Sending…"
+                loading={loading}
+                onClick={resend}
+                disabled={loading || countdown > 0}
+              >
+                {countdown > 0 ? `Resend in ${countdown}s` : "Resend"}
               </Button>
             </DialogFooter>
           </>
         ) : (
           <>
-            <DialogHeader>
+            <DialogHeader className="gap-1 pr-6">
               <DialogTitle>Forgot password?</DialogTitle>
-              <DialogDescription>
+              <DialogDescription className="pt-1 text-[13px] leading-[18px]">
                 Enter your account email and we&apos;ll send a reset link.
               </DialogDescription>
             </DialogHeader>
             <form onSubmit={submit} className="space-y-4">
-              <div className="space-y-2">
+              <div className="space-y-1.5">
                 <Label htmlFor="forgot-email">Email</Label>
                 <Input
                   id="forgot-email"
@@ -183,21 +191,23 @@ export default function ForgotPasswordDialog({ open, onOpenChange, next = "/dash
                 <p
                   id="forgot-email-error"
                   role="alert"
-                  className="rounded-lg border border-destructive/20 bg-destructive-bg px-3 py-2 text-sm text-destructive"
+                  className="rounded-lg border border-destructive/20 bg-destructive-bg px-3 py-2 text-[13px] text-destructive"
                 >
                   {error}
                 </p>
               ) : (
-                <p aria-live="polite" className="text-sm text-muted-foreground">
+                <p aria-live="polite" className="text-[13px] text-muted-foreground empty:hidden">
                   {waitMessage}
                 </p>
               )}
               <Button
+                loadingLabel="Sending…"
+                loading={loading}
                 type="submit"
                 disabled={loading || lockedByCountdown}
                 className="w-full"
               >
-                {loading ? "Sending…" : "Send reset link"}
+                Send reset link
               </Button>
             </form>
           </>

@@ -63,7 +63,7 @@ export const INITIAL = {
   greeting: "",
   position: "right",
   primaryColor: brandColors.lightPrimary,
-  knowledgeMethod: "website",
+  knowledgeMethod: "none",
   sources: [],
   snippetCopied: false,
 };

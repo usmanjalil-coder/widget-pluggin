@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Breadcrumbs } from "@/components/marketing/Breadcrumbs";
@@ -75,16 +76,10 @@ export default async function PlatformPage({ params }) {
           </h1>
           <p className="marketing-body mt-6 max-w-prose text-muted-foreground">{platform.intro}</p>
           <div className="mt-8 flex flex-wrap gap-4">
-            <MarketingAuthCta
-              loggedOutLabel="Start free"
-              className="inline-flex min-h-11 items-center rounded-lg btn-primary-gradient px-5 py-3 text-sm font-semibold text-primary-foreground"
-            />
-            <Link
-              href="/pricing"
-              className="inline-flex min-h-11 items-center rounded-lg border border-border px-5 py-3 text-sm font-semibold text-foreground hover:bg-muted"
-            >
-              See pricing
-            </Link>
+            <MarketingAuthCta variant="primary" size="lg" loggedOutLabel="Start free" />
+            <Button asChild variant="secondary" size="lg">
+              <Link href="/pricing">See pricing</Link>
+            </Button>
           </div>
         </header>
       </section>
@@ -202,12 +197,9 @@ export default async function PlatformPage({ params }) {
             <ul className="mt-4 flex flex-wrap gap-3">
               {relatedPlatforms.map((related) => (
                 <li key={related.slug}>
-                  <Link
-                    href={`/${related.slug}`}
-                    className="inline-flex min-h-11 items-center rounded-full border border-border px-4 py-2 text-sm font-medium hover:bg-muted"
-                  >
-                    {related.platform} chatbot
-                  </Link>
+                  <Button asChild variant="secondary">
+                    <Link href={`/${related.slug}`}>{related.platform} chatbot</Link>
+                  </Button>
                 </li>
               ))}
             </ul>
@@ -223,10 +215,7 @@ export default async function PlatformPage({ params }) {
             site.
           </p>
           <div className="mt-6 flex justify-center">
-            <MarketingAuthCta
-              loggedOutLabel="Start free"
-              className="inline-flex min-h-11 items-center rounded-lg bg-background px-5 py-3 text-sm font-semibold text-foreground"
-            />
+            <MarketingAuthCta variant="secondary" size="lg" loggedOutLabel="Start free" />
           </div>
         </div>
       </section>

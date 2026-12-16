@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { Info } from "lucide-react";
 import { notFound } from "next/navigation";
@@ -61,13 +62,10 @@ export default async function NichePage({ params }) {
           </h1>
           <p className="marketing-body mt-6 max-w-prose text-muted-foreground">{niche.intro}</p>
           <div className="mt-8 flex flex-wrap gap-3">
-            <MarketingAuthCta loggedOutLabel="Start free" className="inline-flex min-h-11 items-center rounded-lg btn-primary-gradient px-5 py-3 text-sm font-semibold text-primary-foreground" />
-            <Link
-              href="/pricing"
-              className="inline-flex min-h-11 items-center rounded-lg border border-border px-5 py-3 text-sm font-semibold text-foreground hover:bg-muted"
-            >
-              See pricing
-            </Link>
+            <MarketingAuthCta variant="primary" size="lg" loggedOutLabel="Start free" />
+            <Button asChild variant="secondary" size="lg">
+              <Link href="/pricing">See pricing</Link>
+            </Button>
           </div>
         </div>
       </section>
@@ -219,13 +217,10 @@ export default async function NichePage({ params }) {
               <Link href="/contact" className="marketing-link">Contact Tellvira</Link>.
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
-              <MarketingAuthCta loggedOutLabel="Start free" className="inline-flex min-h-11 items-center rounded-lg btn-primary-gradient px-5 py-3 text-sm font-semibold text-primary-foreground" />
-              <Link
-                href="/pricing"
-                className="inline-flex min-h-11 items-center rounded-lg border border-border px-5 py-3 text-sm font-semibold text-foreground hover:bg-card"
-              >
-                See pricing
-              </Link>
+              <MarketingAuthCta variant="secondary" size="lg" loggedOutLabel="Start free" />
+              <Button asChild variant="secondary" size="lg">
+                <Link href="/pricing">See pricing</Link>
+              </Button>
             </div>
           </div>
           <div className="mt-8 text-sm text-muted-foreground">
@@ -240,9 +235,9 @@ export default async function NichePage({ params }) {
                   {item.name}
                 </Link>
               ))}
-              <Link href="/solutions" className="marketing-link underline-offset-4 hover:underline">
-                Explore all solutions
-              </Link>
+              <Button asChild variant="link">
+                <Link href="/solutions">Explore all solutions</Link>
+              </Button>
             </div>
           </div>
         </div>

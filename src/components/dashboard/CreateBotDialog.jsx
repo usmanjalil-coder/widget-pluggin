@@ -1,5 +1,6 @@
 "use client";
 
+import styles from "@/components/dashboard/PanelStyles.module.css";
 import { useState } from "react";
 import { toast as notify } from "sonner";
 import { useRouter } from "next/navigation";
@@ -58,14 +59,14 @@ export default function CreateBotDialog({ createDialogOpen, setCreateDialogOpen,
         if (!open) setCreateError("");
       }}
     >
-      <DialogContent>
+      <DialogContent className={`${styles.surface} ${styles.overviewScale}`}>
         <DialogHeader>
           <DialogTitle>Create bot</DialogTitle>
           <DialogDescription>
             Give your chatbot a name. You can customize it after creating it.
           </DialogDescription>
         </DialogHeader>
-        <form onSubmit={handleBotCreate} className="space-y-5">
+        <form onSubmit={handleBotCreate} className="space-y-4">
           <CharLimitInput
             id="new-bot-name"
             label="Bot name"
@@ -90,8 +91,13 @@ export default function CreateBotDialog({ createDialogOpen, setCreateDialogOpen,
             >
               Cancel
             </Button>
-            <Button type="submit" disabled={creatingBot}>
-              {creatingBot ? "Creating…" : "Create bot"}
+            <Button
+              loadingLabel="Creating…"
+              loading={creatingBot}
+              type="submit"
+              disabled={creatingBot}
+            >
+              Create bot
             </Button>
           </DialogFooter>
         </form>

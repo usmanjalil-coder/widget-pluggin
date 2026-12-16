@@ -134,7 +134,7 @@ export default function CheckoutSyncStatus({ currentPlan }) {
 
   return (
     <div
-      className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-primary/20 bg-primary/5 p-4"
+      className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-card px-4 py-3"
       aria-live="polite"
       role="status"
     >
@@ -153,17 +153,15 @@ export default function CheckoutSyncStatus({ currentPlan }) {
       </p>
       {state === "delayed" && (
         <Button
+          loadingLabel="Refreshing…"
+          loading={refreshing}
           type="button"
           variant="secondary"
-          className="min-h-10"
           onClick={refresh}
           disabled={refreshing}
         >
-          <RefreshCw
-            className={refreshing ? "size-4 animate-spin motion-reduce:animate-none" : "size-4"}
-            aria-hidden="true"
-          />
-          {refreshing ? "Refreshing…" : "Refresh"}
+          <RefreshCw className="size-4" aria-hidden="true" />
+          Refresh
         </Button>
       )}
     </div>

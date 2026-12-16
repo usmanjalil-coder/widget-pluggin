@@ -49,7 +49,9 @@ export default function GoogleSignIn({ destination }) {
         }
       },
     });
-    return () => { active = false; };
+    return () => {
+      active = false;
+    };
   }, [ready, router]);
 
   useEffect(() => {
@@ -60,7 +62,10 @@ export default function GoogleSignIn({ destination }) {
 
     let lastWidth;
     const renderButton = () => {
-      const width = Math.min(400, Math.max(200, Math.floor(container.getBoundingClientRect().width)));
+      const width = Math.min(
+        400,
+        Math.max(200, Math.floor(container.getBoundingClientRect().width)),
+      );
       if (width === lastWidth) return;
       lastWidth = width;
       button.replaceChildren();
@@ -86,15 +91,31 @@ export default function GoogleSignIn({ destination }) {
 
   if (!clientId) return null;
   return (
-    <div className="mb-4 w-full">
-      <Script src="https://accounts.google.com/gsi/client" strategy="afterInteractive"
-        onReady={() => setReady(true)} onError={() => setError(failure)} />
-      <div ref={wrapper} className="flex min-h-11 w-full items-center justify-center" aria-busy={busy}>
+    <div className="w-full min-w-0">
+      <Script
+        src="https://accounts.google.com/gsi/client"
+        strategy="afterInteractive"
+        onReady={() => setReady(true)}
+        onError={() => setError(failure)}
+      />
+      <div
+        ref={wrapper}
+        className="flex min-h-11 w-full items-center justify-center"
+        aria-busy={busy}
+      >
         <div ref={host} inert={busy} className={busy ? "opacity-50" : undefined} />
       </div>
-      {busy && <p role="status" className="mt-2 text-center text-sm text-muted-foreground">Signing in…</p>}
-      {error && <p role="alert" className="mt-2 text-sm text-destructive">{error}</p>}
-      <div className="mt-4 flex items-center gap-3 text-sm text-muted-foreground">
+      {busy && (
+        <p role="status" className="mt-2 text-center text-sm text-muted-foreground">
+          Signing in…
+        </p>
+      )}
+      {error && (
+        <p role="alert" className="mt-2 text-sm text-destructive">
+          {error}
+        </p>
+      )}
+      <div className="mt-4 flex items-center gap-3 text-xs font-medium text-muted-foreground">
         <span className="h-px flex-1 bg-border" />
         or
         <span className="h-px flex-1 bg-border" />

@@ -1,5 +1,6 @@
 "use client";
 
+import styles from "@/components/dashboard/PanelStyles.module.css";
 import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import {
@@ -17,7 +18,7 @@ import { useDashboard } from "../dashboard-context";
 
 const EMPTY = [];
 
-function BotConversations({ botId, linkedConversationId }) {
+function BotConversations({ botId, botsLoading, linkedConversationId }) {
   const client = useQueryClient();
   const [query, setQuery] = useState("");
   const [search, setSearch] = useState("");
@@ -96,7 +97,7 @@ function BotConversations({ botId, linkedConversationId }) {
   };
 
   return (
-    <div className="md:flex md:h-full md:min-h-0 md:flex-col">
+    <div className={`${styles.surface} ${styles.collection} md:flex md:h-full md:min-h-0 md:flex-col md:pt-3 md:pb-4`}>
       <div className="mb-4 shrink-0">
         <PageHeader title="Conversations" description="Review chats and follow up with visitors." />
       </div>
@@ -105,14 +106,15 @@ function BotConversations({ botId, linkedConversationId }) {
         conversation={detailQuery.data ?? null}
         detailLoading={Boolean(activeId) && detailQuery.isPending}
         detailError={
-          detailQuery.error ? getErrorMessage(detailQuery.error, "Could not load this conversation.") : ""
+          !detailQuery.data && detailQuery.error ? getErrorMessage(detailQuery.error, "Could not load this conversation.") : ""
         }
         onDetailRetry={detailQuery.refetch}
         onConversationStatusChange={changeConversationStatus}
         statusSaving={statusMutation.isPending}
         loading={listQuery.isPending}
+        waitingForBot={botsLoading}
         refreshing={listQuery.isFetching && !listQuery.isPending}
-        error={listQuery.error ? getErrorMessage(listQuery.error, "Could not load conversations.") : ""}
+        error={!listQuery.data && listQuery.error ? getErrorMessage(listQuery.error, "Could not load conversations.") : ""}
         onRetry={listQuery.refetch}
         botId={botId}
         selectedId={activeId}
@@ -133,13 +135,14 @@ function BotConversations({ botId, linkedConversationId }) {
 }
 
 export default function ConversationsPage() {
-  const { selectedBotId } = useDashboard();
+  const { selectedBotId, botsLoading } = useDashboard();
   const linkedConversationId = useSearchParams().get("conversation");
 
   return (
     <BotConversations
       key={`${selectedBotId}:${linkedConversationId || ""}`}
       botId={selectedBotId}
+      botsLoading={botsLoading}
       linkedConversationId={linkedConversationId}
     />
   );

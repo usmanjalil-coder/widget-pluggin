@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { Breadcrumbs } from "@/components/marketing/Breadcrumbs";
 import { FaqAccordion } from "@/components/marketing/FaqAccordion";
@@ -74,16 +75,10 @@ export default function WordPressPage() {
           to maintain.
         </p>
         <div className="mt-8 flex flex-wrap gap-4">
-          <MarketingAuthCta
-            loggedOutLabel="Start free"
-            className="inline-flex min-h-11 items-center rounded-lg btn-primary-gradient px-5 py-3 text-sm font-semibold text-primary-foreground"
-          />
-          <Link
-            href="/pricing"
-            className="inline-flex min-h-11 items-center rounded-lg border border-border px-5 py-3 text-sm font-semibold text-foreground hover:bg-muted"
-          >
-            See pricing
-          </Link>
+          <MarketingAuthCta variant="primary" size="lg" loggedOutLabel="Start free" />
+          <Button asChild variant="secondary" size="lg">
+            <Link href="/pricing">See pricing</Link>
+          </Button>
         </div>
       </div>
       <section className="mt-16 max-w-3xl">

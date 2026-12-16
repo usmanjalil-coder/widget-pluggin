@@ -1,5 +1,7 @@
 "use client";
 
+import { UsageBar } from "@/components/shared/UsageRow";
+import styles from "@/components/dashboard/PanelStyles.module.css";
 import { Badge, Card, EmptyState } from "@/components/ui";
 import {
   Table,
@@ -23,20 +25,15 @@ function ShareBar({ conversations, total, botName }) {
 
   return (
     <div className="flex min-w-32 items-center gap-3">
-      <div
-        role="progressbar"
+      <UsageBar
+        percent={percent}
+        className="flex-1"
         aria-label={`${botName} share of conversations`}
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={Math.round(percent)}
-        className="h-2 flex-1 overflow-hidden rounded-full bg-primary/15"
-      >
-        <div
-          className="h-full rounded-full bg-primary transition-[width] motion-reduce:transition-none"
-          style={{ width: `${percent}%` }}
-        />
-      </div>
-      <span className="w-10 text-right text-[13px] text-muted-foreground">
+      />
+      <span className="w-10 text-right text-sm text-muted-foreground">
         {Math.round(percent)}%
       </span>
     </div>
@@ -46,7 +43,7 @@ function ShareBar({ conversations, total, botName }) {
 function BotName({ item }) {
   return (
     <div className="flex min-w-0 items-center gap-2">
-      <span className="truncate font-medium">{item.botName}</span>
+      <span className="wrap-anywhere font-medium">{item.botName}</span>
       {item.deleted && <Badge tone="default">Deleted</Badge>}
     </div>
   );
@@ -66,39 +63,40 @@ export default function UsageByBot({ items, conversationTotal }) {
         <h2 id="usage-by-bot-heading" className="text-base font-semibold">
           Usage by bot
         </h2>
-        <p className="mt-1 text-[13px] text-muted-foreground">
+        <p className="mt-1 text-xs text-muted-foreground">
           Conversations and leads captured during the current billing cycle.
         </p>
       </div>
 
       {!items.length ? (
         <EmptyState
+          className={styles.empty}
           title="No bot usage yet"
           body="Per-bot activity will appear here after your bots receive conversations."
         />
       ) : (
-        <Card className="min-w-0 p-0">
+        <Card className="min-w-0 overflow-hidden p-0">
           <div className="hidden md:block">
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead className="px-6">Bot</TableHead>
+                  <TableHead className="px-5">Bot</TableHead>
                   <TableHead className="text-right">Conversations</TableHead>
                   <TableHead className="text-right">Leads captured</TableHead>
-                  <TableHead className="px-6">Share</TableHead>
+                  <TableHead className="px-5">Share</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {items.map((item) => (
                   <TableRow key={item.botId}>
-                    <TableCell className="max-w-64 px-6">
+                    <TableCell className="max-w-64 px-5">
                       <BotName item={item} />
                     </TableCell>
                     <TableCell className="text-right font-medium">
                       {number.format(item.conversations)}
                     </TableCell>
                     <TableCell className="text-right">{number.format(item.leads)}</TableCell>
-                    <TableCell className="px-6">
+                    <TableCell className="px-5">
                       <ShareBar
                         conversations={item.conversations}
                         total={total}
@@ -110,12 +108,12 @@ export default function UsageByBot({ items, conversationTotal }) {
               </TableBody>
               <TableFooter>
                 <TableRow>
-                  <TableCell className="px-6 font-semibold">Total</TableCell>
+                  <TableCell className="px-5 font-semibold">Total</TableCell>
                   <TableCell className="text-right font-semibold">{number.format(total)}</TableCell>
                   <TableCell className="text-right font-semibold">
                     {number.format(leadsTotal)}
                   </TableCell>
-                  <TableCell className="px-6 text-[13px] text-muted-foreground">
+                  <TableCell className="px-5 text-sm text-muted-foreground">
                     {total > 0 ? "100%" : "0%"}
                   </TableCell>
                 </TableRow>
@@ -129,11 +127,11 @@ export default function UsageByBot({ items, conversationTotal }) {
                 <BotName item={item} />
                 <dl className="grid grid-cols-2 gap-4 text-sm">
                   <div>
-                    <dt className="text-[13px] text-muted-foreground">Conversations</dt>
+                    <dt className="text-xs text-muted-foreground">Conversations</dt>
                     <dd className="mt-1 font-semibold">{number.format(item.conversations)}</dd>
                   </div>
                   <div>
-                    <dt className="text-[13px] text-muted-foreground">Leads captured</dt>
+                    <dt className="text-xs text-muted-foreground">Leads captured</dt>
                     <dd className="mt-1 font-semibold">{number.format(item.leads)}</dd>
                   </div>
                 </dl>
@@ -146,11 +144,11 @@ export default function UsageByBot({ items, conversationTotal }) {
             ))}
             <div className="grid grid-cols-2 gap-4 bg-muted/50 p-5 text-sm">
               <div>
-                <p className="text-[13px] text-muted-foreground">Total conversations</p>
+                <p className="text-xs text-muted-foreground">Total conversations</p>
                 <p className="mt-1 font-semibold">{number.format(total)}</p>
               </div>
               <div>
-                <p className="text-[13px] text-muted-foreground">Total leads</p>
+                <p className="text-xs text-muted-foreground">Total leads</p>
                 <p className="mt-1 font-semibold">{number.format(leadsTotal)}</p>
               </div>
             </div>

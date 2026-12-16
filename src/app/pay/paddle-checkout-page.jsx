@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "@/components/ui/button";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -62,20 +63,13 @@ export default function CheckoutRedirectPage() {
         {showActions && (
           <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
             {state === "error" && (
-              <button
-                type="button"
-                onClick={() => window.location.reload()}
-                className="inline-flex min-h-10 items-center justify-center rounded-lg btn-primary-gradient px-4 py-2 text-sm font-medium text-primary-foreground outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring"
-              >
+              <Button variant="primary" type="button" onClick={() => window.location.reload()}>
                 Retry checkout
-              </button>
+              </Button>
             )}
-            <Link
-              href="/dashboard/billing"
-              className="inline-flex min-h-10 items-center justify-center rounded-lg border border-border px-4 py-2 text-sm font-medium outline-none transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              Return to billing
-            </Link>
+            <Button asChild variant="secondary">
+              <Link href="/dashboard/billing">Return to billing</Link>
+            </Button>
           </div>
         )}
       </section>

@@ -12,7 +12,7 @@ import usePlanLimits from "../usePlanLimits";
 const EMPTY = [];
 const EMPTY_STATS = { sources: 0, ready: 0, needs_attention: 0 };
 
-function BotKnowledge({ botId, embedded }) {
+function BotKnowledge({ botId, embedded, waitingForBot }) {
   const client = useQueryClient();
   const planLimits = usePlanLimits();
   const [search, setSearch] = useState("");
@@ -92,8 +92,8 @@ function BotKnowledge({ botId, embedded }) {
       onStatusChange={onStatusChange}
       onPageChange={onPageChange}
       refreshing={query.isFetching}
-      loading={Boolean(botId) && query.isPending}
-      error={query.error ? getErrorMessage(query.error, "Could not load knowledge sources.") : ""}
+      loading={botId ? query.isPending : waitingForBot}
+      error={!query.data && query.error ? getErrorMessage(query.error, "Could not load knowledge sources.") : ""}
       onReload={query.refetch}
       onAdd={onAdd}
       onUpdate={onUpdate}
@@ -103,6 +103,6 @@ function BotKnowledge({ botId, embedded }) {
 }
 
 export default function KnowledgePage({ embedded = false }) {
-  const { selectedBotId } = useDashboard();
-  return <BotKnowledge embedded={embedded} key={selectedBotId} botId={selectedBotId} />;
+  const { selectedBotId, botsLoading } = useDashboard();
+  return <BotKnowledge waitingForBot={botsLoading} embedded={embedded} key={selectedBotId} botId={selectedBotId} />;
 }

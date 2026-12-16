@@ -1,5 +1,6 @@
 "use client";
 
+import StatusStrip from "@/components/shared/StatusStrip";
 import { CalendarClock } from "lucide-react";
 import { Button } from "@/components/ui";
 import { billingDate } from "./BillingDetails";
@@ -17,9 +18,20 @@ export default function PendingChangeBanner({
   const targetName = targetPlan?.name || pendingChange.planKey;
 
   return (
-    <div
-      className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-primary/20 bg-primary/5 p-4"
-      role="status"
+    <StatusStrip
+      action={
+        <Button
+          loadingLabel="Updating…"
+          loading={pending}
+          type="button"
+          variant="secondary"
+          className="shrink-0"
+          onClick={onKeepCurrent}
+          disabled={pending}
+        >
+          {"Keep " + currentPlan.name}
+        </Button>
+      }
     >
       <p className="flex min-w-0 items-start gap-2 text-sm text-foreground">
         <CalendarClock className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
@@ -29,15 +41,6 @@ export default function PendingChangeBanner({
           <strong>{currentPlan.name}</strong> until then.
         </span>
       </p>
-      <Button
-        type="button"
-        variant="secondary"
-        className="min-h-10 shrink-0"
-        onClick={onKeepCurrent}
-        disabled={pending}
-      >
-        {pending ? "Updating…" : "Keep " + currentPlan.name}
-      </Button>
-    </div>
+    </StatusStrip>
   );
 }

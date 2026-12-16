@@ -1,0 +1,562 @@
+/* Scoped to dashboard panels and their portalled controls. */
+.surface {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  --panel-muted: color-mix(in srgb, var(--muted-foreground) 78%, var(--foreground));
+  --panel-link: color-mix(in srgb, var(--primary-text) 85%, var(--foreground));
+  --panel-danger: color-mix(in srgb, var(--destructive) 60%, var(--foreground));
+}
+
+.surface :global(.text-muted-foreground),
+.surface :is(input, textarea)::placeholder {
+  color: var(--panel-muted);
+}
+
+.surface :global(.text-primary),
+.surface :global(.hover\:text-primary):hover {
+  color: var(--panel-link);
+}
+
+.surface :global(.text-destructive),
+.surface [data-variant="destructive"][role="menuitem"],
+.surface :global(.hover\:text-destructive):hover {
+  color: var(--panel-danger);
+}
+
+.surface [data-slot="native-select-wrapper"],
+.surface :is(input, textarea, select, [data-slot="select-trigger"]):disabled {
+  opacity: 1;
+}
+
+.surface :is(input, textarea, select, [data-slot="select-trigger"]):disabled {
+  color: var(--panel-muted);
+  background: var(--muted);
+}
+
+.surface [data-slot="badge"] {
+  max-width: 100%;
+  padding: 0.125rem 0.5rem;
+  white-space: normal;
+  transition-property: box-shadow;
+}
+
+.surface :is([data-slot="label"], [data-slot="card-description"], [data-slot="dialog-description"]) {
+  font-size: 0.8125rem;
+  line-height: 1.125rem;
+}
+
+.surface :is([data-slot="input"], [data-slot="textarea"], [data-slot="select-trigger"], select) {
+  max-width: 100%;
+  font-size: 0.875rem;
+  background-color: var(--card);
+}
+
+.surface [data-slot="card"]:global(.p-6) {
+  padding: 1.25rem;
+}
+
+.surface [data-slot="card"] > div:has(> [data-slot="card-title"]) {
+  margin-bottom: 1rem;
+}
+
+.surface [data-slot="card-title"] {
+  margin-bottom: 0.25rem;
+}
+
+.surface [data-slot="table"] {
+  font-variant-numeric: tabular-nums;
+}
+
+.surface :is(th, td) {
+  padding: 0.75rem;
+}
+
+.surface :is(th, td):first-child {
+  padding-left: 1.25rem;
+}
+
+.surface :is(th, td):last-child {
+  padding-right: 1.25rem;
+}
+
+.surface th {
+  font-size: 0.75rem;
+  letter-spacing: 0.05em;
+}
+
+.surface[data-slot="dialog-content"] {
+  max-height: calc(100dvh - 2rem);
+  overflow-y: auto;
+  grid-template-columns: minmax(0, 1fr);
+  padding: 1.25rem;
+  border-radius: var(--radius-xl);
+}
+
+.surface [data-slot="sheet-header"]:not(:global(.sr-only)) [data-slot="sheet-title"],
+.surface [data-slot="dialog-title"] {
+  padding-right: 2rem;
+  font-size: 1rem;
+  line-height: 1.5rem;
+}
+
+.surface [data-slot="dialog-footer"] {
+  flex-wrap: wrap;
+}
+
+.surface [data-slot="tabs-trigger"],
+.tab {
+  padding: 0.5rem 0.75rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.125rem;
+  border-radius: var(--radius);
+  color: var(--panel-muted);
+}
+
+.surface [data-slot="tabs-trigger"][data-state="active"],
+.tab[aria-current="page"] {
+  background: var(--accent);
+  color: var(--accent-foreground);
+  box-shadow: none;
+}
+
+.tab:hover,
+.surface [data-slot="tabs-trigger"]:hover {
+  color: var(--foreground);
+  background: var(--muted);
+}
+
+/* PricingCards is also used outside the dashboard. */
+.plans article {
+  padding: 1.25rem;
+  background-color: var(--card);
+}
+
+.plans article > :global(.border-t) {
+  padding-top: 1rem;
+}
+
+.plans article h3 {
+  font-size: 1rem;
+  line-height: 1.5rem;
+}
+
+.plans article :global(.text-3xl) {
+  font-size: 1.75rem;
+  line-height: 2.125rem;
+}
+
+.plans article > :is(:global(.mt-5), :global(.mt-6), :global(.mt-7)) {
+  margin-top: 1rem;
+}
+
+@media (width < 48rem) {
+  .surface :is([data-slot="input"], [data-slot="select-trigger"], select, [data-slot="tabs-trigger"]),
+  .tab {
+    min-height: 2.75rem;
+  }
+
+  .tab {
+    padding-inline: 0.5rem;
+  }
+
+  .surface :is([data-slot="input"], [data-slot="textarea"], select) {
+    font-size: 1rem;
+  }
+}
+
+.empty {
+  display: flex;
+  min-height: 18rem;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-style: solid;
+  padding: 1.25rem;
+  background: var(--card);
+  box-shadow: var(--shadow-sm);
+}
+
+.insetEmpty {
+  border: 0;
+  background: transparent;
+  padding: 1rem;
+}
+
+/* Keep the comparison link usable while the existing plan grid reserves its height. */
+.planList,
+.planList > :first-child {
+  display: grid;
+  gap: 1rem;
+}
+
+.planList > :first-child {
+  grid-area: 1 / 1 / 3 / 2;
+  grid-template-rows: subgrid;
+}
+
+.planList > :first-child > div {
+  visibility: hidden;
+  margin: 0;
+}
+
+.planList > :last-child {
+  grid-area: 1 / 1;
+}
+
+.overviewScale h1,
+.account h1,
+.collection h1 {
+  font-size: 1.25rem;
+  line-height: 1.75rem;
+  letter-spacing: -0.015em;
+}
+
+.account h1 + p,
+.collection h1 + p,
+.collection td {
+  font-size: 0.8125rem;
+  line-height: 1.125rem;
+}
+
+.collection.surface table :is(th, td) {
+  padding: 0.625rem 1rem;
+}
+
+.collection.surface th {
+  background: var(--muted);
+  font-size: 0.6875rem;
+}
+
+.collection [data-slot="badge"] {
+  border-radius: var(--radius-sm);
+  font-size: 0.6875rem;
+}
+
+.leadDrawer.surface select {
+  min-height: 2.25rem;
+  padding-inline: 0.5rem 2.25rem;
+}
+
+@media (width >= 48rem) {
+  .collection.surface :is(input, select, [data-slot="select-trigger"]),
+  .leadDrawer.surface select {
+    font-size: 0.8125rem;
+    border-radius: var(--radius-md);
+  }
+}
+
+@media (width < 48rem) {
+  .leadDrawer.surface select {
+    min-height: 2.75rem;
+    min-width: 2.75rem;
+  }
+}
+
+.accountLink {
+  color: var(--panel-muted);
+}
+
+.accountLink:hover {
+  background: var(--muted);
+  color: var(--foreground);
+}
+
+.accountLink[aria-current="page"] {
+  background: var(--sidebar-accent);
+  color: var(--sidebar-accent-foreground);
+  border-color: color-mix(in srgb, var(--primary) 30%, transparent);
+  font-weight: 500;
+}
+
+.accountLink[aria-current="page"] svg {
+  color: var(--panel-link);
+}
+
+.account [data-slot="card"] {
+  box-shadow: none;
+}
+
+.account.surface [data-slot="card"] > div:has(> [data-slot="card-title"]) {
+  margin-bottom: 1.25rem;
+}
+
+.account.surface [data-slot="card-title"] {
+  margin-bottom: 0.125rem;
+  font-size: 0.9375rem;
+  line-height: 1.375rem;
+  letter-spacing: -0.01em;
+}
+
+.account.surface [data-slot="label"] {
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
+.account [data-slot="input"] {
+  height: 2.5rem;
+  border-radius: var(--radius-md);
+  box-shadow: none;
+}
+
+.account [data-slot="input"][readonly] {
+  background: var(--muted);
+}
+
+.account [role="status"] {
+  font-size: 0.8125rem;
+  line-height: 1.125rem;
+}
+
+@media (width < 48rem) {
+
+
+  .account.surface [data-slot="card"]:global(.p-6) {
+    padding: 1rem;
+  }
+
+  .account [aria-label="Profile"] a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    max-width: 100%;
+  }
+}
+
+.account .preferenceSwitch {
+  position: relative;
+  margin-inline-end: 0.375rem;
+}
+
+.preferenceSwitch::after {
+  content: "";
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: 2.75rem;
+  height: 2.75rem;
+  transform: translate(-50%, -50%);
+}
+
+.preferenceSwitch[data-state="unchecked"] {
+  background: color-mix(in srgb, var(--muted-foreground) 55%, var(--card));
+}
+
+.keyList {
+  container-type: inline-size;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.account .keyList :is(th, td) {
+  padding: 0.625rem 0.75rem;
+  font-size: 0.8125rem;
+  line-height: 1.125rem;
+  white-space: normal;
+}
+
+.account .keyList th {
+  background: var(--muted);
+  color: var(--panel-muted);
+  font-size: 0.6875rem;
+}
+
+.keyList td > span[aria-hidden] {
+  display: none;
+}
+
+.keyList code {
+  display: inline-block;
+  overflow-wrap: anywhere;
+}
+
+@container (width < 40rem) {
+  .account .keyList :is(table, tbody) {
+    display: block;
+  }
+
+  .keyList thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .keyList tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.875rem;
+  }
+
+  .account .keyList td {
+    grid-column: 1 / -1;
+    padding: 0;
+  }
+
+  .account .keyList td:first-child {
+    font-size: 0.875rem;
+  }
+
+  .account .keyList td:nth-child(2) {
+    grid-column: 1;
+  }
+
+  .account .keyList td:last-child {
+    grid-area: 2 / 2;
+  }
+
+  .keyList td:has(> span[aria-hidden]) {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem;
+    color: var(--foreground);
+  }
+
+  .keyList td > span[aria-hidden] {
+    display: inline;
+    color: var(--panel-muted);
+  }
+
+
+}
+
+.keyDialog.surface [data-slot="dialog-title"] {
+  font-size: 0.9375rem;
+  line-height: 1.375rem;
+  letter-spacing: -0.01em;
+}
+
+.keyDialog [data-slot="dialog-header"] {
+  gap: 0.25rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .account .preferenceSwitch,
+  .preferenceSwitch [data-slot="switch-thumb"],
+  .keyDialog.surface[data-state] {
+    transition: none;
+    animation: none;
+  }
+}
+
+/* Apply only to the dashboard panels and portal content using this scale. */
+.overviewScale {
+  min-width: 0;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  overflow-wrap: anywhere;
+}
+
+.overviewScale h1 + p,
+.overviewScale [data-slot="label"],
+.overviewScale [data-slot="dialog-description"],
+.overviewScale [data-slot="table"] td {
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
+.overviewScale [data-slot="card-title"],
+.overviewScale [data-slot="dialog-title"],
+.overviewScale :is(.empty, .insetEmpty) h3 {
+  font-size: 1rem;
+  line-height: 1.5rem;
+  font-weight: 600;
+}
+
+.overviewScale [data-slot="card-description"],
+.overviewScale :is(.empty, .insetEmpty) p,
+.overviewScale [data-slot="badge"],
+.overviewScale .plans article > p:global(.mt-3) {
+  font-size: 0.75rem;
+  line-height: 1rem;
+}
+
+.overviewScale [data-slot="badge"] {
+  border-radius: var(--radius-sm, 6px);
+  gap: 0.25rem;
+}
+
+.overviewScale [data-slot="table-container"] {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.overviewScale [data-slot="table"] th {
+  background: var(--muted);
+  color: var(--panel-muted);
+}
+
+.overviewScale [data-slot="table"] :is(th, td) {
+  padding-block: 0.625rem;
+}
+
+.overviewScale[data-slot="dialog-content"] [data-slot="label"] {
+  font-weight: 500;
+}
+
+.overviewScale [data-slot="dialog-header"] {
+  gap: 0.25rem;
+  text-align: left;
+}
+
+.overviewScale [data-slot="dialog-footer"] > button {
+  flex-shrink: 1;
+}
+
+.overviewScale :is([data-slot="input"], [data-slot="select-trigger"], select, textarea) {
+  min-width: 0;
+  border-radius: var(--radius-md, 8px);
+}
+
+.overviewScale :is([role="menuitem"], [data-slot="select-item"]) {
+  min-height: 2.25rem;
+  font-size: 0.875rem;
+}
+
+.overviewScale :global(.text-warning-foreground) {
+  color: color-mix(in srgb, var(--warning-foreground) 80%, var(--foreground));
+}
+
+.overviewScale :global(.text-success-foreground) {
+  color: color-mix(in srgb, var(--success-foreground) 85%, var(--foreground));
+}
+
+.accountMenu [role="menuitem"] {
+  min-height: 2.25rem;
+  padding-inline: 0.75rem;
+  border-radius: var(--radius-md, 8px);
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: color-mix(in srgb, var(--muted-foreground) 75%, var(--foreground));
+}
+
+.accountMenu [role="menuitem"]:is(:focus, [data-highlighted]) {
+  color: var(--sidebar-accent-foreground);
+  background: var(--sidebar-accent);
+}
+
+@media (width < 48rem) {
+  .overviewScale.surface[data-slot="dialog-content"],
+  .overviewScale.surface [data-slot="card"]:is(:global(.p-6), :global(.p-5)),
+  .overviewScale .plans article {
+    padding: 1rem;
+  }
+
+  .overviewScale :is([role="menuitem"], [data-slot="select-item"]),
+  .accountMenu [role="menuitem"] {
+    min-height: 2.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .overviewScale[data-slot="dialog-content"],
+  .overviewScale :is(input, textarea, button, a),
+  .accountMenu[data-state] {
+    animation: none;
+    transition: none;
+  }
+}

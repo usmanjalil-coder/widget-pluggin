@@ -11,7 +11,7 @@ import { Check } from "lucide-react";
 import { Badge, Button } from "@/components/ui";
 import { billingDate } from "@/lib/billing-date";
 
-function DashboardPlanCard({ plan, currentPlan, onSelectPlan, pending, highestPrice, loading }) {
+function DashboardPlanCard({ primary, plan, currentPlan, onSelectPlan, pending, highestPrice, loading }) {
   const isCurrent = !loading && plan.key === currentPlan?.key;
   const isDowngrade =
     !loading && Boolean(currentPlan) && plan.priceCents < currentPlan.priceCents;
@@ -81,7 +81,7 @@ function DashboardPlanCard({ plan, currentPlan, onSelectPlan, pending, highestPr
       </div>
       {loading ? (
         <div className="mt-7 space-y-2 text-center">
-          <Button type="button" variant="secondary" disabled className="min-h-10 w-full">
+          <Button type="button" variant="secondary" disabled className="w-full">
             {action}
           </Button>
         </div>
@@ -96,7 +96,7 @@ function DashboardPlanCard({ plan, currentPlan, onSelectPlan, pending, highestPr
         </p>
       ) : paymentBlocked ? (
         <div className="mt-7 space-y-2 text-center">
-          <Button type="button" className="min-h-10 w-full" disabled>
+          <Button variant="secondary" type="button" className="w-full" disabled>
             {action}
           </Button>
           <p className="text-[13px] text-muted-foreground">
@@ -116,14 +116,18 @@ function DashboardPlanCard({ plan, currentPlan, onSelectPlan, pending, highestPr
       ) : (
         <div className="mt-7 space-y-2 text-center">
           <Button
+            loadingLabel="Updating…"
+            loading={pending}
             type="button"
-            variant={action === "Upgrade" ? "primary" : "secondary"}
-            title={!plan.canCheckout ? "Online checkout isn’t configured for this plan yet." : undefined}
+            variant={primary ? "primary" : "secondary"}
+            title={
+              !plan.canCheckout ? "Online checkout isn’t configured for this plan yet." : undefined
+            }
             disabled={pending || !plan.canCheckout}
             onClick={() => onSelectPlan?.(plan)}
-            className="min-h-10 w-full"
+            className="w-full"
           >
-            {pending ? "Updating…" : plan.canCheckout ? action : "Not configured"}
+            {plan.canCheckout ? action : "Not configured"}
           </Button>
           {plan.key === "free" && effectiveDate && (
             <p className="text-xs text-muted-foreground">Takes effect {effectiveDate}</p>
@@ -142,12 +146,14 @@ export const PricingCards = memo(function PricingCards({
   loading = false,
 }) {
   if (mode === "dashboard") {
+    const upgrade = plans.find((plan) => plan.canCheckout && plan.priceCents > (currentPlan?.priceCents ?? 0));
     return (
       <div className="space-y-4">
         <div className="grid gap-4 lg:grid-cols-3">
           {plans.map((plan) => (
             <DashboardPlanCard
               key={plan.key}
+              primary={plan === upgrade}
               plan={plan}
               highestPrice={plan.priceCents === Math.max(...plans.map((item) => item.priceCents))}
               currentPlan={currentPlan}
@@ -157,9 +163,9 @@ export const PricingCards = memo(function PricingCards({
             />
           ))}
         </div>
-        <Link href="/pricing" className="inline-block text-sm font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-          Compare all features
-        </Link>
+        <Button asChild variant="link">
+          <Link href="/pricing">Compare all features</Link>
+        </Button>
       </div>
     );
   }

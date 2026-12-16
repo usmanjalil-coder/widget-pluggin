@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { Breadcrumbs } from "@/components/marketing/Breadcrumbs";
 import { PostToc } from "@/components/marketing/PostToc";
@@ -81,18 +82,12 @@ export default function ApiDocsPage() {
             {apiDocs.subtitle}
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
-            <Link
-              href="/dashboard/account#api-keys"
-              className="inline-flex items-center rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              Manage API keys
-            </Link>
-            <Link
-              href="/pricing"
-              className="inline-flex items-center rounded-lg border border-border bg-card px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              View plans
-            </Link>
+            <Button asChild variant="primary">
+              <Link href="/dashboard/account#api-keys">Manage API keys</Link>
+            </Button>
+            <Button asChild variant="secondary">
+              <Link href="/pricing">View plans</Link>
+            </Button>
           </div>
         </header>
 

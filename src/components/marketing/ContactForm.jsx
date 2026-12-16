@@ -126,8 +126,13 @@ export function ContactForm() {
             <Textarea name="message" rows={4} required minLength={10} maxLength={5000} value={values.message} onChange={(event) => update("message", event.target.value)} aria-invalid={Boolean(errors.message)} aria-describedby={errors.message ? "contact-message-error" : undefined} className="w-full rounded-xl border border-border bg-card px-3 py-2.5 text-foreground" placeholder="Tell us about your website and goals" />
             {errors.message && <span id="contact-message-error" className="mt-1 block text-xs text-destructive">{errors.message[0]}</span>}
           </Label>
-          <Button type="submit" disabled={isSubmitting} className="min-h-11 rounded-xl px-4 text-sm font-semibold">
-            {isSubmitting ? "Sending…" : "Send message"}
+          <Button
+            loadingLabel="Sending…"
+            loading={isSubmitting}
+            type="submit"
+            disabled={isSubmitting}
+          >
+            Send message
           </Button>
         </form>
       )}

@@ -1,0 +1,86 @@
+.docs {
+  --docs-link: color-mix(in srgb, var(--primary-text) 85%, var(--foreground));
+  --docs-muted: color-mix(in srgb, var(--muted-foreground) 75%, var(--foreground));
+  color: var(--foreground);
+  overflow-wrap: anywhere;
+}
+
+.docs :global(.text-muted-foreground) {
+  color: var(--docs-muted);
+}
+
+.docs main :is(:global(.text-base), :global(.text-lg)) {
+  line-height: 1.6;
+}
+
+.docs :global(.text-primary),
+.docs a[aria-current] {
+  color: var(--docs-link);
+}
+
+.docs a:not([data-slot="button"]):hover {
+  color: var(--foreground);
+}
+
+.docs :is(a, summary, button):focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.docs :is([data-slot="card"], details, :global(.rounded-xl)) {
+  border-radius: var(--radius-xl, 12px);
+  border-color: var(--border);
+}
+
+.docs :is([data-slot="card"], details, table) {
+  background: var(--card);
+}
+
+.docs th {
+  background: var(--muted);
+  color: var(--docs-muted);
+}
+
+.docs [data-slot="tabs-trigger"][data-state="active"] {
+  background: var(--accent);
+  color: var(--accent-foreground);
+}
+
+.docs pre {
+  max-width: 100%;
+  overflow-x: auto;
+  background: var(--muted);
+  color: var(--foreground);
+  tab-size: 2;
+}
+
+.docs :not(pre) > code {
+  background: var(--muted);
+  color: var(--foreground);
+  border-radius: var(--radius-sm, 6px);
+  padding: 0.125em 0.35em;
+  font-size: 0.875em;
+  box-decoration-break: clone;
+}
+
+.docs :global(.bg-warning-bg) {
+  background: var(--warning-bg);
+  border-color: color-mix(in srgb, var(--warning) 35%, var(--border));
+  color: color-mix(in srgb, var(--warning-foreground) 80%, var(--foreground));
+}
+
+@media (width < 48rem) {
+  .docs summary {
+    min-height: 2.75rem;
+  }
+
+  .docs pre {
+    padding: 4rem 1rem 1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .docs :is(a, button, tr) {
+    transition: none;
+  }
+}

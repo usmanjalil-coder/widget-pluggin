@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Breadcrumbs } from "@/components/marketing/Breadcrumbs";
@@ -160,16 +161,10 @@ export default async function PostPage({ params }) {
           Start with your existing pages and FAQs. Your team stays in charge of follow-up.
         </p>
         <div className="mt-6 flex flex-wrap gap-3">
-          <MarketingAuthCta
-            loggedOutLabel="Start free"
-            className="rounded-lg btn-primary-gradient px-5 py-3 text-sm font-semibold text-primary-foreground"
-          />
-          <Link
-            href="/pricing"
-            className="rounded-lg border border-border px-5 py-3 text-sm font-semibold text-foreground"
-          >
-            See pricing
-          </Link>
+          <MarketingAuthCta variant="primary" size="lg" loggedOutLabel="Start free" />
+          <Button asChild variant="secondary" size="lg">
+            <Link href="/pricing">See pricing</Link>
+          </Button>
         </div>
       </section>
     </main>

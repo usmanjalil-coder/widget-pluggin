@@ -1,16 +1,19 @@
 "use client";
 
+import PanelLoading from "@/components/shared/PanelLoading";
+import styles from "@/components/dashboard/PanelStyles.module.css";
 import { lazy, Suspense, useEffect, useState } from "react";
 import Link from "next/link";
+import { Bot } from "lucide-react";
+import { Badge, Button, EmptyState } from "@/components/ui";
 import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 import DeleteBotDialog from "../DeleteBotDialog";
 import PageHeader from "@/components/shared/PageHeader";
-import useDelayedLoading from "../useDelayedLoading";
-import DelayedLoadingIndicator from "../DelayedLoadingIndicator";
 import { deleteBot } from "@/lib/api/bots.api";
 import { getErrorMessage } from "@/lib/api-errors";
 import { useDashboard } from "../dashboard-context";
+import { cn } from "@/lib/utils";
 import { botTabs } from "../dashboard-navigation";
 
 const loadAppearancePage = () => import("./AppearancePage");
@@ -23,19 +26,9 @@ const BotSettingsPage = lazy(loadBotSettingsPage);
 const KnowledgePage = lazy(loadKnowledgePage);
 const InstallPanel = lazy(loadInstallPanel);
 
-function TabContentFallback() {
-  const showLoading = useDelayedLoading(true);
-
-  return (
-    <div className="flex min-h-96 items-center justify-center" aria-busy="true">
-      <DelayedLoadingIndicator visible={showLoading} />
-    </div>
-  );
-}
-
-export default function BotDetailPage({ botId }) {
-  const { bots, selectedBot, setBots, setSelectedBotId } = useDashboard();
-  const [confirmDelete, setConfirmDelete] = useState(false);
+export default function BotDetailPage({ botId, routeLoading }) {
+  const { bots, botsLoading, botsError, selectedBot, setBots, setSelectedBotId } = useDashboard();
+  const [botToDelete, setBotToDelete] = useState(null);
   const [deleting, setDeleting] = useState(false);
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -79,16 +72,74 @@ export default function BotDetailPage({ botId }) {
       toast.error(getErrorMessage(deleteError, "Bot could not be deleted."));
     } finally {
       setDeleting(false);
-      setConfirmDelete(false);
+      setBotToDelete(null);
     }
   };
+  const settings = tab === "settings";
+  const install = tab === "install";
+  const appearance = tab === "appearance";
+  if (appearance && !botsLoading && !botsError && !bots.length) {
+    return (
+      <div className={`${styles.surface} ${styles.overviewScale} grid min-h-[calc(100dvh-8rem)] place-items-center`}>
+        <EmptyState
+          className={`${styles.empty} w-full max-w-md`}
+          icon={Bot}
+          title="No bot selected"
+          body="Select an existing bot from the sidebar or create a new bot to customize its widget appearance."
+          action={
+            <div className="flex flex-wrap justify-center gap-2">
+              <Button asChild>
+                <Link href="/dashboard/bots?create=1">Create bot</Link>
+              </Button>
+              <Button asChild variant="secondary">
+                <Link href="/dashboard/bots">View all bots</Link>
+              </Button>
+            </div>
+          }
+        />
+      </div>
+    );
+  }
+
+  const fallback = (
+    <PanelLoading
+      title={settings ? "General" : install ? "Embed code" : appearance ? "Branding" : currentPageLabel}
+      subtitle={settings ? "Bot purpose, status, limits, and regional preferences."
+        : appearance ? "Your public widget identity." : undefined}
+      className={install ? "min-h-52" : "min-h-80"}
+    />
+  );
+  const paused = selectedBot?.status === "paused";
   return (
-    <div className="space-y-6">
-      <PageHeader
+    <div
+      className={cn(
+        styles.surface,
+        (appearance || tab === "knowledge") && styles.overviewScale,
+        settings ? "space-y-3" : "space-y-4",
+        (settings || appearance) && "-mt-3",
+        install && "mx-auto -mt-3 max-w-[1000px] [&_h1]:text-xl [&_h1+p]:text-[13px]",
+      )}
+    >
+      {settings && <SettingsHeader bot={selectedBot} paused={paused} />}
+      {!settings && <PageHeader
         title={currentPageLabel}
-        description={selectedBot?.name || "Bot details"}
-      />
-      <div className="flex gap-2 overflow-x-auto pb-1">
+        description={install ? (
+          <>
+            {selectedBot?.name}
+            <span className="max-sm:hidden">
+              {selectedBot?.name && " · "}Embed the widget on your website or connect via API.
+            </span>
+          </>
+        ) : appearance ? (
+          <>
+            {selectedBot?.name}
+            <span className="max-sm:hidden">
+              {selectedBot?.name && " · "}Customize how the chat widget looks on your website.
+            </span>
+          </>
+        ) : selectedBot?.name || "Bot details"}
+      />}
+      <div className={`${styles.surface} flex gap-1 pb-1 ${appearance || settings || install || tab === "knowledge" ? "overflow-x-auto border-b" : "flex-wrap"} ${install ? "max-sm:gap-0 max-sm:justify-between max-sm:[&_a]:min-w-11 max-sm:[&_a]:justify-center max-sm:[&_a]:px-1! max-sm:[&_a]:text-xs!" : ""}`}>
         {botTabs.map((item) => {
           const href = "/dashboard/bots/" + botId + "?tab=" + item.value;
 
@@ -98,31 +149,59 @@ export default function BotDetailPage({ botId }) {
               aria-current={tab === item.value ? "page" : undefined}
               href={href}
               onClick={(event) => handleTabClick(event, href)}
-              className={
-                "shrink-0 rounded-full px-3 py-2 text-sm font-medium " +
-                (tab === item.value
-                  ? "bg-primary text-primary-foreground"
-                  : "bg-card text-foreground ring-1 ring-border")
-              }
+              className={`${styles.tab} inline-flex shrink-0 items-center motion-safe:transition-colors`}
             >
               {item.label}
             </Link>
           );
         })}
       </div>
-      <Suspense fallback={<TabContentFallback />}>
+      {routeLoading ? fallback : <Suspense fallback={fallback}>
         {tab === "knowledge" ? (
           <KnowledgePage key={botId} embedded />
         ) : tab === "settings" ? (
-          <BotSettingsPage key={botId} onDelete={() => setConfirmDelete(true)} />
-        ) : tab === "install" ? (
-          <InstallPanel selectedBotId={botId} />
+          <BotSettingsPage key={botId} onDelete={setBotToDelete} />
+        ) : install ? (
+          <InstallPanel key={botId} selectedBotId={botId} />
         ) : (
           <AppearancePage key={botId} />
         )}
-      </Suspense>
-      <DeleteBotDialog bot={confirmDelete ? selectedBot : null} deletingBot={deleting}
-        onClose={() => setConfirmDelete(false)} onDelete={handleDeleteBot} />
+      </Suspense>}
+      {botToDelete && (
+        <DeleteBotDialog
+          requireName
+          bot={botToDelete}
+          deletingBot={deleting}
+          onClose={() => setBotToDelete(null)}
+          onDelete={handleDeleteBot}
+        />
+      )}
+    </div>
+  );
+}
+
+function SettingsHeader({ bot, paused }) {
+  return (
+    <div className="[&_h1]:text-xl [&_p]:text-[13px]">
+      <PageHeader
+        title="Settings"
+        description={
+          <>
+            {bot?.name}
+            <span className="max-sm:hidden">
+              {bot?.name && " · "}
+              {paused ? "Bot is paused and will not reply to new visitors."
+                : "Configure behavior, domains, notifications, and safety."}
+            </span>
+          </>
+        }
+        actions={bot?.status && (
+          <Badge tone={paused ? "warning" : "success"}>
+            <span aria-hidden="true" className="size-1.5 rounded-full bg-current" />
+            {paused ? "Paused" : "Active"}
+          </Badge>
+        )}
+      />
     </div>
   );
 }

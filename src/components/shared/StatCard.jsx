@@ -1,6 +1,8 @@
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+
 import { Card } from "@/components/ui";
+
+import PanelLoading, { LoadingValue } from "./PanelLoading";
 
 const number = new Intl.NumberFormat("en-US");
 
@@ -11,49 +13,36 @@ export default function StatCard({
   description,
   href,
   helper,
+  danger = false,
   loading = false,
+  onRetry,
 }) {
-  if (href) {
-    return (
-      <Link
-        href={href}
-        aria-label={`${label}: ${loading ? "Loading" : number.format(value)}. ${helper}`}
-        className="group block min-w-0 rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-      >
-        <Card className="h-full min-w-0 p-5 transition-[border-color,box-shadow] group-hover:border-primary/40 group-hover:shadow-md group-focus-visible:border-primary motion-reduce:transition-none sm:p-6">
-          <div className="flex items-center justify-between gap-3">
-            <span className="flex min-w-0 items-center gap-2 text-sm font-medium text-muted-foreground">
-              <Icon className="size-4 shrink-0 text-primary" aria-hidden="true" />
-              {label}
-            </span>
-            <ArrowRight
-              className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-1 motion-reduce:transition-none"
-              aria-hidden="true"
-            />
-          </div>
-          <p className="mt-5 text-3xl font-semibold tracking-normal tabular-nums text-foreground sm:text-4xl">
-            {loading ? "—" : number.format(value)}
-          </p>
-          <p className="mt-2 text-[13px] text-muted-foreground">{helper}</p>
-        </Card>
-      </Link>
-    );
-  }
-
-  return (
-    <Card className="gap-0 p-5">
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <p className="text-sm text-muted-foreground">{label}</p>
-          <p className="mt-2 text-2xl font-semibold tabular-nums text-foreground">{value}</p>
-        </div>
-        {Icon && (
-          <span className="grid size-10 place-items-center rounded-lg bg-accent text-primary">
-            <Icon className="size-5" />
-          </span>
-        )}
-      </div>
-      {description && <p className="mt-3 text-xs text-muted-foreground">{description}</p>}
+  const card = (
+    <Card
+      aria-busy={loading}
+      className={`flex h-full min-h-28 min-w-0 justify-between gap-1 p-4 transition-colors group-hover:border-primary/40 ${danger ? "border-destructive/30 bg-destructive-bg text-destructive" : ""}`}
+    >
+      <h2 className={`flex items-center justify-between gap-2 text-[13px] font-medium ${danger ? "" : "text-muted-foreground"}`}>
+        {label}
+        {Icon && <Icon className="size-[18px] shrink-0" aria-hidden="true" />}
+      </h2>
+      {onRetry ? <PanelLoading inline onRetry={onRetry} className="flex-1" /> : (
+        <p className="text-[28px] leading-[34px] font-semibold tracking-tight tabular-nums">
+          {loading ? <LoadingValue /> : href ? number.format(value) : value}
+        </p>
+      )}
+      {(description || helper || loading) && (
+        <p className={`min-h-[18px] truncate text-[13px] leading-[18px] ${danger ? "" : "text-muted-foreground"}`}>
+          {description || (!loading && !onRetry && helper)}
+        </p>
+      )}
     </Card>
+  );
+
+  if (!href || onRetry) return card;
+  return (
+    <Link href={href} className="group block h-full min-w-0 rounded-xl focus-visible:ring-2 focus-visible:ring-ring">
+      {card}
+    </Link>
   );
 }

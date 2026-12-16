@@ -1,8 +1,14 @@
 export const styles = `
 :host {
   all: initial;
+  --cb-window-height: 600px;
+  --cb-preview-scale: 1;
   font-family: var(--cb-font);
   color: var(--cb-text);
+}
+:host(.cb-compact) {
+  --cb-window-height: 540px;
+  --cb-preview-scale: .9;
 }
 [hidden] { display: none !important; }
 button:focus-visible { outline: 3px solid color-mix(in srgb, var(--cb-primary) 40%, var(--cb-text)); outline-offset: 2px; }
@@ -30,7 +36,13 @@ button {
 .cb-root.cb-preview { position: absolute; inset: 0; }
 .cb-preview .cb-launch-area { position: absolute; right: calc(16px + var(--cb-offset-x, 0px)); bottom: calc(16px + var(--cb-offset-y, 0px)); }
 .cb-preview.cb-left .cb-launch-area { right: auto; left: calc(16px + var(--cb-offset-x, 0px)); }
-.cb-preview .cb-window { top: 0; bottom: auto; width: min(350px, calc(100% - 32px)); height: min(580px, calc(100% - 92px)); min-height: 0; max-width: none; max-height: none; }
+.cb-preview .cb-window {
+  top: 0;
+  bottom: auto;
+  width: min(380px, 100% - 32px);
+  height: min(var(--cb-window-height), (100% - 92px) * var(--cb-preview-scale));
+  max-height: none;
+}
 .cb-preview.cb-left .cb-window { left: 16px; right: auto; }
 .cb-preview.cb-right .cb-window { right: 16px; left: auto; }
 .cb-fixed {
@@ -176,9 +188,8 @@ button {
   position: absolute;
   bottom: 76px;
   width: min(380px, calc(100vw - 32px));
-  height: min(600px, calc(100dvh - 120px));
-  min-height: min(420px, calc(100dvh - 32px));
-  max-height: none;
+  height: min(var(--cb-window-height), 100dvh - 120px);
+  max-height: calc(100dvh - 100px - var(--cb-offset-y, 0px));
   display: flex;
   flex-direction: column;
   overflow: hidden;

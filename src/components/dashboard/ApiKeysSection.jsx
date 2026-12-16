@@ -1,5 +1,7 @@
 "use client";
 
+import PanelLoading from "@/components/shared/PanelLoading";
+import styles from "@/components/dashboard/PanelStyles.module.css";
 import { useState } from "react";
 import Link from "next/link";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -17,8 +19,8 @@ import {
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { createApiKey, listApiKeys, revokeApiKey } from "@/lib/api/apiKeys.api";
 import { getErrorMessage } from "@/lib/api-errors";
-import useDelayedLoading from "./useDelayedLoading";
-import DelayedLoadingIndicator from "./DelayedLoadingIndicator";
+
+const dialogStyles = `${styles.surface} ${styles.account} ${styles.keyDialog}`;
 
 function formatDate(value, emptyLabel = "—") {
   if (!value) return emptyLabel;
@@ -61,7 +63,6 @@ export default function ApiKeysSection({ planKey, planLoading }) {
     refetchOnReconnect: false,
     retry: false,
   });
-  const showLoading = useDelayedLoading(planLoading || keysQuery.isPending);
 
   const createMutation = useMutation({
     mutationFn: (name) => createApiKey(name),
@@ -126,9 +127,7 @@ export default function ApiKeysSection({ planKey, planLoading }) {
     return (
       <section aria-label="API keys">
         <Card title="API keys" subtitle="Manage server-to-server keys for the direct chat API.">
-          <div className="flex min-h-40 items-center justify-center" aria-busy={planLoading}>
-            <DelayedLoadingIndicator visible={showLoading} />
-          </div>
+          <PanelLoading inline className="min-h-48" />
         </Card>
       </section>
     );
@@ -138,22 +137,22 @@ export default function ApiKeysSection({ planKey, planLoading }) {
     return (
       <section aria-label="API keys">
         <Card title="API keys" subtitle="Manage server-to-server keys for the direct chat API.">
-          <div className="flex flex-col items-start gap-4 rounded-xl border border-dashed bg-muted/40 p-6 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col items-start gap-4 border-t pt-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-start gap-3">
-              <span className="flex size-10 shrink-0 items-center justify-center rounded-lg border bg-card text-muted-foreground">
+              <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-accent text-accent-foreground">
                 <Lock className="size-4" aria-hidden="true" />
               </span>
               <div className="space-y-1">
                 <p className="text-sm font-semibold text-foreground">
                   API access is locked on the Free plan
                 </p>
-                <p className="text-[13px] text-muted-foreground">
+                <p className="text-[13px] leading-[18px] text-muted-foreground">
                   Upgrade to Starter or Pro to generate API keys and stream chat responses directly
                   from your backend.
                 </p>
               </div>
             </div>
-            <Button asChild className="shrink-0">
+            <Button asChild className="shrink-0 max-sm:w-full">
               <Link href="/dashboard/billing">Upgrade</Link>
             </Button>
           </div>
@@ -163,54 +162,44 @@ export default function ApiKeysSection({ planKey, planLoading }) {
   }
 
   const keys = Array.isArray(keysQuery.data) ? keysQuery.data : [];
+  const empty = keysQuery.isSuccess && keys.length === 0;
 
   return (
     <section aria-label="API keys" className="space-y-4">
       <Card title="API keys" subtitle="Manage server-to-server keys for the direct chat API.">
-        <div className="space-y-5">
+        <div className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="text-sm text-muted-foreground">
+            <p className="text-[13px] leading-[18px] text-muted-foreground">
               You can have up to 5 active API keys at a time.
             </p>
-            <Button type="button" onClick={() => setCreateOpen(true)}>
-              <Plus className="size-4" aria-hidden="true" />
-              Create API key
-            </Button>
+            {!empty && (
+              <Button type="button" disabled={!keysQuery.data} className="max-sm:w-full" onClick={() => setCreateOpen(true)}>
+                <Plus className="size-4" aria-hidden="true" />
+                Create API key
+              </Button>
+            )}
           </div>
 
           {keysQuery.isPending ? (
-            <div className="flex min-h-48 items-center justify-center" aria-busy={keysQuery.isPending}>
-              <DelayedLoadingIndicator visible={showLoading} />
-            </div>
-          ) : keysQuery.isError ? (
-            <div className="rounded-xl border border-destructive/30 bg-destructive/5 p-4">
-              <p role="alert" className="text-sm text-destructive">
-                {getErrorMessage(keysQuery.error, "Could not load API keys.")}
-              </p>
-              <Button
-                type="button"
-                variant="secondary"
-                size="sm"
-                className="mt-3"
-                onClick={() => keysQuery.refetch()}
-              >
-                Retry
-              </Button>
-            </div>
-          ) : keys.length === 0 ? (
+            <PanelLoading inline className="min-h-48" />
+          ) : !keysQuery.data && keysQuery.isError ? (
+            <PanelLoading inline className="min-h-48" onRetry={keysQuery.refetch} />
+          ) : empty ? (
             <EmptyState
+              icon={KeyRound}
+              className="rounded-lg border-border bg-muted/30 px-4 py-6 [&>h3]:text-sm [&>p]:mt-1"
               title="No API keys yet"
               body="Create an API key to call the chat API directly from your server."
               action={
                 <Button type="button" onClick={() => setCreateOpen(true)}>
-                  <KeyRound className="size-4" aria-hidden="true" />
+                  <Plus className="size-4" aria-hidden="true" />
                   Create API key
                 </Button>
               }
             />
           ) : (
-            <div className="overflow-x-auto rounded-xl border">
-              <Table>
+            <div className={styles.keyList}>
+              <Table aria-label="API keys">
                 <TableHeader>
                   <TableRow>
                     <TableHead>Name</TableHead>
@@ -226,8 +215,8 @@ export default function ApiKeysSection({ planKey, planLoading }) {
                     return (
                       <TableRow key={item.id}>
                         <TableCell className="font-medium text-foreground">
-                          <div className="flex items-center gap-2">
-                            <span>{item.name}</span>
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="min-w-0 wrap-anywhere">{item.name}</span>
                             {revoked && <Badge tone="default">Revoked</Badge>}
                           </div>
                         </TableCell>
@@ -237,9 +226,11 @@ export default function ApiKeysSection({ planKey, planLoading }) {
                           </code>
                         </TableCell>
                         <TableCell className="text-muted-foreground">
+                          <span aria-hidden="true">Created</span>
                           {formatDate(item.created_at)}
                         </TableCell>
                         <TableCell className="text-muted-foreground">
+                          <span aria-hidden="true">Last used</span>
                           {formatDate(item.last_used_at, "Never")}
                         </TableCell>
                         <TableCell className="text-right">
@@ -250,7 +241,7 @@ export default function ApiKeysSection({ planKey, planLoading }) {
                               type="button"
                               variant="ghost"
                               size="sm"
-                              className="text-destructive hover:bg-destructive/10 hover:text-destructive"
+                              aria-label={`Revoke ${item.name}`}
                               onClick={() => setRevokeTarget(item)}
                             >
                               <Trash2 className="size-3.5" aria-hidden="true" />
@@ -269,7 +260,7 @@ export default function ApiKeysSection({ planKey, planLoading }) {
       </Card>
 
       <Dialog open={createOpen} onOpenChange={handleCloseCreate}>
-        <DialogContent>
+        <DialogContent className={dialogStyles}>
           {createdKey ? (
             <>
               <DialogHeader>
@@ -286,11 +277,11 @@ export default function ApiKeysSection({ planKey, planLoading }) {
                     environment variables.
                   </span>
                 </div>
-                <div className="flex items-center gap-2 rounded-lg border bg-muted p-3">
-                  <code className="min-w-0 flex-1 break-all text-xs text-foreground">
+                <div className="flex flex-col gap-3 rounded-lg border bg-muted p-3 sm:flex-row sm:items-center">
+                  <code className="min-w-0 break-all text-xs leading-5 sm:flex-1 text-foreground">
                     {createdKey}
                   </code>
-                  <Button type="button" variant="secondary" size="sm" onClick={handleCopy}>
+                  <Button type="button" variant="secondary" onClick={handleCopy}>
                     {copied ? (
                       <>
                         <Check className="size-3.5" aria-hidden="true" />
@@ -319,7 +310,7 @@ export default function ApiKeysSection({ planKey, planLoading }) {
                   Give this key a descriptive name to identify where it is used.
                 </DialogDescription>
               </DialogHeader>
-              <div className="space-y-2">
+              <div className="space-y-1.5">
                 <Label htmlFor="api-key-name">Key name</Label>
                 <Input
                   id="api-key-name"
@@ -335,7 +326,7 @@ export default function ApiKeysSection({ planKey, planLoading }) {
                   }}
                 />
                 {createError && (
-                  <p id="api-key-name-error" role="alert" className="text-sm text-destructive">
+                  <p id="api-key-name-error" role="alert" className="text-[13px] leading-[18px] text-destructive">
                     {createError}
                   </p>
                 )}
@@ -349,8 +340,13 @@ export default function ApiKeysSection({ planKey, planLoading }) {
                 >
                   Cancel
                 </Button>
-                <Button type="submit" disabled={!keyName.trim() || createMutation.isPending}>
-                  {createMutation.isPending ? "Creating…" : "Create key"}
+                <Button
+                  loadingLabel="Creating…"
+                  loading={createMutation.isPending}
+                  type="submit"
+                  disabled={!keyName.trim() || createMutation.isPending}
+                >
+                  Create key
                 </Button>
               </DialogFooter>
             </form>
@@ -359,7 +355,7 @@ export default function ApiKeysSection({ planKey, planLoading }) {
       </Dialog>
 
       <Dialog open={Boolean(revokeTarget)} onOpenChange={(open) => !open && setRevokeTarget(null)}>
-        <DialogContent>
+        <DialogContent className={dialogStyles}>
           <DialogHeader>
             <DialogTitle>Revoke API key</DialogTitle>
             <DialogDescription>
@@ -378,12 +374,14 @@ export default function ApiKeysSection({ planKey, planLoading }) {
               Cancel
             </Button>
             <Button
+              loadingLabel="Revoking…"
+              loading={revokeMutation.isPending}
               type="button"
               variant="destructive"
               disabled={revokeMutation.isPending}
               onClick={() => revokeTarget && revokeMutation.mutate(revokeTarget.id)}
             >
-              {revokeMutation.isPending ? "Revoking…" : "Revoke key"}
+              Revoke key
             </Button>
           </DialogFooter>
         </DialogContent>

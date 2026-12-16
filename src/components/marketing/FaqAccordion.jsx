@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { buttonVariants } from "@/components/ui/button";
 import Link from "next/link";
 
 import {
@@ -40,7 +41,7 @@ export function FaqAccordion({ items = homeFaq }) {
                   <Link
                     key={link.href}
                     href={link.href}
-                    className="marketing-link font-semibold hover:underline"
+                    className={buttonVariants({ variant: "link" })}
                   >
                     {link.label}
                   </Link>

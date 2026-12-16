@@ -1,3 +1,4 @@
+import { Button, buttonVariants } from "@/components/ui/button";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -95,8 +96,7 @@ const useCaseIcons = {
   restaurants: UtensilsCrossed,
 };
 
-const primaryLinkClass =
-  "marketing-link inline-flex items-center gap-1.5 text-sm font-semibold hover:underline";
+const primaryLinkClass = buttonVariants({ variant: "link" });
 
 const previewClass =
   "flex h-full w-full flex-col justify-center rounded-xl border border-border bg-muted/30 p-4 text-xs";
@@ -169,15 +169,14 @@ export default function MarketingHome() {
             </p>
             <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
               <MarketingAuthCta
+                variant="primary"
+                size="lg"
                 loggedOutLabel="Start free"
-                className="inline-flex h-12 w-full items-center justify-center rounded-full btn-primary-gradient px-7 text-sm font-semibold text-primary-foreground sm:w-auto"
+                className="w-full sm:w-auto"
               />
-              <Link
-                href="#how-it-works"
-                className="inline-flex h-12 w-full items-center justify-center rounded-full border border-border bg-card px-7 text-sm font-semibold text-foreground hover:bg-background sm:w-auto"
-              >
-                See how it works
-              </Link>
+              <Button asChild variant="secondary" size="lg" className="w-full sm:w-auto">
+                <Link href="#how-it-works">See how it works</Link>
+              </Button>
             </div>
             <div className="mt-7 flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted-foreground">
               {hero.trust.map((item) => (
@@ -275,7 +274,7 @@ export default function MarketingHome() {
                     </li>
                   ))}
                 </ul>
-                <Link href={card.href} className={`mt-auto pt-5 ${primaryLinkClass}`}>
+                <Link href={card.href} className={`mt-auto self-start ${primaryLinkClass}`}>
                   {card.linkLabel}
                   <ArrowRight className="size-4" aria-hidden="true" />
                 </Link>
@@ -337,14 +336,14 @@ export default function MarketingHome() {
       {/* Pricing */}
       <Section>
         <SectionHeader title="Pricing" />
-        <MarketingPlans gridClassName="mt-0" />
+        <MarketingPlans highlight={false} gridClassName="mt-0" />
         <p className="mt-6 text-center text-sm text-muted-foreground">
           30-day money-back guarantee
         </p>
         <p className="mt-4 text-center">
-          <Link href="/pricing" className="marketing-link font-semibold">
-            Compare Tellvira pricing and plans
-          </Link>
+          <Button asChild variant="link">
+            <Link href="/pricing">Compare Tellvira pricing and plans</Link>
+          </Button>
         </p>
       </Section>
 
@@ -363,13 +362,10 @@ export default function MarketingHome() {
               <p className="marketing-body mt-2 text-card/70">{finalCta.description}</p>
             </div>
             <div className="flex flex-wrap gap-3">
-              <MarketingAuthCta className="inline-flex min-h-11 items-center rounded-full btn-primary-gradient px-5 py-3 text-sm font-semibold text-primary-foreground" />
-              <Link
-                href="/contact"
-                className="inline-flex min-h-11 items-center rounded-full border border-border px-5 py-3 text-sm font-semibold text-card hover:bg-muted hover:text-foreground"
-              >
-                Talk to us
-              </Link>
+              <MarketingAuthCta variant="secondary" size="lg" />
+              <Button asChild variant="secondary" size="lg">
+                <Link href="/contact">Talk to us</Link>
+              </Button>
             </div>
           </div>
         </div>

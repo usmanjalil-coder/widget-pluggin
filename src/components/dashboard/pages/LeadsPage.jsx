@@ -1,5 +1,6 @@
 "use client";
 
+import styles from "@/components/dashboard/PanelStyles.module.css";
 import { useEffect, useState } from "react";
 import {
   keepPreviousData,
@@ -99,12 +100,12 @@ function BotLeads({ botId, botsLoading }) {
   };
 
   return (
-    <div>
-      <div className="mb-6">
+    <div className={`${styles.surface} ${styles.collection}`}>
+      <div className="mb-4">
         <PageHeader title="Leads" description="Manage contacts and appointment requests." />
       </div>
       {botQuery.data?.features?.leadCapture === false && (
-        <Card className="mb-6 border-warning/30 bg-warning-bg" role="status">
+        <Card className="mb-4 p-4 border-warning/30 bg-warning-bg" role="status">
           <div className="flex items-start gap-3">
             <Info className="mt-0.5 size-5 shrink-0 text-warning-foreground" aria-hidden="true" />
             <div className="space-y-3">
@@ -113,7 +114,7 @@ function BotLeads({ botId, botsLoading }) {
                 Lead capture is disabled. Enable it in Bot Settings to collect new contacts and
                 appointment requests. Any previously captured leads remain available below.
               </p>
-              <Button asChild variant="secondary" size="sm">
+              <Button asChild variant="secondary">
                 <Link href={`/dashboard/bots/${encodeURIComponent(botId)}?tab=settings`}>
                   Open Bot Settings
                 </Link>
@@ -128,9 +129,9 @@ function BotLeads({ botId, botsLoading }) {
         leads={listQuery.data?.items ?? EMPTY}
         counts={listQuery.data?.counts}
         pagination={listQuery.data}
-        loading={botsLoading || (Boolean(botId) && listQuery.isPending)}
+        loading={botId ? listQuery.isPending : botsLoading}
         refreshing={listQuery.isFetching && !listQuery.isPending}
-        error={listQuery.error ? getErrorMessage(listQuery.error, "Could not load leads.") : ""}
+        error={!listQuery.data && listQuery.error ? getErrorMessage(listQuery.error, "Could not load leads.") : ""}
         onRetry={listQuery.refetch}
         query={query}
         onQueryChange={(value) => {
@@ -150,7 +151,7 @@ function BotLeads({ botId, botsLoading }) {
         selected={detailQuery.data}
         detailLoading={Boolean(selectedId) && detailQuery.isPending}
         detailError={
-          detailQuery.error ? getErrorMessage(detailQuery.error, "Could not load this lead.") : ""
+          !detailQuery.data && detailQuery.error ? getErrorMessage(detailQuery.error, "Could not load this lead.") : ""
         }
         onDetailRetry={detailQuery.refetch}
         onStatusChange={onStatusChange}

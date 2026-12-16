@@ -1,55 +1,232 @@
 "use client";
 
-import { brandColors } from "@/config/brand";
-
 import { useEffect, useRef, useState } from "react";
-import { ArrowDown, ArrowUp, Check } from "lucide-react";
+import Link from "next/link";
+import { ArrowDown, ArrowUpRight, ArrowUp, Check, ChevronDown, Eye, Plus } from "lucide-react";
+import { Button, Card, Input, Label, Select, Switch } from "@/components/ui";
 import { RequiredIndicator } from "@/components/ui/label";
-import { Button, Card, Input, Label, Switch } from "@/components/ui";
-import {
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-  SelectLabel,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { SheetTrigger } from "@/components/ui/sheet";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import CharLimitInput from "@/components/shared/CharLimitInput";
-import AppearancePreview from "@/components/dashboard/AppearancePreview";
-import LogoPicker from "@/components/dashboard/LogoPicker";
-import useDelayedLoading from "./useDelayedLoading";
-import DelayedLoadingIndicator from "./DelayedLoadingIndicator";
+import PanelLoading from "@/components/shared/PanelLoading";
+import AppearancePreview from "./AppearancePreview";
+import LogoPicker from "./LogoPicker";
 import BotSaveBar from "./BotSaveBar";
 import { HEX_COLOR, TEXT_LIMITS } from "@/lib/limits";
 import { DEFAULT_CONFIG } from "../../../widget/src/config.js";
+import { onPrimary } from "../../../widget/src/theme.js";
+import styles from "./Appearance.module.css";
 
 const presetColors = [
   ["Blue", "#2563eb"],
-  ["Slate", "#0f172a"],
-  ["Cyan", "#0891b2"],
-  ["Green", "#10b981"],
-  ["Amber", "#f59e0b"],
-  ["Red", "#ef4444"],
-  ["Violet", "#7c3aed"],
+  ["Charcoal", "#1e293b"],
+  ["Emerald", "#10b981"],
+  ["Orange", "#f97316"],
+  ["Indigo", "#6366f1"],
   ["Pink", "#ec4899"],
+  ["Teal", "#0f766e"],
 ];
 
-function onColor(hex) {
-  if (!HEX_COLOR.test(hex)) return "#ffffff";
-  const full = hex.length === 4 ? `#${[1, 2, 3].map((i) => hex[i] + hex[i]).join("")}` : hex;
-  const rgb = [1, 3, 5]
-    .map((i) => parseInt(full.slice(i, i + 2), 16) / 255)
-    .map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
-  return rgb[0] * 0.2126 + rgb[1] * 0.7152 + rgb[2] * 0.0722 > 0.179 ? "#18181b" : "#ffffff";
+function luminance(hex) {
+  const [red, green, blue] = [1, 3, 5].map((index) => {
+    const value = parseInt(hex.slice(index, index + 2), 16) / 255;
+    return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
 }
+
+function FieldError({ message, id }) {
+  return message ? <p id={id} className="text-xs text-destructive">{message}</p> : null;
+}
+
+function Colors({ theme, errors, update }) {
+  const valid = HEX_COLOR.test(theme.primaryColor || "");
+  const color = pickerColor(theme.primaryColor).toLowerCase();
+  const text = onPrimary(color);
+  const background = luminance(color) + 0.05;
+  const foreground = luminance(text) + 0.05;
+  const contrast = Math.max(background, foreground) / Math.min(background, foreground);
+  const choices = !valid || presetColors.some(([, value]) => value === color)
+    ? presetColors
+    : [...presetColors, ["Custom", color]];
+  const error = valid ? errors["theme.primaryColor"] : "Use #RGB or #RRGGBB.";
+
+  return (
+    <Card title="Colors" subtitle="Review text contrast before saving.">
+      <TooltipProvider>
+        <div className="flex flex-wrap gap-2" role="group" aria-label="Preset colors">
+          {choices.map(([name, value]) => {
+            const selected = valid && color === value;
+            return (
+              <Tooltip key={value}>
+                <TooltipTrigger asChild>
+                  <Button
+                    size="icon"
+                    variant="ghost"
+                    type="button"
+                    aria-label={name + " " + value}
+                    aria-pressed={selected}
+                    onClick={() => update("theme", "primaryColor", value)}
+                    className="aria-pressed:ring-2 aria-pressed:ring-primary aria-pressed:ring-offset-2 ring-offset-card"
+                    style={{ backgroundColor: value, color: onPrimary(value) }}
+                  >
+                    {selected && <Check className="size-4" aria-hidden="true" />}
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent>{name} · {value}</TooltipContent>
+              </Tooltip>
+            );
+          })}
+        </div>
+      </TooltipProvider>
+      <div className="mt-3 grid gap-4 sm:grid-cols-[minmax(0,1.6fr)_minmax(9rem,1fr)]">
+        <div className="space-y-1.5">
+          <Label htmlFor="primary-color">Primary color<RequiredIndicator /></Label>
+          <div className="flex items-center rounded-lg border border-input bg-muted px-2 focus-within:ring-2 focus-within:ring-ring">
+            <input
+              type="color" aria-label="Pick primary color" value={color}
+              className="size-11 shrink-0 cursor-pointer md:size-7"
+              onChange={(event) => update("theme", "primaryColor", event.target.value)}
+            />
+            <Input
+              id="primary-color"
+              required
+              value={theme.primaryColor ?? ""}
+              aria-invalid={Boolean(error)}
+              aria-describedby={error ? "color-error" : "contrast"}
+              className="border-0 tabular-nums shadow-none"
+              onChange={(event) => update("theme", "primaryColor", event.target.value)}
+            />
+          </div>
+          <FieldError id="color-error" message={error} />
+        </div>
+        <div className="space-y-1.5">
+          <span id="theme-mode" className="block text-sm font-medium leading-[18px]">Light / dark mode</span>
+          <div role="group" aria-labelledby="theme-mode" className="grid grid-cols-2 rounded-lg border bg-muted p-0.5">
+            {["light", "dark"].map((mode) => (
+              <Button
+                variant="ghost"
+                type="button"
+                key={mode}
+                aria-pressed={(theme.mode || "light") === mode}
+                onClick={() => update("theme", "mode", mode)}
+                className="capitalize"
+              >
+                {mode === "dark" ? "Dark" : "Light"}
+              </Button>
+            ))}
+          </div>
+          <FieldError message={errors["theme.mode"]} />
+        </div>
+      </div>
+      {valid && (
+        <p id="contrast" className="mt-3 text-xs text-muted-foreground">
+          Text on this color will be {foreground > background ? "light" : "dark"} ({contrast.toFixed(1)}:1 contrast).
+          {contrast < 4.5 && " Choose a lighter or darker color for better readability."}
+        </p>
+      )}
+    </Card>
+  );
+}
+
+function AdvancedLayout({ theme, update, reset, errors }) {
+  const [expanded, setExpanded] = useState(false);
+  const invalid = Object.keys(errors).some((key) =>
+    /^theme\.(position|fontFamily|offsetX|offsetY|borderRadius|windowSize)$/.test(key),
+  );
+  const [dismissedErrors, setDismissedErrors] = useState(null);
+  const open = expanded || (invalid && dismissedErrors !== errors);
+  return (
+    <Card className="min-w-0">
+      <Button
+        variant="ghost"
+        type="button"
+        className="w-full justify-between text-left px-0!"
+        aria-expanded={open}
+        aria-controls="advanced-layout"
+        onClick={() => {
+          setExpanded(!open);
+          if (open) setDismissedErrors(errors);
+        }}
+      >
+        <span>
+          <span className="block text-base font-semibold">Advanced layout</span>
+          <span className="mt-1 block text-xs text-muted-foreground">
+            Position, offsets, border radius, font family, and window size.
+          </span>
+        </span>
+        <ChevronDown aria-hidden="true" className={open ? "size-5 rotate-180" : "size-5"} />
+      </Button>
+      <div hidden={!open} id="advanced-layout" className="mt-4 border-t pt-4">
+        <div className="grid gap-4 sm:grid-cols-2">
+          {[
+            ["position", "Position", [["right", "Bottom right"], ["left", "Bottom left"]]],
+            ["fontFamily", "Font family", [["system", "System"], ["sans", "Arial"], ["serif", "Georgia"], ["mono", "Monospace"]]],
+          ].map(([field, label, options]) => (
+            <div key={field} className="space-y-1.5">
+              <Label htmlFor={field}>{label}<RequiredIndicator /></Label>
+              <Select
+                id={field}
+                required
+                value={theme[field] || options[0][0]}
+                onChange={(event) => update("theme", field, event.target.value)}
+              >
+                {options.map(([value, name]) => <option key={value} value={value}>{name}</option>)}
+              </Select>
+              <FieldError message={errors["theme." + field]} />
+            </div>
+          ))}
+          {[
+            ["offsetX", "Horizontal offset", 64],
+            ["offsetY", "Bottom offset", 64],
+            ["borderRadius", "Border radius", 28],
+          ].map(([field, label, max]) => {
+            const value = theme[field] ?? DEFAULT_CONFIG.theme[field] ?? 0;
+            return (
+              <div key={field} className="space-y-1.5">
+                <Label htmlFor={field} className="flex justify-between gap-2">
+                  <span>{label}{field === "borderRadius" && <RequiredIndicator />}</span>
+                  <span className="tabular-nums text-muted-foreground">{value}px</span>
+                </Label>
+                <Input
+                  id={field} type="range" min={0} max={max} value={value}
+                  aria-valuetext={value + " pixels"}
+                  onChange={(event) => update("theme", field, Number(event.target.value))}
+                />
+                <FieldError message={errors["theme." + field]} />
+              </div>
+            );
+          })}
+          <div className="space-y-1.5">
+            <Label htmlFor="window-size">Window size<RequiredIndicator /></Label>
+            <Select
+              id="window-size"
+              required
+              value={theme.windowSize}
+              aria-invalid={Boolean(errors["theme.windowSize"])}
+              aria-describedby={errors["theme.windowSize"] ? "window-size-error" : undefined}
+              onChange={(event) => update("theme", "windowSize", event.target.value)}
+            >
+              <option value="standard">Standard</option>
+              <option value="compact">Compact</option>
+            </Select>
+            <FieldError id="window-size-error" message={errors["theme.windowSize"]} />
+          </div>
+        </div>
+        <Button type="button" variant="secondary" className="mt-3" onClick={reset}>
+          Reset to defaults
+        </Button>
+      </div>
+    </Card>
+  );
+}
+
 const pickerColor = (hex) =>
   HEX_COLOR.test(hex || "")
     ? hex.length === 4
       ? `#${[1, 2, 3].map((i) => hex[i] + hex[i]).join("")}`
       : hex
-    : brandColors.lightPrimary;
+    : DEFAULT_CONFIG.theme.primaryColor;
 
 let starterIdCounter = 0;
 const createStarterId = () =>
@@ -119,421 +296,198 @@ export default function AppearancePanel({
     errorSummaryRef.current?.focus({ preventScroll: true });
     errorSummaryRef.current?.scrollIntoView({ block: "start" });
   }, [appearanceErrors]);
-  const showLoading = useDelayedLoading(!draft || loading);
 
-  if (detailError && !draft && !loading) {
-    return (
-      <Card>
-        <p className="text-sm text-destructive">{detailError}</p>
-        <Button className="mt-4" onClick={onRetry}>
-          Retry
+  const settingsLink = (
+        <Button asChild variant="link">
+          <Link href={`/dashboard/bots/${encodeURIComponent(selectedBotId)}?tab=settings`}>
+            Manage lead capture in Bot Settings
+            <ArrowUpRight className="size-4" aria-hidden="true" />
+          </Link>
         </Button>
-      </Card>
-    );
-  }
-  if (!draft || loading) {
+  );
+
+  if (!draft) {
+    const retry = detailError && !loading ? onRetry : undefined;
     return (
-      <div className="grid items-start gap-6 pb-24 lg:grid-cols-[minmax(0,1.1fr)_minmax(360px,0.9fr)]">
-        <Card className="flex min-h-96 items-center justify-center" aria-busy="true">
-          <DelayedLoadingIndicator visible={showLoading} />
-        </Card>
-        <aside className="hidden self-start lg:sticky lg:top-[5px] lg:block">
-          <div
-            className="space-y-4 rounded-xl border border-border bg-card p-4 shadow-sm"
-            aria-busy="true"
-          >
-            <h3 className="text-sm font-semibold text-foreground">Live preview</h3>
-            <div className="rounded-xl border border-border bg-muted p-3">
-              <div className="flex h-[min(700px,calc(100dvh-11rem))] items-center justify-center rounded-xl border border-border bg-card">
-                <DelayedLoadingIndicator visible={showLoading} />
-              </div>
-            </div>
-          </div>
-        </aside>
+      <div className={styles.layout}>
+        <div className="space-y-4">
+          <PanelLoading title="Branding" subtitle="Your public widget identity." onRetry={retry} className="min-h-80" />
+          <PanelLoading title="Colors" subtitle="Review text contrast before saving." onRetry={retry} className="min-h-60" />
+          <PanelLoading title="Messages" subtitle="Text the bot sends to visitors." onRetry={retry} className="min-h-96" />
+          <Card title="Advanced layout" subtitle="Position, offsets, border radius, font family, and window size." />
+          {settingsLink}
+        </div>
+        <PanelLoading title="Live preview" onRetry={retry} className="hidden min-h-0 lg:flex lg:h-[var(--preview-height)]" />
       </div>
     );
   }
 
+  function textField(key, id, label, required = false, multiline = false) {
+    return (
+      <CharLimitInput
+        id={"appearance-" + id}
+        label={label}
+        required={required}
+        maxLength={TEXT_LIMITS[key]}
+        multiline={multiline}
+        rows={2}
+        value={draft.texts[key] || ""}
+        error={appearanceErrors["texts." + key]}
+        onChange={(event) => updateDraftField("texts", key, event.target.value)}
+      />
+    );
+  }
+
   return (
-    <div className="grid items-start gap-6 pb-24 lg:grid-cols-[minmax(0,1.1fr)_minmax(360px,0.9fr)]">
-      {Object.keys(appearanceErrors).length > 0 && (
-        <div
-          ref={errorSummaryRef}
-          role="alert"
-          tabIndex={-1}
-          aria-labelledby="appearance-errors-title"
-          className="scroll-mt-24 space-y-2 rounded-lg border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive focus-visible:outline-2 focus-visible:outline-destructive lg:col-span-2"
-        >
-          <p id="appearance-errors-title" className="font-medium">
-            Please correct the following errors and save again.
-          </p>
-          <ul className="list-disc space-y-1 pl-5">
-            {Object.entries(appearanceErrors)
-              .filter(([, messages]) => Boolean(messages))
-              .map(([field, messages]) => (
-                <li key={field}>{Array.isArray(messages) ? messages.join(" ") : messages}</li>
-              ))}
-          </ul>
-        </div>
-      )}
-      <fieldset disabled={savingAppearance} className="flex min-w-0 flex-col gap-6">
-        <Card title="Branding" subtitle="Your public widget identity." className="order-1">
-          <div className="grid gap-4 md:grid-cols-2">
-            <CharLimitInput
-              id="appearance-bot-name"
-              label="Bot name"
-              required
-              maxLength={TEXT_LIMITS.botName}
-              value={draft.texts.botName || ""}
-              error={appearanceErrors["texts.botName"]}
-              onChange={(event) => updateDraftField("texts", "botName", event.target.value)}
-            />
-            <CharLimitInput
-              id="appearance-launcher-label"
-              label="Launcher label"
-              maxLength={TEXT_LIMITS.launcherLabel}
-              value={draft.texts.launcherLabel || ""}
-              onChange={(event) => updateDraftField("texts", "launcherLabel", event.target.value)}
-            />
+    <div className={styles.layout}>
+      <fieldset disabled={savingAppearance} className="min-w-0 space-y-4">
+        {Object.keys(appearanceErrors).length > 0 && (
+          <div
+            ref={errorSummaryRef}
+            role="alert"
+            tabIndex={-1}
+            aria-labelledby="appearance-errors-title"
+            className="scroll-mt-24 space-y-2 rounded-lg border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive focus-visible:outline-2 focus-visible:outline-destructive"
+          >
+            <p id="appearance-errors-title" className="font-medium">
+              Please correct the following errors and save again.
+            </p>
+            <ul className="list-disc space-y-1 pl-5">
+              {Object.entries(appearanceErrors)
+                .filter(([, messages]) => Boolean(messages))
+                .map(([field, messages]) => (
+                  <li key={field}>{Array.isArray(messages) ? messages.join(" ") : messages}</li>
+                ))}
+            </ul>
+          </div>
+        )}
+        <Card title="Branding" subtitle="Your public widget identity.">
+          <div className="grid gap-4 sm:grid-cols-2">
+            {textField("botName", "bot-name", "Bot name", true)}
+            {textField("launcherLabel", "launcher-label", "Launcher label")}
+          </div>
+          <div className="my-4 flex items-center justify-between gap-3 rounded-lg border bg-muted/60 p-3">
+            <div>
+              <Label htmlFor="show-badge">Show powered by badge</Label>
+              <p className="mt-1 text-xs text-muted-foreground">
+                Displays “Powered by Tellvira” in the widget footer.
+              </p>
+              <FieldError message={appearanceErrors["branding.showBadge"]} />
+            </div>
             <Switch
+              id="show-badge"
               checked={Boolean(draft.branding?.showBadge)}
-              label="Show powered by badge"
               onChange={(value) => updateDraftField("branding", "showBadge", value)}
             />
-            <LogoPicker
-              key={selectedBotId}
-              value={draft.texts.avatarUrl || ""}
-              file={logoFile}
-              onFileChange={setLogoFile}
-              onUrlChange={(value) => updateDraftField("texts", "avatarUrl", value)}
-            />
           </div>
+          <LogoPicker
+            key={selectedBotId}
+            value={draft.texts.avatarUrl || ""}
+            file={logoFile}
+            fieldError={appearanceErrors.logo || appearanceErrors["texts.avatarUrl"]}
+            onFileChange={setLogoFile}
+            onUrlChange={(value) => updateDraftField("texts", "avatarUrl", value)}
+          />
         </Card>
 
+        <Colors theme={draft.theme} update={updateDraftField} errors={appearanceErrors} />
 
-        <Card title="Colors" subtitle="Review text contrast before saving." className="order-2">
-          <TooltipProvider>
-            <div className="flex flex-wrap gap-2">
-              {presetColors.map(([name, color]) => (
-                <Tooltip key={color}>
-                  <TooltipTrigger asChild>
-                    <button
-                      key={color}
-                      type="button"
-                      title={`${name} ${color}`}
-                      aria-label={`${name} ${color}`}
-                      aria-pressed={draft.theme.primaryColor?.toLowerCase() === color}
-                      onClick={() => updateDraftField("theme", "primaryColor", color)}
-                      className={`grid size-9 place-items-center rounded-full border-2 border-card shadow-sm outline-offset-2 ${draft.theme.primaryColor?.toLowerCase() === color ? "ring-2 ring-foreground" : "ring-1 ring-border"}`}
-                      style={{ backgroundColor: color, color: onColor(color) }}
-                    >
-                      {draft.theme.primaryColor?.toLowerCase() === color && (
-                        <Check className="size-4" />
-                      )}
-                    </button>
-                  </TooltipTrigger>
-                  <TooltipContent>
-                    {name} · {color}
-                  </TooltipContent>
-                </Tooltip>
-              ))}
-              {!presetColors.some(
-                ([, color]) => color === draft.theme.primaryColor?.toLowerCase(),
-              ) &&
-                HEX_COLOR.test(draft.theme.primaryColor || "") && (
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <button
-                        type="button"
-                        aria-label={`Custom ${draft.theme.primaryColor}`}
-                        aria-pressed="true"
-                        className="grid size-9 place-items-center rounded-full border-2 border-card ring-2 ring-foreground"
-                        style={{
-                          backgroundColor: draft.theme.primaryColor,
-                          color: onColor(draft.theme.primaryColor),
-                        }}
-                      >
-                        <Check className="size-4" />
-                      </button>
-                    </TooltipTrigger>
-                    <TooltipContent>Custom · {draft.theme.primaryColor}</TooltipContent>
-                  </Tooltip>
-                )}
-            </div>
-          </TooltipProvider>
-          <div className="mt-4 grid gap-4 md:grid-cols-[1fr_auto]">
-            <Label className="space-y-2 text-sm text-foreground">
-              <span>Primary color<RequiredIndicator /></span>
-              <span className="flex items-center gap-2">
-                <span
-                  className="size-9 shrink-0 rounded-lg border border-border"
-                  aria-hidden="true"
-                  style={{ backgroundColor: pickerColor(draft.theme.primaryColor) }}
-                />
-                <Input
-                  required
-                  value={draft.theme.primaryColor || brandColors.lightPrimary}
-                  aria-invalid={!HEX_COLOR.test(draft.theme.primaryColor || "")}
-                  onChange={(event) =>
-                    updateDraftField("theme", "primaryColor", event.target.value)
-                  }
-                />
-              </span>
-              {!HEX_COLOR.test(draft.theme.primaryColor || "") && (
-                <span className="text-xs text-destructive">Use #RGB or #RRGGBB.</span>
-              )}
-            </Label>
-            <Label className="space-y-2 text-sm text-foreground">
-              <span>Picker</span>
-              <Input
-                type="color"
-                value={pickerColor(draft.theme.primaryColor)}
-                onChange={(event) => updateDraftField("theme", "primaryColor", event.target.value)}
-                className="h-11 min-w-16 cursor-pointer p-1"
-              />
-            </Label>
-          </div>
-          <p className="mt-3 text-xs text-muted-foreground">
-            Text on this color will be{" "}
-            {onColor(draft.theme.primaryColor) === "#18181b" ? "dark" : "light"}.
-          </p>
-          <div className="mt-4 flex items-center justify-between">
-            <span className="text-sm text-foreground">Light / dark mode<RequiredIndicator /></span>
-            <div className="inline-flex rounded-xl border border-border bg-background p-1">
-              {["light", "dark"].map((mode) => (
-                <Button
-                  variant="ghost"
-                  key={mode}
-                  type="button"
-                  onClick={() => updateDraftField("theme", "mode", mode)}
-                  className={`rounded-lg px-3 py-1 text-sm ${draft.theme.mode === mode ? "bg-card text-foreground shadow-sm" : "text-muted-foreground"}`}
-                >
-                  {mode}
-                </Button>
-              ))}
-            </div>
-          </div>
-        </Card>
-
-        <Card title="Messages" subtitle="Text the bot sends to customers." className="order-4">
+        <Card title="Messages" subtitle="Text the bot sends to visitors.">
           <div className="space-y-4">
-            <CharLimitInput
-              id="appearance-greeting"
-              label="Greeting message"
-              required
-              maxLength={TEXT_LIMITS.greetingMessage}
-              multiline
-              rows={4}
-              value={draft.texts.greetingMessage || ""}
-              error={appearanceErrors["texts.greetingMessage"]}
-              onChange={(event) => updateDraftField("texts", "greetingMessage", event.target.value)}
-            />
-            <CharLimitInput
-              id="appearance-placeholder"
-              label="Input placeholder"
-              required
-              maxLength={TEXT_LIMITS.inputPlaceholder}
-              value={draft.texts.inputPlaceholder || ""}
-              error={appearanceErrors["texts.inputPlaceholder"]}
-              onChange={(event) =>
-                updateDraftField("texts", "inputPlaceholder", event.target.value)
-              }
-            />
-            <CharLimitInput
-              id="appearance-offline"
-              label="Offline message"
-              maxLength={TEXT_LIMITS.offlineMessage}
-              multiline
-              value={draft.texts.offlineMessage || ""}
-              rows={3}
-              onChange={(event) => updateDraftField("texts", "offlineMessage", event.target.value)}
-            />
-            <div className="space-y-3">
-              <Label>
-                Starter questions ({starterQuestions.length}/
-                {TEXT_LIMITS.starterQuestions})
-              </Label>
-              {starterQuestions.map((question, index) => {
-                const questionId = questionIds[index];
-                return (
-                  <div key={questionId} className="flex items-start gap-2">
-                    <CharLimitInput
-                      id={`starter-${questionId}`}
-                      label={`Question ${index + 1}`}
-                      maxLength={TEXT_LIMITS.starterQuestion}
-                      value={question}
-                      className="min-w-0 flex-1"
-                      onChange={(event) =>
-                        updateDraftField(
-                          "texts",
-                          "starterQuestions",
-                          starterQuestions.map((item, i) =>
-                            i === index ? event.target.value : item,
-                          ),
-                        )
-                      }
-                    />
-                    <div className="mt-6 flex shrink-0 gap-1">
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon"
-                        aria-label={`Move question ${index + 1} up`}
-                        disabled={index === 0}
-                        onClick={() => moveStarterQuestion(index, -1)}
-                      >
-                        <ArrowUp className="size-4" />
-                      </Button>
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon"
-                        aria-label={`Move question ${index + 1} down`}
-                        disabled={index === starterQuestions.length - 1}
-                        onClick={() => moveStarterQuestion(index, 1)}
-                      >
-                        <ArrowDown className="size-4" />
-                      </Button>
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        onClick={() => removeStarterQuestion(index)}
-                      >
-                        Remove
-                      </Button>
-                    </div>
-                  </div>
-                );
-              })}
+            {textField("greetingMessage", "greeting", "Greeting message", true, true)}
+            <div className="grid gap-4 sm:grid-cols-2">
+              {textField("inputPlaceholder", "placeholder", "Input placeholder", true)}
+              {textField("offlineMessage", "offline", "Offline message")}
+            </div>
+            <div className="flex flex-wrap items-center justify-between gap-1 border-t pt-2">
+              <h3 className="text-sm font-medium">
+                Starter questions ({starterQuestions.length} / {TEXT_LIMITS.starterQuestions})
+              </h3>
               {starterQuestions.length < TEXT_LIMITS.starterQuestions && (
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={addStarterQuestion}
-                >
-                  Add question
+                <Button type="button" variant="link" onClick={addStarterQuestion}>
+                  <Plus aria-hidden="true" /> Add question
                 </Button>
               )}
             </div>
-          </div>
-        </Card>
-
-        <details className="order-5 rounded-xl border bg-card p-4">
-          <summary className="cursor-pointer rounded-sm font-medium focus-visible:outline-ring">Advanced layout</summary>
-          <Card
-          title="Layout"
-          subtitle="Set the widget position, shape and type."
-          className="mt-4"
-        >
-          <div className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="appearance-position">Position<RequiredIndicator /></Label>
-              <Select
-                required
-                value={draft.theme.position || "right"}
-                onValueChange={(value) => updateDraftField("theme", "position", value)}
-              >
-                <SelectTrigger id="appearance-position" className="w-full">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="right">Right</SelectItem>
-                  <SelectItem value="left">Left</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-            {["offsetX", "offsetY"].map((field) => (
-              <Label key={field} className="space-y-2 text-sm text-foreground">
-                <span>
-                  {field === "offsetX" ? "Horizontal offset" : "Bottom offset"}: {draft.theme[field] ?? 0}px
-                </span>
-                <Input
-                  type="range"
-                  min="0"
-                  max="64"
-                  value={draft.theme[field] ?? 0}
-                  onChange={(event) => updateDraftField("theme", field, Number(event.target.value))}
-                  className="w-full"
+            <FieldError message={appearanceErrors["texts.starterQuestions"]} />
+            {starterQuestions.map((question, index) => (
+              <div key={questionIds[index]} className="flex flex-wrap items-start justify-end gap-2">
+                <CharLimitInput
+                  id={"starter-" + questionIds[index]}
+                  aria-label={"Question " + (index + 1)}
+                  maxLength={TEXT_LIMITS.starterQuestion}
+                  value={question}
+                  error={appearanceErrors["texts.starterQuestions." + index]}
+                  className="min-w-0 basis-full sm:flex-1"
+                  onChange={(event) => updateDraftField(
+                    "texts", "starterQuestions",
+                    starterQuestions.map((item, i) => i === index ? event.target.value : item),
+                  )}
                 />
-              </Label>
+                {[-1, 1].map((direction) => (
+                  <Button
+                    key={direction}
+                    type="button"
+                    variant="secondary"
+                    size="icon"
+                    aria-label={"Move question " + (index + 1) + (direction < 0 ? " up" : " down")}
+                    disabled={index + direction < 0 || index + direction >= starterQuestions.length}
+                    onClick={() => moveStarterQuestion(index, direction)}
+                  >
+                    {direction < 0 ? <ArrowUp /> : <ArrowDown />}
+                  </Button>
+                ))}
+                <Button
+                  type="button"
+                  variant="secondary"
+                  aria-label={"Remove question " + (index + 1)}
+                  onClick={() => removeStarterQuestion(index)}
+                >
+                  Remove
+                </Button>
+              </div>
             ))}
-            <Label className="space-y-2 text-sm text-foreground">
-              <span>Border radius: {draft.theme.borderRadius ?? 16}px<RequiredIndicator /></span>
-              <Input
-                type="range"
-                min="0"
-                max="28"
-                value={draft.theme.borderRadius ?? 16}
-                onChange={(event) =>
-                  updateDraftField("theme", "borderRadius", Number(event.target.value))
-                }
-                className="w-full"
-              />
-            </Label>
-            <div className="space-y-2">
-              <Label htmlFor="appearance-font-family">Font family<RequiredIndicator /></Label>
-              <Select
-                required
-                value={draft.theme.fontFamily || "system"}
-                onValueChange={(value) => updateDraftField("theme", "fontFamily", value)}
-              >
-                <SelectTrigger id="appearance-font-family" className="w-full">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectGroup>
-                    <SelectLabel>System</SelectLabel>
-                    <SelectItem value="system" style={{ fontFamily: "system-ui" }}>
-                      System
-                    </SelectItem>
-                  </SelectGroup>
-                  <SelectGroup>
-                    <SelectLabel>Sans</SelectLabel>
-                    <SelectItem value="sans" style={{ fontFamily: "Arial, sans-serif" }}>
-                      Arial
-                    </SelectItem>
-                  </SelectGroup>
-                  <SelectGroup>
-                    <SelectLabel>Serif</SelectLabel>
-                    <SelectItem value="serif" style={{ fontFamily: "Georgia, serif" }}>
-                      Georgia
-                    </SelectItem>
-                  </SelectGroup>
-                  <SelectGroup>
-                    <SelectLabel>Mono</SelectLabel>
-                    <SelectItem value="mono" style={{ fontFamily: "ui-monospace, monospace" }}>
-                      Monospace
-                    </SelectItem>
-                  </SelectGroup>
-                </SelectContent>
-              </Select>
-            </div>
-
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => {
-                setLogoFile(null);
-                setDraft((current) => ({
-                  ...current,
-                  theme: { ...current.theme, ...DEFAULT_CONFIG.theme },
-                  texts: { ...current.texts, ...DEFAULT_CONFIG.texts },
-                }));
-              }}
-            >
-              Reset to defaults
-            </Button>
           </div>
         </Card>
-        </details>
+
+        <AdvancedLayout
+          theme={draft.theme}
+          update={updateDraftField}
+          errors={appearanceErrors}
+          reset={() => {
+            setLogoFile(null);
+            setDraft((current) => ({
+              ...current,
+              theme: { ...current.theme, ...DEFAULT_CONFIG.theme, offsetX: 0, offsetY: 0 },
+              texts: { ...current.texts, ...DEFAULT_CONFIG.texts },
+            }));
+          }}
+        />
+        {settingsLink}
       </fieldset>
 
-      <AppearancePreview botId={selectedBotId} config={draft} logoFile={logoFile} />
-      <BotSaveBar dirty={dirty} saving={savingAppearance} onDiscard={resetAppearance}
-        onSave={saveAppearance} invalid={!HEX_COLOR.test(draft.theme.primaryColor || "")} />
+      <AppearancePreview botId={selectedBotId} config={draft} logoFile={logoFile}>
+        <BotSaveBar
+          dirty={dirty}
+          saving={savingAppearance}
+          onDiscard={resetAppearance}
+          onSave={saveAppearance}
+          invalid={!HEX_COLOR.test(draft.theme.primaryColor || "")}
+          mobileAction={
+            <SheetTrigger asChild>
+              <Button
+                type="button"
+                variant="secondary"
+                className={
+                  process.env.NODE_ENV === "development" ? "max-md:ml-11 lg:hidden" : "lg:hidden"
+                }
+              >
+                <Eye aria-hidden="true" /> Preview
+              </Button>
+            </SheetTrigger>
+          }
+        />
+      </AppearancePreview>
     </div>
   );
 }

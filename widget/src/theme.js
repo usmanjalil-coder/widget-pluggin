@@ -6,6 +6,7 @@ function onPrimary(hex) {
   return rgb[0] * 0.2126 + rgb[1] * 0.7152 + rgb[2] * 0.0722 > 0.179 ? "#18181b" : "#ffffff";
 }
 function applyTheme(host, config) {
+  host.classList.toggle("cb-compact", config.theme.windowSize === "compact");
   const dark =
     config.theme.mode === "dark" ||
     (config.theme.mode === "auto" && window.matchMedia?.("(prefers-color-scheme: dark)").matches);

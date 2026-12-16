@@ -1,10 +1,12 @@
 "use client";
 
+import PanelLoading from "@/components/shared/PanelLoading";
+import styles from "@/components/dashboard/PanelStyles.module.css";
 import { useMemo, useState } from "react";
 import { Plus, Search } from "lucide-react";
-import { Button, Card, EmptyState, Input, Skeleton } from "@/components/ui";
+import { Button, EmptyState, Input } from "@/components/ui";
 import PageHeader from "@/components/shared/PageHeader";
-import BotCard from "@/components/bots/BotCard";
+import BotCard, { BotCardLoading } from "@/components/bots/BotCard";
 
 export default function BotsPanel({
   bots,
@@ -24,12 +26,12 @@ export default function BotsPanel({
   }, [bots, botSearch]);
 
   return (
-    <div className="space-y-6">
+    <div className={`${styles.surface} ${styles.collection} space-y-4`}>
       <PageHeader
         title="Bots"
         description="Create and manage your chatbots."
         actions={
-          <Button type="button" onClick={() => setCreateDialogOpen(true)}>
+          <Button type="button" disabled={!setCreateDialogOpen} onClick={() => setCreateDialogOpen(true)}>
             <Plus className="size-4" />
             Create bot
           </Button>
@@ -47,44 +49,27 @@ export default function BotsPanel({
           />
         </div>
       )}
-      {botsLoading ? (
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3 xl:gap-6">
-          {Array.from({ length: 3 }, (_, index) => (
-            <Card key={index} className="space-y-5">
-              <div className="flex gap-3">
-                <Skeleton className="size-10 rounded-lg" />
-                <div className="flex-1 space-y-2">
-                  <Skeleton className="h-4 w-2/3" />
-                  <Skeleton className="h-3 w-1/2" />
-                </div>
-              </div>
-              <Skeleton className="h-16 w-full" />
-              <Skeleton className="h-8 w-full" />
-            </Card>
-          ))}
+      {!bots.length && botsLoading ? (
+        <div className="grid gap-4 grid-cols-[repeat(auto-fill,minmax(min(100%,18rem),1fr))] xl:grid-cols-3">
+          {Array.from({ length: 3 }, (_, index) => <BotCardLoading key={index} />)}
         </div>
-      ) : botsError ? (
-        <Card className="border-destructive/20">
-          <p className="font-medium text-destructive">{botsError}</p>
-          <Button type="button" variant="secondary" className="mt-4" onClick={loadBots}>
-            Retry
-          </Button>
-        </Card>
+      ) : !bots.length && botsError ? (
+        <PanelLoading className="min-h-[218px]" onRetry={loadBots} />
       ) : !bots.length ? (
-        <EmptyState
+        <EmptyState className={styles.empty}
           title="No bots yet"
           body="Create your first bot to get started"
           action={
-            <Button type="button" onClick={() => setCreateDialogOpen(true)}>
+            <Button variant="secondary" type="button" onClick={() => setCreateDialogOpen(true)}>
               <Plus className="size-4" />
               Create bot
             </Button>
           }
         />
       ) : !visibleBots.length ? (
-        <EmptyState title="No matching bots" body="Try a different name." />
+        <EmptyState className={styles.empty} title="No matching bots" body="Try a different name." />
       ) : (
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3 xl:gap-6">
+        <div className="grid gap-4 grid-cols-[repeat(auto-fill,minmax(min(100%,18rem),1fr))] xl:grid-cols-3">
           {visibleBots.map((item) => (
             <BotCard
               key={item.public_id ?? item.id}

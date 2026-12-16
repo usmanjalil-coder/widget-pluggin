@@ -5,16 +5,9 @@ import { planCardLines } from "@/lib/pricing-lines";
 import PricingLine from "@/components/shared/PricingLine";
 import { CONTACT_EMAIL } from "@/config/constants";
 
-function PlanCard({ plan }) {
+function PlanCard({ plan, highlight }) {
   const lines = planCardLines(plan);
   const price = dashboardPrice(plan);
-  const ctaBase =
-    "mt-auto inline-flex min-h-11 w-full items-center justify-center rounded-lg px-4 py-2.5 text-sm font-semibold motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
-  const ctaClass =
-    plan.key === "starter"
-      ? `${ctaBase} btn-primary-gradient text-primary-foreground`
-      : `${ctaBase} border border-border bg-card text-foreground hover:bg-muted`;
-
   return (
     <article
       data-plan-price={plan.priceCents}
@@ -44,18 +37,20 @@ function PlanCard({ plan }) {
         loggedInHref="/dashboard/billing"
         loggedOutLabel={plan.key === "free" ? "Start free" : `Choose ${plan.name}`}
         loggedInLabel="Manage plan"
-        className={ctaClass}
+        size="lg"
+        variant={highlight ? "primary" : "secondary"}
+        className="mt-auto w-full"
       />
     </article>
   );
 }
 
-export function MarketingPricingCards({ plans, gridClassName = "mt-8" }) {
+export function MarketingPricingCards({ plans, highlight = true, gridClassName = "mt-8" }) {
   return (
     <>
       <div className={`grid items-stretch gap-6 lg:grid-cols-3 ${gridClassName}`}>
         {plans.map((plan) => (
-          <PlanCard key={plan.key} plan={plan} />
+          <PlanCard key={plan.key} plan={plan} highlight={highlight && plan.key === "starter"} />
         ))}
       </div>
       <p className="mt-6 text-center text-sm text-muted-foreground">

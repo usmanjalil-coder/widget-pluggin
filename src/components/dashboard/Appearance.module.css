@@ -1,0 +1,106 @@
+.layout {
+  display: grid;
+  gap: 1rem;
+  align-items: start;
+  grid-template-columns: minmax(0, 1fr);
+  padding-bottom: max(7rem, calc(6rem + env(safe-area-inset-bottom)));
+}
+
+.layout > fieldset > [data-slot="card"]:not([aria-busy]) {
+  padding: 1rem;
+}
+
+.layout [data-slot="card"] > div:has(> [data-slot="card-title"]) {
+  margin-bottom: 1rem;
+}
+
+.layout fieldset :is([data-slot="input"]:not([type="range"]), textarea, select:enabled) {
+  color: var(--foreground);
+  background-color: var(--card);
+}
+
+.layout fieldset :is(input, textarea, button, select) {
+  scroll-margin-block: 1rem 8rem;
+}
+
+.layout :is(input, textarea, button, select):focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+/* CharLimitInput reserves a line for its counter even when empty. */
+.layout :is(input, textarea) + div:empty {
+  display: none;
+}
+
+.layout button[role="switch"] {
+  position: relative;
+  width: 2.75rem;
+  height: 2.75rem;
+  background: transparent;
+  box-shadow: none;
+  padding-inline: 4px;
+}
+
+.layout button[role="switch"]::before {
+  position: absolute;
+  content: "";
+  inset: 9px 1px;
+  border-radius: inherit;
+  background: var(--border);
+}
+
+.layout button[role="switch"][aria-checked="true"]::before {
+  background: var(--primary);
+}
+
+.layout [role="switch"] > [data-slot="switch-thumb"] {
+  position: relative;
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+.layout input[type="color"] {
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.preview {
+  display: none;
+}
+
+@media (width >= 48rem) {
+  .layout > fieldset > [data-slot="card"]:not([aria-busy]) {
+    padding: 1.25rem;
+  }
+}
+
+@media (width >= 64rem) {
+  .layout {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    padding-bottom: 5rem;
+    /* Reserve the save bar and breathing room above and below the sticky card. */
+    --preview-height: clamp(34rem, 100dvh - 5.5rem, 50rem);
+  }
+
+  /* Keep the desktop chat portrait-shaped on short laptop displays. */
+  .desktopFrame {
+    max-width: clamp(20rem, 80dvh - 13rem, 100%);
+  }
+
+  .preview {
+    display: flex;
+    flex-direction: column;
+    position: sticky;
+    top: 0.75rem;
+    height: var(--preview-height);
+    gap: 1rem;
+    padding: 1rem;
+  }
+}
+
+@media (height < 39.5rem) {
+  .preview {
+    position: static;
+  }
+}

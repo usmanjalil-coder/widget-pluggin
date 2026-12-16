@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { Breadcrumbs } from "@/components/marketing/Breadcrumbs";
 import { publishedPosts, readingMinutes } from "@/content/posts";
@@ -70,12 +71,9 @@ export default function BlogPage() {
               </Link>
             </h2>
             <p className="mt-3 text-sm leading-[1.5] text-muted-foreground">{post.excerpt}</p>
-            <Link
-              href={`/blog/${post.slug}`}
-              className="mt-5 inline-flex font-semibold text-primary"
-            >
-              Read {post.title.toLowerCase()}
-            </Link>
+            <Button asChild variant="link" className="mt-5">
+              <Link href={`/blog/${post.slug}`}>Read {post.title.toLowerCase()}</Link>
+            </Button>
           </article>
         ))}
       </div>

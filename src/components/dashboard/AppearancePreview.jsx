@@ -1,16 +1,19 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Moon, RotateCcw, Smartphone, Sun, Monitor } from "lucide-react";
+import { Moon, RotateCcw, Sun, X } from "lucide-react";
 import { Button } from "@/components/ui";
 import { dashboardAvatarUrl } from "@/lib/avatars";
 import { getToken } from "@/lib/api";
 import { WIDGET_VERSION } from "../../../widget/src/version.js";
 import { getWidgetScriptUrl } from "@/lib/widget-script-url";
-import { Switch } from "@/components/ui/switch";
+import PanelLoading from "@/components/shared/PanelLoading";
+import panel from "./PanelStyles.module.css";
+import styles from "./Appearance.module.css";
 import {
   Sheet,
   SheetContent,
+  SheetClose,
   SheetHeader,
   SheetTitle,
   SheetDescription,
@@ -38,6 +41,7 @@ export default function AppearancePreview({
   mobileInline = false,
   compact = false,
   previewMessages = [],
+  children,
 }) {
   const desktopSlot = useRef(null);
   const mobileSlot = useRef(null);
@@ -52,7 +56,13 @@ export default function AppearancePreview({
   const [sheetOpen, setSheetOpen] = useState(false);
   const [previewMode, setPreviewMode] = useState(null);
   const [device, setDevice] = useState("desktop");
-  const [chatOpen, setChatOpen] = useState(true);
+  const [status, setStatus] = useState("loading");
+  const [attempt, setAttempt] = useState(0);
+  const [lastMode, setLastMode] = useState(config.theme.mode);
+  if (lastMode !== config.theme.mode) {
+    setLastMode(config.theme.mode);
+    setPreviewMode(null);
+  }
   const [logoPreview, setLogoPreview] = useState(null);
   useEffect(() => {
     if (!logoFile) return;
@@ -61,6 +71,16 @@ export default function AppearancePreview({
     setLogoPreview({ file: logoFile, url });
     return () => URL.revokeObjectURL(url);
   }, [logoFile]);
+  useEffect(() => {
+    if (!sheetOpen) return;
+    const desktop = window.matchMedia("(min-width: 64rem)");
+    const close = () => {
+      if (desktop.matches) setSheetOpen(false);
+    };
+    desktop.addEventListener("change", close);
+    return () => desktop.removeEventListener("change", close);
+  }, [sheetOpen]);
+
   const avatarUrl = logoFile && logoPreview?.file === logoFile
     ? logoPreview.url
     : dashboardAvatarUrl(config.texts?.avatarUrl);
@@ -108,16 +128,18 @@ export default function AppearancePreview({
             defaultOpen: true,
             preview: true,
             previewMessages: initialPreviewMessages.current,
-            onOpenChange: setChatOpen,
           });
+          if (!instance) throw new Error("Preview unavailable");
           if (cancelled) instance.destroy();
           else {
             widget.current = instance;
-            instance?.update(latestConfig.current);
+            instance.update(latestConfig.current);
+            setStatus("ready");
           }
         })
         .catch(() => {
           widgetScriptPromise = undefined;
+          if (!cancelled) setStatus("error");
         });
     }, 0);
     return () => {
@@ -126,21 +148,20 @@ export default function AppearancePreview({
       widget.current?.destroy();
       widget.current = null;
     };
-  }, [botId]);
+  }, [botId, attempt]);
 
   useEffect(() => {
     const frame = requestAnimationFrame(() => widget.current?.update(effectiveConfig));
     return () => cancelAnimationFrame(frame);
   }, [effectiveConfig]);
 
-  const toolbar = (
+  const inlineToolbar = (
     <div className="space-y-1.5">
       <div className="flex items-center justify-between gap-2">
-        <h3 className="text-sm font-semibold text-foreground">Live preview</h3>
+        <h3 className="text-base font-semibold text-foreground">Live preview</h3>
         <Button
           type="button"
-          variant="outline"
-          size="sm"
+          variant="secondary"
           className="mr-8 shrink-0 lg:mr-0"
           onClick={() => widget.current?.resetChat()}
         >
@@ -155,77 +176,132 @@ export default function AppearancePreview({
     </div>
   );
 
-  const browserFrame = (slotRef, mobile = false) => {
-    const stageHeight = compact
-      ? "min-h-[700px]"
-      : mobile
-        ? "min-h-[700px]"
-        : mobileInline
-          ? "min-h-[700px]"
-          : "h-[min(700px,calc(100dvh-11rem))]";
+  // The onboarding flow keeps its existing inline frame and toolbar.
+  if (mobileInline || compact) {
     return (
-      <div
-        className={`relative mx-auto rounded-xl border border-border bg-card transition-[max-width] ${mobile ? "h-full max-w-[390px]" : device === "mobile" ? "max-w-[390px]" : "max-w-full"}`}
-      >
-        <div className={`relative ${mobile ? "h-full" : stageHeight}`}>
-          <div ref={slotRef} className="absolute inset-0" />
-        </div>
-      </div>
-    );
-  };
-  return (
-    <>
-      <aside
-        className={
-          compact
-            ? "block"
-            : mobileInline
-              ? "block self-start"
-              : "hidden self-start lg:sticky lg:top-[5px] lg:block"
-        }
-      >
-        <div
-          className={
-            compact
-              ? "space-y-0"
-              : "space-y-4 rounded-xl border border-border bg-card p-4 shadow-sm"
-          }
-        >
-          {!compact && toolbar}
+      <aside className="block self-start">
+        <div className={compact ? "space-y-0" : "space-y-4 rounded-xl border border-border bg-card p-4 shadow-sm"}>
+          {!compact && inlineToolbar}
           <div className="rounded-xl border border-border bg-muted p-3">
-            {browserFrame(desktopSlot)}
+            <div className="relative mx-auto rounded-xl border border-border bg-card transition-[max-width]">
+              <div className="relative min-h-[700px]">
+                <div ref={desktopSlot} className="absolute inset-0" />
+              </div>
+            </div>
           </div>
         </div>
       </aside>
-      {!mobileInline && (
-        <Button
-          type="button"
-          className="fixed right-4 bottom-20 z-30 shadow-xs lg:hidden"
-          onClick={() => setSheetOpen(true)}
-        >
-          Preview
-        </Button>
-      )}
-      {!mobileInline && (
-        <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
-          <SheetContent
-            side="bottom"
-            className="h-[90dvh] w-full gap-2 rounded-t-xl p-4 lg:hidden"
-            showCloseButton
-          >
-            <SheetHeader className="sr-only">
-              <SheetTitle>Live preview</SheetTitle>
-              <SheetDescription>See changes as you edit.</SheetDescription>
-            </SheetHeader>
-            {toolbar}
-            <div className="min-h-0 flex-1 rounded-xl border border-border bg-muted p-2">
-              <div className="relative mx-auto h-full max-w-[390px] overflow-hidden rounded-xl border border-border bg-card">
-                <div ref={attachMobileSlot} className="relative h-full" />
-              </div>
+    );
+  }
+
+  const dark = effectiveConfig.theme.mode === "dark";
+  const controls = (
+    <div className="flex items-center gap-2">
+      <Button
+        type="button"
+        size="icon"
+        variant="secondary"
+        aria-label="Toggle widget preview theme"
+        title={dark ? "Preview light theme" : "Preview dark theme"}
+        aria-pressed={dark}
+        onClick={() => setPreviewMode(dark ? "light" : "dark")}
+      >
+        {dark ? <Moon /> : <Sun />}
+      </Button>
+      <Button
+        type="button"
+        variant="secondary"
+        disabled={status !== "ready"}
+        onClick={() => widget.current?.resetChat()}
+      >
+        Reset
+      </Button>
+    </div>
+  );
+
+  function stage(slot, mobile = false) {
+    return (
+      <div className="relative isolate min-h-0 flex-1 overflow-hidden rounded-lg border bg-muted pt-3">
+        <div
+          className={`relative mx-auto h-full motion-safe:transition-[max-width] ${
+            mobile ? "max-w-[390px]" : device === "mobile" ? "max-w-[min(300px,92%)]" : styles.desktopFrame
+          }`}
+          ref={slot}
+        />
+        {status === "loading" && (
+          <PanelLoading inline label="Updating widget preview" className="absolute inset-0 bg-muted" />
+        )}
+        {status === "error" && (
+          <PanelLoading
+            inline
+            className="absolute inset-0 bg-muted"
+            onRetry={() => {
+              setStatus("loading");
+              setAttempt((value) => value + 1);
+            }}
+          />
+        )}
+      </div>
+    );
+  }
+
+  return (
+    <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
+      <aside aria-label="Live preview" className={`${styles.preview} rounded-xl border bg-card shadow-sm`}>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="min-w-32 flex-1">
+            <h2 className="text-base font-semibold">Live preview</h2>
+            <p className="text-xs leading-4 text-muted-foreground">
+              {status === "loading" ? "Updating widget preview…" : device === "mobile"
+                ? `Mobile · ${dark ? "Dark" : "Light"} widget theme`
+                : config.limits?.testPromptsPerHour
+                  ? `${config.limits.testPromptsPerHour} test prompts/hr · excluded from usage`
+                  : "Test chats are excluded from usage."}
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <div role="group" aria-label="Preview device" className="inline-flex rounded-lg border bg-muted p-0.5">
+              {["desktop", "mobile"].map((value) => (
+                <Button
+                  variant="ghost"
+                  type="button"
+                  key={value}
+                  aria-label={value === "desktop" ? "Desktop preview" : "Mobile preview"}
+                  aria-pressed={device === value}
+                  className="capitalize"
+                  onClick={() => setDevice(value)}
+                >
+                  {value}
+                </Button>
+              ))}
             </div>
-          </SheetContent>
-        </Sheet>
-      )}
-    </>
+            {controls}
+          </div>
+        </div>
+        {stage(desktopSlot)}
+      </aside>
+      {children}
+      <SheetContent
+        side="bottom"
+        className={`${panel.surface} h-[90dvh] gap-4 overflow-auto rounded-t-xl bg-card p-4`}
+        showCloseButton={false}
+      >
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <SheetHeader className="gap-0 p-0">
+            <SheetTitle>Live preview</SheetTitle>
+            <SheetDescription>{dark ? "Dark" : "Light"} widget theme</SheetDescription>
+          </SheetHeader>
+          <div className="flex gap-2">
+            {controls}
+            <SheetClose asChild>
+              <Button type="button" variant="ghost" size="icon" aria-label="Close preview">
+                <X />
+              </Button>
+            </SheetClose>
+          </div>
+        </div>
+        <div className="flex min-h-96 flex-1 flex-col">{stage(attachMobileSlot, true)}</div>
+      </SheetContent>
+    </Sheet>
   );
 }

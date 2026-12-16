@@ -1,5 +1,7 @@
 "use client";
 
+import PanelLoading from "@/components/shared/PanelLoading";
+import styles from "@/components/dashboard/PanelStyles.module.css";
 import { billingDate } from "@/lib/billing-date";
 
 import { useEffect, useRef } from "react";
@@ -8,11 +10,8 @@ import {
   Check,
   CreditCard,
   Download,
-  LoaderCircle,
 } from "lucide-react";
 import { Badge, Button, Card, EmptyState } from "@/components/ui";
-import useDelayedLoading from "../useDelayedLoading";
-import DelayedLoadingIndicator from "../DelayedLoadingIndicator";
 import {
   Dialog,
   DialogContent,
@@ -34,7 +33,7 @@ export function SubscriptionBanner({
   const ending = plan.cancelAtPeriodEnd;
   return (
     <div
-      className={`flex flex-wrap items-center justify-between gap-3 rounded-xl border p-4 ${failed ? "border-destructive/25 bg-destructive-bg" : ending ? "border-warning/25 bg-warning-bg" : "border-primary/10 bg-card/70"}`}
+      className={`flex flex-wrap items-center justify-between gap-2 rounded-xl border px-4 py-2 ${failed ? "border-destructive/25 bg-destructive-bg" : ending ? "border-warning/25 bg-warning-bg" : "border-border bg-card"}`}
     >
       <div className="min-w-0 space-y-2" role="status">
         {failed && (
@@ -60,7 +59,7 @@ export function SubscriptionBanner({
               </Badge>
             )}
             {end && ["active", "trialing"].includes(plan.subscriptionStatus) && (
-              <span className="text-[13px] text-muted-foreground">
+              <span className="text-xs text-muted-foreground">
                 {plan.subscriptionStatus === "trialing"
                   ? "Trial ends"
                   : plan.canManageSubscription
@@ -77,8 +76,14 @@ export function SubscriptionBanner({
       </div>
       {plan.canManageSubscription && ending && (
         <div className="flex flex-wrap gap-2">
-          <Button className="min-h-10" onClick={onResume} disabled={actionPending}>
-            {actionPending ? "Updating…" : "Keep subscription"}
+          <Button
+            loadingLabel="Updating…"
+            loading={actionPending}
+            variant="secondary"
+            onClick={onResume}
+            disabled={actionPending}
+          >
+            Keep subscription
           </Button>
         </div>
       )}
@@ -101,6 +106,7 @@ export function ConfirmCancellation({ confirmation, plan, onClose, onConfirm }) 
       }}
     >
       <DialogContent
+        className={`${styles.surface} ${styles.overviewScale}`}
         showCloseButton={false}
         onCloseAutoFocus={(event) => {
           event.preventDefault();
@@ -116,10 +122,8 @@ export function ConfirmCancellation({ confirmation, plan, onClose, onConfirm }) 
           </DialogDescription>
         </DialogHeader>
         <DialogFooter>
-          <Button className="min-h-10" onClick={onClose}>
-            Keep subscription
-          </Button>
-          <Button className="min-h-10" variant="secondary" onClick={onConfirm}>
+          <Button onClick={onClose}>Keep subscription</Button>
+          <Button variant="secondary" onClick={onConfirm}>
             {downgrade ? "Switch at period end" : "Confirm cancellation"}
           </Button>
         </DialogFooter>
@@ -128,8 +132,7 @@ export function ConfirmCancellation({ confirmation, plan, onClose, onConfirm }) 
   );
 }
 
-export function PaymentMethodCard({ canManage, loading = false }) {
-  const showLoading = useDelayedLoading(loading);
+export function PaymentMethodCard({ canManage, loading = false, onRetry }) {
 
   return (
     <Card id="payment-method" className="min-w-0 space-y-4 self-start scroll-mt-6">
@@ -139,21 +142,18 @@ export function PaymentMethodCard({ canManage, loading = false }) {
         </span>
         <h3 className="text-base font-semibold">Payment method</h3>
       </div>
-      {loading ? (
-        <div className="flex min-h-24 items-center justify-center" aria-busy="true">
-          <DelayedLoadingIndicator visible={showLoading} />
-        </div>
+      {loading || onRetry ? (
+        <PanelLoading inline className="min-h-40" onRetry={onRetry} />
       ) : canManage ? (
         <p className="text-sm leading-relaxed text-muted-foreground">
           Use Manage billing above to update your card and billing details in the secure billing portal.
         </p>
       ) : (
-        <div className="[&>div]:p-4 [&>div>span]:mb-2 [&>div>span]:size-8">
-          <EmptyState
-            title="No payment method yet"
-            body="A payment method is added securely during checkout."
-          />
-        </div>
+        <EmptyState
+          className={styles.insetEmpty}
+          title="No payment method yet"
+          body="A payment method is added securely during checkout."
+        />
       )}
     </Card>
   );
@@ -171,9 +171,9 @@ export function InvoiceRow({ invoice, pending, onDownload }) {
   };
   const statusInfo = INVOICE_STATUS[invoice?.status] ?? { label: "Paid", tone: "success" };
   return (
-    <li className="flex min-w-0 flex-wrap items-center gap-3 py-4">
-      <div className="min-w-0">
-        <p className="break-words text-sm font-medium">{title}</p>
+    <li className="flex min-w-0 flex-wrap items-center gap-3 py-3 first:pt-0 last:pb-0">
+      <div className="min-w-0 flex-1 basis-32">
+        <p className="wrap-anywhere text-sm font-medium">{title}</p>
         <p className="mt-1 text-xs text-muted-foreground">{secondary}</p>
       </div>
       <div className="ml-auto flex flex-col items-end gap-1.5">
@@ -185,23 +185,16 @@ export function InvoiceRow({ invoice, pending, onDownload }) {
         <Badge tone={statusInfo.tone}>{statusInfo.label}</Badge>
       </div>
       {invoice.downloadUrl && <Button
+        loading={pending}
         type="button"
         variant="ghost"
-        size="icon-lg"
+        size="icon-sm"
         aria-label="Download invoice PDF"
-        aria-busy={pending}
         title={pending ? "Opening…" : "Download invoice PDF"}
         disabled={pending}
         onClick={onDownload}
       >
-        {pending ? (
-          <LoaderCircle
-            className="size-4 animate-spin motion-reduce:animate-none"
-            aria-hidden="true"
-          />
-        ) : (
-          <Download className="size-4" aria-hidden="true" />
-        )}
+        <Download className="size-4" aria-hidden="true" />
       </Button>}
     </li>
   );

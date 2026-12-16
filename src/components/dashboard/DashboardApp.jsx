@@ -7,7 +7,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useParams, usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Menu } from "lucide-react";
 import { Button } from "@/components/ui";
-import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import DashboardSidebar from "./DashboardSidebar";
 import { DashboardContext } from "./dashboard-context";
@@ -18,6 +18,25 @@ import { LAST_BOT_STORAGE_KEY } from "@/lib/auth-storage";
 
 const EMPTY_BOTS = [];
 const botIdOf = (bot) => String(bot.public_id ?? bot.id);
+
+const SIDEBAR_KEY = "chatbot-sidebar-collapsed";
+
+function readPreference(key) {
+  try {
+    return window.localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function savePreference(key, value) {
+  try {
+    if (value == null) window.localStorage.removeItem(key);
+    else window.localStorage.setItem(key, value);
+  } catch {
+    // Keep navigation usable when browser storage is disabled.
+  }
+}
 
 // Shared chrome only. Route content is supplied by Next.js through children.
 export default function DashboardApp({ children }) {
@@ -30,8 +49,14 @@ export default function DashboardApp({ children }) {
   const bots = botsResource.data ?? EMPTY_BOTS;
   const { data: account, setData: setAccountData } = accountResource;
   const [storedBotId, setStoredBotId] = useState("");
+  const [collapsed, setCollapsed] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
-  const closeHandlers = useMobileMenuClose(mobileNavOpen, setMobileNavOpen, 1024, searchParams.toString());
+  const { onClick: closeOnLink } = useMobileMenuClose(
+    mobileNavOpen,
+    setMobileNavOpen,
+    768,
+    searchParams.toString(),
+  );
   const navigationGuard = useRef(null);
   const routeBotId = typeof params.id === "string" ? params.id : "";
   const storedBotInList = bots.some((bot) => botIdOf(bot) === String(storedBotId));
@@ -57,11 +82,12 @@ export default function DashboardApp({ children }) {
   useEffect(() => {
     // Read browser persistence only after hydration.
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    setStoredBotId(window.localStorage.getItem(LAST_BOT_STORAGE_KEY) || "");
+    setStoredBotId(readPreference(LAST_BOT_STORAGE_KEY) || "");
+    setCollapsed(readPreference(SIDEBAR_KEY) === "true");
   }, []);
   useEffect(() => {
     if (!selectedBotId) return;
-    window.localStorage.setItem(LAST_BOT_STORAGE_KEY, selectedBotId);
+    savePreference(LAST_BOT_STORAGE_KEY, selectedBotId);
   }, [selectedBotId]);
   useEffect(() => {
     if (routeBotId) {
@@ -76,14 +102,14 @@ export default function DashboardApp({ children }) {
     // The saved bot is gone (deleted); forget it and fall back to the first bot.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setStoredBotId(firstBotId);
-    if (!firstBotId) window.localStorage.removeItem(LAST_BOT_STORAGE_KEY);
+    if (!firstBotId) savePreference(LAST_BOT_STORAGE_KEY, null);
   }, [routeBotId, botsResource.loading, bots, storedBotId, firstBotId]);
 
   const selectBot = useCallback(
     (id) => {
       if (navigationGuard.current && !navigationGuard.current()) return false;
       setStoredBotId(id);
-      window.localStorage.setItem(LAST_BOT_STORAGE_KEY, id);
+      savePreference(LAST_BOT_STORAGE_KEY, id);
       router.push("/dashboard/bots/" + id + "?tab=knowledge");
       setMobileNavOpen(false);
       return true;
@@ -148,75 +174,87 @@ export default function DashboardApp({ children }) {
   );
 
   const closeNavigation = useCallback(() => setMobileNavOpen(false), []);
-  const sidebar = (
-    <DashboardSidebar
-      bots={bots}
-      selectedBotId={selectedBotId}
-      selectBot={selectBot}
-      openCreateFromSwitcher={openCreateFromSwitcher}
-      viewAllBots={viewAllBots}
-      page={page}
-      tabFromQuery={tabFromQuery}
-      account={account}
-      onNavigate={closeNavigation}
-    />
-  );
+  const toggleSidebar = useCallback(() => {
+    setCollapsed(!collapsed);
+    savePreference(SIDEBAR_KEY, String(!collapsed));
+  }, [collapsed]);
+  const sidebarProps = {
+    bots,
+    selectedBotId,
+    selectBot,
+    openCreateFromSwitcher,
+    viewAllBots,
+    page,
+    tabFromQuery,
+    account,
+    onNavigate: closeNavigation,
+  };
 
   return (
     <DashboardContext.Provider value={context}>
-      <div className="min-h-screen bg-background text-foreground">
-        <div className="flex min-h-screen">
-          <aside className="sticky top-0 hidden h-screen w-64 shrink-0 border-r border-border bg-card lg:block">
-            {sidebar}
+      <div
+        className={`min-h-dvh bg-background text-foreground ${collapsed ? "[--dashboard-sidebar-width:4rem]" : "[--dashboard-sidebar-width:14rem]"}`}
+      >
+        <div className="flex min-h-dvh">
+          <aside
+            id="dashboard-sidebar"
+            className="sticky top-0 hidden h-dvh w-[var(--dashboard-sidebar-width)] shrink-0 overflow-hidden border-r bg-card motion-safe:transition-[width] motion-safe:duration-150 md:block"
+          >
+            <DashboardSidebar {...sidebarProps} collapsed={collapsed} onToggle={toggleSidebar} />
           </aside>
 
           <main
             className={`min-w-0 flex-1 ${page === "Conversations" ? "md:flex md:h-dvh md:flex-col md:overflow-hidden" : ""}`}
           >
             <header
-              className={`${page === "Appearance" ? "relative" : "sticky top-0"} z-20 shrink-0 border-b border-border bg-card/90 backdrop-blur-sm`}
+              className={`${page === "Appearance" ? "relative" : "sticky top-0"} z-20 flex h-[52px] shrink-0 items-center gap-2 border-b bg-card px-2 md:px-5`}
             >
-              <div className="flex items-center justify-between gap-4 px-4 py-3 sm:px-6">
-                <div className="flex min-w-0 items-center gap-3">
+              <Sheet open={mobileNavOpen} onOpenChange={setMobileNavOpen}>
+                <SheetTrigger asChild>
                   <Button
                     type="button"
                     variant="ghost"
                     size="icon"
-                    className="lg:hidden"
+                    className="md:hidden"
                     aria-label="Open navigation"
                     aria-expanded={mobileNavOpen}
-                    onClick={() => setMobileNavOpen(true)}
                   >
                     <Menu className="size-5" />
                   </Button>
-                  <div className="min-w-0">
-                    <p className="text-xs text-muted-foreground">
-                      {isBotDetailPage
-                        ? `Bots / ${selectedBot?.name || "Bot"} / ${currentPageLabel}`
-                        : `Dashboard / ${currentPageLabel}`}
-                    </p>
-                    <p className="truncate text-sm font-semibold text-foreground">
-                      {currentPageLabel}
-                    </p>
-                  </div>
-                </div>
+                </SheetTrigger>
+                <SheetContent
+                  onClick={closeOnLink}
+                  side="left"
+                  aria-describedby={undefined}
+                  className="w-64 max-w-[90vw] gap-0 bg-card p-0 motion-reduce:transition-none"
+                  showCloseButton={false}
+                >
+                  <SheetHeader className="sr-only">
+                    <SheetTitle>Navigation</SheetTitle>
+                  </SheetHeader>
+                  <DashboardSidebar {...sidebarProps} />
+                </SheetContent>
+              </Sheet>
+              <p className="flex min-w-0 flex-1 items-center gap-1.5 text-sm font-semibold">
+                {isBotDetailPage ? (
+                  <span className="min-w-0 truncate text-xs font-normal text-muted-foreground">
+                    Bots / {selectedBot?.name || "Bot"} /
+                  </span>
+                ) : (
+                  <span className="sr-only">Dashboard / </span>
+                )}
+                <span className="max-w-full shrink-0 truncate">{currentPageLabel}</span>
+              </p>
+              <ThemeToggle
 
-                <div className="flex min-w-0 items-center gap-2 sm:gap-3">
-                  <ThemeToggle />
-                  <Avatar className="hidden sm:flex">
-                    <AvatarFallback className="bg-accent text-primary">U</AvatarFallback>
-                  </Avatar>
-                </div>
-              </div>
+                menuClassName="max-md:[&_[role=menuitemradio]]:min-h-11"
+              />
+              <Avatar aria-hidden="true" className="mr-2 size-7 md:mr-0">
+                <AvatarFallback className="bg-accent text-[11px] font-medium text-accent-foreground">
+                  {account?.name?.trim().charAt(0).toUpperCase() || "U"}
+                </AvatarFallback>
+              </Avatar>
             </header>
-            <Sheet open={mobileNavOpen} onOpenChange={setMobileNavOpen}>
-              {mobileNavOpen && <SheetContent {...closeHandlers} side="left" className="w-64 gap-0 p-0" showCloseButton={false}>
-                <SheetHeader className="sr-only">
-                  <SheetTitle>Navigation</SheetTitle>
-                </SheetHeader>
-                {sidebar}
-              </SheetContent>}
-            </Sheet>
 
             <div
               className={`mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 ${page === "Conversations" ? "md:min-h-0 md:flex-1 md:py-5 md:pb-4" : ""}`}

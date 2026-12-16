@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { publishedNiches } from "@/content/niches";
 import { buildMetadata } from "@/lib/seo";
@@ -38,12 +39,9 @@ export default function SolutionsPage() {
           >
             <h2 className="marketing-h2 text-foreground">{niche.name}</h2>
             <p className="marketing-body mt-3 text-muted-foreground">{niche.summary || niche.intro}</p>
-            <Link
-              href={`/solutions/${niche.slug}`}
-              className="marketing-link mt-6 inline-flex text-sm font-semibold underline-offset-4 hover:underline"
-            >
-              Explore {niche.name.toLowerCase()}
-            </Link>
+            <Button asChild variant="link" className="mt-6">
+              <Link href={`/solutions/${niche.slug}`}>Explore {niche.name.toLowerCase()}</Link>
+            </Button>
           </article>
         ))}
       </div>
