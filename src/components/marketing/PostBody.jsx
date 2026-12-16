@@ -50,14 +50,14 @@ export function PostBody({ blocks }) {
   const ids = buildHeadingIds(blocks);
 
   return (
-    <div className="space-y-5 text-base leading-[1.6] text-muted-foreground">
+    <div className="space-y-5 text-muted-foreground">
       {blocks.map((block, index) => {
         if (block.type === "h2")
           return (
             <h2
               key={index}
               id={ids[index]}
-              className="scroll-mt-24 pt-8 text-3xl font-semibold text-foreground"
+              className="scroll-mt-24 pt-8 text-[28px] font-semibold leading-9 text-foreground"
             >
               {block.text}
             </h2>
@@ -67,7 +67,7 @@ export function PostBody({ blocks }) {
             <h3
               key={index}
               id={ids[index]}
-              className="scroll-mt-24 pt-4 text-xl font-semibold text-foreground sm:text-2xl"
+              className="scroll-mt-24 pt-4 marketing-h3 text-foreground"
             >
               {block.text}
             </h3>
@@ -77,6 +77,35 @@ export function PostBody({ blocks }) {
             <p key={index}>
               <Inline content={block.content} />
             </p>
+          );
+        if (block.type === "code")
+          return (
+            <pre key={index} className="overflow-x-auto rounded-lg bg-muted p-4 text-sm text-foreground">
+              <code>{block.text ?? block.content}</code>
+            </pre>
+          );
+        if (block.type === "table")
+          return (
+            <div key={index} className="overflow-x-auto rounded-lg border">
+              <table className="w-full text-left text-sm">
+                <thead className="bg-muted text-foreground">
+                  <tr>
+                    {block.headers.map((heading, column) => (
+                      <th key={column} scope="col" className="px-4 py-2 font-semibold">{heading}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {block.rows.map((row, rowIndex) => (
+                    <tr key={rowIndex} className="border-t">
+                      {row.map((cell, column) => (
+                        <td key={column} className="px-4 py-2"><Inline content={cell} /></td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           );
         if (block.type === "callout")
           return (

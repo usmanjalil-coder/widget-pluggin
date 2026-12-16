@@ -57,7 +57,8 @@
   border: 1px solid var(--border);
   border-radius: var(--radius);
   background: var(--muted);
-  padding: 0.5rem 0.75rem;
+  min-height: var(--control-height);
+  padding: 0 0.75rem;
   cursor: pointer;
   font-size: 0.8125rem;
 }
@@ -154,7 +155,7 @@
 }
 
 @media (width < 48rem) {
-  .layout :is(summary, a:not([data-slot="button"])) { min-height: 2.75rem; }
+  .layout a:not([data-slot="button"]) { min-height: 2.75rem; }
   .layout .danger[role="region"] { flex-direction: column; }
   .layout .danger button { width: 100%; }
   .layout [role="status"] { min-width: 0; line-height: 1.125rem; }

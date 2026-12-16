@@ -91,7 +91,12 @@ function DashboardSidebar({
 
   return (
     <div className="flex h-full min-h-0 flex-col text-foreground">
-      <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-x-hidden overflow-y-auto p-2">
+      <div
+        className={cn(
+          "flex min-h-0 flex-1 flex-col gap-4 overflow-x-hidden overflow-y-auto p-2",
+          collapsed && "[scrollbar-width:none]",
+        )}
+      >
         <div
           className={cn(
             "flex h-11 shrink-0 items-center justify-between pl-2 md:h-9 md:pr-2",
@@ -117,16 +122,16 @@ function DashboardSidebar({
                 onClick={onToggle}
               >
                 {collapsed ? (
-                  <PanelLeftOpen className="size-[18px]" />
+                  <PanelLeftOpen className="size-4" />
                 ) : (
-                  <PanelLeftClose className="size-[18px]" />
+                  <PanelLeftClose className="size-4" />
                 )}
               </Button>
             </Hint>
           ) : (
             <SheetClose asChild>
-              <Button type="button" size="icon" variant="ghost" aria-label="Close navigation">
-                <X className="size-5" />
+              <Button type="button" size="icon-sm" variant="ghost" aria-label="Close navigation">
+                <X className="size-4" />
               </Button>
             </SheetClose>
           )}
@@ -186,16 +191,16 @@ function DashboardSidebar({
         </nav>
       </div>
       {/* Leave the bottom-left Next.js dev indicator clear of the account trigger. */}
-      <div className="shrink-0 border-t p-2">
+      <div className="flex shrink-0 justify-center border-t p-2">
         <DropdownMenu>
           <Hint label={collapsed && name + " · Account menu"}>
             <DropdownMenuTrigger asChild>
               <Button
-                size={collapsed ? "icon" : "md"}
+                size={collapsed ? "icon-sm" : "sm"}
                 type="button"
                 variant="ghost"
                 aria-label={name + ", Account menu"}
-                className={cn("w-full justify-start", collapsed && "justify-center px-0!")}
+                className={collapsed ? undefined : "w-full justify-start py-0!"}
               >
                 <Avatar className="size-7">
                   <AvatarFallback className="text-[11px] font-medium text-foreground">
@@ -205,8 +210,8 @@ function DashboardSidebar({
                 {!collapsed && (
                   <>
                     <span className="min-w-0 flex-1 text-left">
-                      <span className="block truncate text-xs font-medium">{name}</span>
-                      <span className="block text-[11px] leading-4 font-normal text-muted-foreground">
+                      <span className="block truncate text-xs leading-[15px] font-medium">{name}</span>
+                      <span className="block text-[11px] leading-[15px] font-normal text-muted-foreground">
                         Account menu
                       </span>
                     </span>

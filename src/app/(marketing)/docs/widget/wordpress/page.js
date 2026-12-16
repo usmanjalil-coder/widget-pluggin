@@ -1,4 +1,3 @@
-import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { ApiCodeBlock } from "@/components/marketing/ApiCodeBlock";
 import { Breadcrumbs } from "@/components/marketing/Breadcrumbs";
@@ -81,9 +80,7 @@ export default function WordPressDocsPage() {
         </ul>
         <p className="text-sm text-muted-foreground">
           Still stuck?{" "}
-          <Button asChild variant="link">
-            <Link href="/contact">Contact support</Link>
-          </Button>
+          <Link className="marketing-action" href="/contact">Contact support</Link>
         </p>
       </section>
     </article>

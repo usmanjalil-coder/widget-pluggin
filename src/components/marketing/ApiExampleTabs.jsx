@@ -1,56 +1,44 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
 import { useState } from "react";
-import { Check, Copy } from "lucide-react";
-import { useCopyToClipboard } from "@/hooks/useCopyToClipboard";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { CodeCopyButton } from "./ApiCodeBlock";
 
 export function ApiExampleTabs({ examples }) {
   const [activeId, setActiveId] = useState(examples[0].id);
   const current = examples.find((example) => example.id === activeId) || examples[0];
-  const { copied, copy } = useCopyToClipboard({ resetDelay: 1500 });
-
-  const handleCopy = () => {
-    void copy(current.code);
-  };
 
   return (
-    <div className="flex h-72 w-full min-w-0 flex-col overflow-hidden rounded-2xl border border-black/40 bg-[#0b1220] p-4 shadow-lg">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div role="tablist" aria-label="Code example language" className="flex flex-wrap items-center gap-1">
-          {examples.map((example) => {
-            const isActive = example.id === activeId;
-            return (
-              <Button
-                variant="secondary"
-                key={example.id}
-                type="button"
-                role="tab"
-                aria-selected={isActive}
-                onClick={() => setActiveId(example.id)}
-              >
-                {example.label}
-              </Button>
-            );
-          })}
-        </div>
-        <Button variant="secondary" type="button" onClick={handleCopy}>
-          {copied ? (
-            <>
-              <Check className="size-3.5" aria-hidden="true" />
-              Copied
-            </>
-          ) : (
-            <>
-              <Copy className="size-3.5" aria-hidden="true" />
-              Copy
-            </>
-          )}
-        </Button>
+    <Tabs
+      value={current.id}
+      onValueChange={setActiveId}
+      className="min-w-0 gap-0 overflow-hidden rounded-xl border bg-card shadow-sm"
+    >
+      <div className="marketing-code-header flex items-center justify-between gap-1 px-1 py-2 sm:gap-2 sm:px-2">
+        <TabsList
+          aria-label="Code example language"
+          className="min-w-0 shrink overflow-x-auto rounded-md p-0.5 group-data-[orientation=horizontal]/tabs:h-8 [scrollbar-width:none]"
+        >
+          {examples.map((example) => (
+            <TabsTrigger
+              key={example.id}
+              value={example.id}
+              title={example.label}
+              className="h-7 shrink-0 flex-none rounded-sm px-3 py-0 text-[13px] data-[state=active]:bg-card data-[state=active]:text-foreground"
+            >
+              {example.label.split(" (")[0]}
+            </TabsTrigger>
+          ))}
+        </TabsList>
+        <CodeCopyButton key={current.id} code={current.code} label={current.label} />
       </div>
-      <pre className="mt-3 min-h-0 flex-1 overflow-auto text-[13px] leading-5">
-        <code className="font-mono text-slate-100">{current.code}</code>
-      </pre>
-    </div>
+      {examples.map((example) => (
+        <TabsContent key={example.id} value={example.id} className="min-w-0">
+          <pre className="overflow-auto border-t bg-muted p-3 text-[13px] leading-5">
+            <code>{example.code}</code>
+          </pre>
+        </TabsContent>
+      ))}
+    </Tabs>
   );
 }

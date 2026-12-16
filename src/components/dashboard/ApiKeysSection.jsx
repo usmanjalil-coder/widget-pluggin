@@ -297,7 +297,7 @@ export default function ApiKeysSection({ planKey, planLoading }) {
                 </div>
               </div>
               <DialogFooter>
-                <Button type="button" onClick={() => handleCloseCreate(false)}>
+                <Button type="button" size="md" onClick={() => handleCloseCreate(false)}>
                   Done
                 </Button>
               </DialogFooter>
@@ -341,6 +341,7 @@ export default function ApiKeysSection({ planKey, planLoading }) {
                   Cancel
                 </Button>
                 <Button
+                  size="md"
                   loadingLabel="Creating…"
                   loading={createMutation.isPending}
                   type="submit"
@@ -374,6 +375,7 @@ export default function ApiKeysSection({ planKey, planLoading }) {
               Cancel
             </Button>
             <Button
+              size="md"
               loadingLabel="Revoking…"
               loading={revokeMutation.isPending}
               type="button"

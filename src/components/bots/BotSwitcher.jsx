@@ -2,7 +2,8 @@
 
 import { memo, useState } from "react";
 import { Check, ChevronsUpDown, LayoutGrid, Plus, Search } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/ui";
+import styles from "@/components/dashboard/PanelStyles.module.css";
 import { Input } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
@@ -31,12 +32,12 @@ function BotSwitcher({
   const trigger = (
     <PopoverTrigger asChild>
       <Button
-        size={collapsed ? "icon" : "md"}
+        size={collapsed ? "icon-sm" : "sm"}
         type="button"
         variant="secondary"
         className={cn(
-          "w-full min-w-0 shrink-0 justify-start",
-          collapsed && "justify-center px-0!",
+          "min-w-0 shrink-0",
+          collapsed ? "self-center" : "w-full justify-start",
           triggerClassName,
         )}
         aria-label={`${name}${selected?.status ? ", " + selected.status : ""}. Switch bot`}
@@ -81,7 +82,7 @@ function BotSwitcher({
         align="start"
         side={collapsed ? "right" : "bottom"}
         aria-label="Switch bot"
-        className="max-h-[var(--radix-popover-content-available-height)] w-[var(--radix-popover-trigger-width)] min-w-52 max-w-[calc(100vw-2rem)] overflow-y-auto p-1"
+        className={`${styles.controls} max-h-[var(--radix-popover-content-available-height)] w-[var(--radix-popover-trigger-width)] min-w-52 max-w-[calc(100vw-2rem)] overflow-y-auto p-1`}
       >
         {bots.length > 6 && (
           <div className="relative pb-1">
@@ -90,7 +91,7 @@ function BotSwitcher({
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               placeholder="Search bots"
-              className="pl-8 max-md:h-11 md:text-xs"
+              className="pl-8 md:text-xs"
               aria-label="Search bots"
             />
           </div>

@@ -647,6 +647,7 @@ export default function KnowledgeBasePanel({
               Cancel
             </Button>
             <Button
+              size="md"
               loadingLabel="Adding..."
               loading={saving}
               type={dialog === "url" ? "submit" : "button"}
@@ -730,6 +731,7 @@ export default function KnowledgeBasePanel({
               Cancel
             </Button>
             <Button
+              size="md"
               loading={saving}
               variant="destructive"
               disabled={saving || refreshing}

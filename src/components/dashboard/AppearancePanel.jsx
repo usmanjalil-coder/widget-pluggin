@@ -61,7 +61,7 @@ function Colors({ theme, errors, update }) {
               <Tooltip key={value}>
                 <TooltipTrigger asChild>
                   <Button
-                    size="icon"
+                    size="icon-sm"
                     variant="ghost"
                     type="button"
                     aria-label={name + " " + value}
@@ -82,10 +82,10 @@ function Colors({ theme, errors, update }) {
       <div className="mt-3 grid gap-4 sm:grid-cols-[minmax(0,1.6fr)_minmax(9rem,1fr)]">
         <div className="space-y-1.5">
           <Label htmlFor="primary-color">Primary color<RequiredIndicator /></Label>
-          <div className="flex items-center rounded-lg border border-input bg-muted px-2 focus-within:ring-2 focus-within:ring-ring">
+          <div className={`${styles.colorField} flex items-center rounded-lg bg-card px-2`}>
             <input
               type="color" aria-label="Pick primary color" value={color}
-              className="size-11 shrink-0 cursor-pointer md:size-7"
+              className="size-8 shrink-0 cursor-pointer"
               onChange={(event) => update("theme", "primaryColor", event.target.value)}
             />
             <Input
@@ -102,7 +102,7 @@ function Colors({ theme, errors, update }) {
         </div>
         <div className="space-y-1.5">
           <span id="theme-mode" className="block text-sm font-medium leading-[18px]">Light / dark mode</span>
-          <div role="group" aria-labelledby="theme-mode" className="grid grid-cols-2 rounded-lg border bg-muted p-0.5">
+          <div role="group" aria-labelledby="theme-mode" className="grid grid-cols-2 rounded-lg bg-muted ring-1 ring-inset ring-border">
             {["light", "dark"].map((mode) => (
               <Button
                 variant="ghost"
@@ -149,14 +149,12 @@ function AdvancedLayout({ theme, update, reset, errors }) {
           if (open) setDismissedErrors(errors);
         }}
       >
-        <span>
-          <span className="block text-base font-semibold">Advanced layout</span>
-          <span className="mt-1 block text-xs text-muted-foreground">
-            Position, offsets, border radius, font family, and window size.
-          </span>
-        </span>
-        <ChevronDown aria-hidden="true" className={open ? "size-5 rotate-180" : "size-5"} />
+        Advanced layout
+        <ChevronDown aria-hidden="true" className={open ? "size-4 rotate-180" : "size-4"} />
       </Button>
+      <p className="text-xs text-muted-foreground">
+        Position, offsets, border radius, font family, and window size.
+      </p>
       <div hidden={!open} id="advanced-layout" className="mt-4 border-t pt-4">
         <div className="grid gap-4 sm:grid-cols-2">
           {[
@@ -429,7 +427,7 @@ export default function AppearancePanel({
                     key={direction}
                     type="button"
                     variant="secondary"
-                    size="icon"
+                    size="icon-sm"
                     aria-label={"Move question " + (index + 1) + (direction < 0 ? " up" : " down")}
                     disabled={index + direction < 0 || index + direction >= starterQuestions.length}
                     onClick={() => moveStarterQuestion(index, direction)}

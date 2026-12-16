@@ -56,6 +56,7 @@ export default function DeleteBotDialog({ bot, deletingBot, onClose, onDelete, r
             Cancel
           </Button>
           <Button
+            size="md"
             loadingLabel="Deleting…"
             loading={deletingBot}
             type="button"

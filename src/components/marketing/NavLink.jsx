@@ -18,7 +18,7 @@ export function NavLink({ href, pathname, activeSection, mobile = false, onClick
         "relative focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card",
         active ? "font-medium text-foreground" : "text-muted-foreground hover:text-foreground",
         mobile
-          ? "min-h-11 rounded-lg px-2 py-2 hover:bg-background before:absolute before:inset-y-2 before:left-0 before:w-0.5 before:bg-primary before:content-['']"
+          ? "inline-flex min-h-8 items-center rounded-lg px-2 py-1 hover:bg-background before:absolute before:inset-y-2 before:left-0 before:w-0.5 before:bg-primary before:content-['']"
           : "after:absolute after:-bottom-1 after:left-0 after:h-0.5 after:w-full after:origin-left after:bg-primary after:transition-transform after:duration-200 after:content-[''] hover:after:scale-x-100 focus-visible:after:scale-x-100 motion-reduce:after:transition-none",
         mobile
           ? (active ? "before:opacity-100" : "before:opacity-0")

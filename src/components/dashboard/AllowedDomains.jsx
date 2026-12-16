@@ -117,6 +117,7 @@ export default function AllowedDomains({ domains, savedCount, onChange, error })
         <Label className="sr-only" htmlFor="allowed-domains">Domain hosts</Label>
         <div className="flex items-center gap-2">
           <Input
+            className="min-w-0 flex-1"
             id="allowed-domains"
             disabled={blocked}
             value={text}
@@ -142,10 +143,8 @@ export default function AllowedDomains({ domains, savedCount, onChange, error })
             type="button"
             disabled={blocked}
             onClick={addDomains}
-            aria-label="Add domain"
           >
-            <span className="sm:hidden">Add</span>
-            <span className="hidden sm:inline">Add domain</span>
+            Add domain
           </Button>
         </div>
         {(message || error) && (

@@ -1,4 +1,35 @@
 /* Scoped to dashboard panels and their portalled controls. */
+.controls,
+.surface {
+  --control-height: 2rem;
+}
+
+/* Include portalled dialogs and sheets, even when Radix replaces data-slot. */
+:is(.controls, .surface) [data-variant]:is([data-size="sm"], [data-size="md"], [data-size="icon-sm"]) {
+  height: var(--button-height);
+  min-height: var(--button-height);
+  min-width: 0;
+  flex-shrink: 0;
+  white-space: nowrap;
+  overflow-wrap: normal;
+  font-size: 0.8125rem;
+}
+
+:is(.controls, .surface) [data-variant][data-size] svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+:is(.controls, .surface) :is(
+  [data-slot="input"]:not([type="range"], [type="checkbox"], [type="radio"], [type="hidden"]),
+  [data-slot="select-trigger"],
+  select
+) {
+  height: var(--control-height);
+  min-height: var(--control-height);
+  padding-block: 0.25rem;
+}
+
 .surface {
   min-width: 0;
   overflow-wrap: anywhere;
@@ -103,9 +134,18 @@
   flex-wrap: wrap;
 }
 
+@media (width >= 40rem) {
+  .surface [data-slot="dialog-footer"] {
+    align-items: center;
+  }
+}
+
 .surface [data-slot="tabs-trigger"],
 .tab {
-  padding: 0.5rem 0.75rem;
+  height: var(--control-height);
+  min-height: var(--control-height);
+  padding: 0.25rem 0.75rem;
+  white-space: nowrap;
   font-size: 0.8125rem;
   font-weight: 500;
   line-height: 1.125rem;
@@ -151,11 +191,6 @@
 }
 
 @media (width < 48rem) {
-  .surface :is([data-slot="input"], [data-slot="select-trigger"], select, [data-slot="tabs-trigger"]),
-  .tab {
-    min-height: 2.75rem;
-  }
-
   .tab {
     padding-inline: 0.5rem;
   }
@@ -234,7 +269,6 @@
 }
 
 .leadDrawer.surface select {
-  min-height: 2.25rem;
   padding-inline: 0.5rem 2.25rem;
 }
 
@@ -243,13 +277,6 @@
   .leadDrawer.surface select {
     font-size: 0.8125rem;
     border-radius: var(--radius-md);
-  }
-}
-
-@media (width < 48rem) {
-  .leadDrawer.surface select {
-    min-height: 2.75rem;
-    min-width: 2.75rem;
   }
 }
 
@@ -294,7 +321,6 @@
 }
 
 .account [data-slot="input"] {
-  height: 2.5rem;
   border-radius: var(--radius-md);
   box-shadow: none;
 }
@@ -501,10 +527,6 @@
 .overviewScale [data-slot="dialog-header"] {
   gap: 0.25rem;
   text-align: left;
-}
-
-.overviewScale [data-slot="dialog-footer"] > button {
-  flex-shrink: 1;
 }
 
 .overviewScale :is([data-slot="input"], [data-slot="select-trigger"], select, textarea) {

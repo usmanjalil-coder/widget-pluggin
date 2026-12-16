@@ -1,4 +1,4 @@
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -20,6 +20,7 @@ import styles from "./Home.module.css";
 import MarketingPlans from "@/components/marketing/MarketingPlans";
 import { MarketingAuthCta } from "@/components/marketing/MarketingAuth";
 import InstallExample from "@/components/marketing/InstallExample";
+import HeroBackground from "@/components/marketing/HeroBackground";
 import HeroDemo from "@/components/marketing/HeroDemo";
 import { Section, SectionHeader } from "@/components/marketing/Section";
 import { buildMetadata, absoluteUrl, siteConfig, faqSchema, ORGANIZATION_PROFILES } from "@/lib/seo";
@@ -99,8 +100,6 @@ const useCaseIcons = {
   restaurants: UtensilsCrossed,
 };
 
-const primaryLinkClass = buttonVariants({ variant: "link" });
-
 const previewClass =
   "flex h-full w-full flex-col justify-center rounded-xl border border-border bg-muted/30 p-4 text-xs";
 const chipClass = "inline-flex rounded-md border border-border bg-card px-2 py-1";
@@ -166,6 +165,7 @@ export default async function MarketingHome() {
 
       {/* Hero */}
       <section className={styles.hero}>
+        <HeroBackground variant="full" />
         <div className="marketing-container">
           <div className={styles.intro}>
             <h1 className="marketing-h1 text-balance">
@@ -174,14 +174,13 @@ export default async function MarketingHome() {
             <p className="marketing-lead max-w-[65ch] text-muted-foreground">
               {hero.subheadline}
             </p>
-            <div className="flex w-full flex-col justify-center gap-3 sm:flex-row sm:flex-wrap">
+            <div className="marketing-cta w-full justify-center">
               <MarketingAuthCta
                 variant="primary"
                 size="lg"
                 loggedOutLabel="Start free"
-                className="w-full sm:w-auto"
               />
-              <Button asChild variant="secondary" size="lg" className="w-full sm:w-auto">
+              <Button asChild variant="secondary" size="lg">
                 <Link href="#how-it-works">See how it works</Link>
               </Button>
             </div>
@@ -276,7 +275,7 @@ export default async function MarketingHome() {
                     </li>
                   ))}
                 </ul>
-                <Link href={card.href} className={`mt-auto self-start ${primaryLinkClass}`}>
+                <Link href={card.href} className="marketing-action mt-auto self-start">
                   {card.linkLabel}
                   <ArrowRight className="size-4" aria-hidden="true" />
                 </Link>
@@ -287,7 +286,7 @@ export default async function MarketingHome() {
         {/* Cross-links stay inside the section, spaced from the cards, part of section padding. */}
         <div className="mt-8 flex flex-wrap justify-center gap-x-6 gap-y-1">
           {useCaseLinks.map((link) => (
-            <Link key={link.href} href={link.href} className={primaryLinkClass}>
+            <Link key={link.href} href={link.href} className="marketing-action">
               {link.label}
             </Link>
           ))}
@@ -315,7 +314,7 @@ export default async function MarketingHome() {
             </ul>
             <div className="mt-6 flex flex-wrap gap-6">
               {apiSection.links.map((link) => (
-                <Link key={link.href} href={link.href} className={primaryLinkClass}>
+                <Link key={link.href} href={link.href} className="marketing-action">
                   {link.label}
                   <ArrowRight className="size-4" aria-hidden="true" />
                 </Link>
@@ -326,7 +325,7 @@ export default async function MarketingHome() {
             <ApiExampleTabs examples={apiSection.examples} />
             <Link
               href={apiSection.examplesLink.href}
-              className={`mt-3 self-start ${primaryLinkClass}`}
+              className="marketing-action mt-3 self-start"
             >
               {apiSection.examplesLink.label}
               <ArrowRight className="size-4" aria-hidden="true" />
@@ -336,13 +335,11 @@ export default async function MarketingHome() {
       </Section>
 
       {/* Pricing */}
-      <Section id="pricing" className={styles.pricing}>
+      <Section id="pricing">
         <SectionHeader title="Pricing" />
         <MarketingPlans catalog={plans} home gridClassName="mt-0" />
         <p className="mt-4 text-center">
-          <Button asChild variant="link">
-            <Link href="/pricing">Compare Tellvira pricing and plans</Link>
-          </Button>
+          <Link className="marketing-action" href="/pricing">Compare Tellvira pricing and plans</Link>
         </p>
       </Section>
 
@@ -354,14 +351,14 @@ export default async function MarketingHome() {
             <details key={question} name="home-faq" open={index === 0} data-faq-item>
               <summary data-faq-question>
                 {question}
-                <ChevronDown aria-hidden="true" className="size-5 shrink-0" />
+                <ChevronDown aria-hidden="true" className="size-4 shrink-0" />
               </summary>
               <div data-faq-answer>
                 <p>{answer}</p>
                 {links && (
                   <div className="mt-2 flex flex-wrap gap-x-4">
                     {links.map(({ href, label }) => (
-                      <Link className={primaryLinkClass} key={href} href={href}>{label}</Link>
+                      <Link className="marketing-action" key={href} href={href}>{label}</Link>
                     ))}
                   </div>
                 )}
@@ -379,7 +376,7 @@ export default async function MarketingHome() {
               <h2 className="marketing-h2">{finalCta.title}</h2>
               <p className="marketing-body mt-2 text-muted-foreground">{finalCta.description}</p>
             </div>
-            <div className="flex shrink-0 flex-col gap-3 sm:flex-row">
+            <div className="marketing-cta shrink-0">
               <MarketingAuthCta variant="primary" size="lg" />
               <Button asChild variant="secondary" size="lg">
                 <Link href="/contact">Talk to us</Link>

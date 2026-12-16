@@ -7,6 +7,7 @@ import { publishedNiches as niches } from "@/content/niches";
 import { buildMetadata, faqSchema } from "@/lib/seo";
 import { JsonLd } from "@/components/marketing/JsonLd";
 import { Breadcrumbs } from "@/components/marketing/Breadcrumbs";
+import HeroBackground from "@/components/marketing/HeroBackground";
 
 export const dynamicParams = false;
 
@@ -39,33 +40,36 @@ export default async function NichePage({ params }) {
   return (
     <main>
       <JsonLd data={faqSchema(niche.faq)} />
-      <section className="marketing-container marketing-section">
-        <Breadcrumbs
-          items={[
-            { name: "Home", path: "/" },
-            { name: "Solutions", path: "/solutions" },
-            { name: niche.name, path: `/solutions/${niche.slug}` },
-          ]}
-        />
-        <div className="max-w-3xl">
-          <p className="marketing-eyebrow marketing-link">
-            {niche.name}
-          </p>
-          <h1 className="marketing-h1 mt-4 text-foreground">
-            {highlightIndex === -1 ? (
-              niche.h1
-            ) : (
-              <>
-                {niche.h1.slice(0, highlightIndex)}<span className="text-highlight">{niche.highlight}</span>{niche.h1.slice(highlightIndex + niche.highlight.length)}
-              </>
-            )}
-          </h1>
-          <p className="marketing-body mt-6 max-w-prose text-muted-foreground">{niche.intro}</p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <MarketingAuthCta variant="primary" size="lg" loggedOutLabel="Start free" />
-            <Button asChild variant="secondary" size="lg">
-              <Link href="/pricing">See pricing</Link>
-            </Button>
+      <section className="relative isolate overflow-hidden">
+        <HeroBackground variant="subtle" />
+        <div className="marketing-container marketing-section">
+          <Breadcrumbs
+            items={[
+              { name: "Home", path: "/" },
+              { name: "Solutions", path: "/solutions" },
+              { name: niche.name, path: `/solutions/${niche.slug}` },
+            ]}
+          />
+          <div className="max-w-3xl">
+            <p className="marketing-eyebrow marketing-link">
+              {niche.name}
+            </p>
+            <h1 className="marketing-h1 mt-4 text-foreground">
+              {highlightIndex === -1 ? (
+                niche.h1
+              ) : (
+                <>
+                  {niche.h1.slice(0, highlightIndex)}<span className="text-highlight">{niche.highlight}</span>{niche.h1.slice(highlightIndex + niche.highlight.length)}
+                </>
+              )}
+            </h1>
+            <p className="marketing-body mt-6 max-w-prose text-muted-foreground">{niche.intro}</p>
+            <div className="marketing-cta mt-8">
+              <MarketingAuthCta variant="primary" size="lg" loggedOutLabel="Start free" />
+              <Button asChild variant="secondary" size="lg">
+                <Link href="/pricing">See pricing</Link>
+              </Button>
+            </div>
           </div>
         </div>
       </section>
@@ -216,8 +220,8 @@ export default async function NichePage({ params }) {
               Start free and set up your assistant from the dashboard. Need help?{" "}
               <Link href="/contact" className="marketing-link">Contact Tellvira</Link>.
             </p>
-            <div className="mt-6 flex flex-wrap gap-3">
-              <MarketingAuthCta variant="secondary" size="lg" loggedOutLabel="Start free" />
+            <div className="marketing-cta mt-6">
+              <MarketingAuthCta variant="primary" size="lg" loggedOutLabel="Start free" />
               <Button asChild variant="secondary" size="lg">
                 <Link href="/pricing">See pricing</Link>
               </Button>
@@ -235,9 +239,7 @@ export default async function NichePage({ params }) {
                   {item.name}
                 </Link>
               ))}
-              <Button asChild variant="link">
-                <Link href="/solutions">Explore all solutions</Link>
-              </Button>
+              <Link className="marketing-action" href="/solutions">Explore all solutions</Link>
             </div>
           </div>
         </div>

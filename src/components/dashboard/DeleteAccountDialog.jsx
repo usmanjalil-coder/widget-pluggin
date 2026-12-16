@@ -114,6 +114,7 @@ export default function DeleteAccountDialog({ open, email, onOpenChange, onDelet
               Cancel
             </Button>
             <Button
+              size="md"
               loadingLabel="Deleting…"
               loading={deleting}
               type="submit"

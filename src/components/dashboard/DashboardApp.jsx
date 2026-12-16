@@ -9,6 +9,7 @@ import { Menu } from "lucide-react";
 import { Button } from "@/components/ui";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import styles from "./PanelStyles.module.css";
 import DashboardSidebar from "./DashboardSidebar";
 import { DashboardContext } from "./dashboard-context";
 import { botTabs, dashboardPages } from "./dashboard-navigation";
@@ -193,7 +194,7 @@ export default function DashboardApp({ children }) {
   return (
     <DashboardContext.Provider value={context}>
       <div
-        className={`min-h-dvh bg-background text-foreground ${collapsed ? "[--dashboard-sidebar-width:4rem]" : "[--dashboard-sidebar-width:14rem]"}`}
+        className={`${styles.controls} min-h-dvh bg-background text-foreground ${collapsed ? "[--dashboard-sidebar-width:4rem]" : "[--dashboard-sidebar-width:14rem]"}`}
       >
         <div className="flex min-h-dvh">
           <aside
@@ -214,19 +215,19 @@ export default function DashboardApp({ children }) {
                   <Button
                     type="button"
                     variant="ghost"
-                    size="icon"
+                    size="icon-sm"
                     className="md:hidden"
                     aria-label="Open navigation"
                     aria-expanded={mobileNavOpen}
                   >
-                    <Menu className="size-5" />
+                    <Menu className="size-4" />
                   </Button>
                 </SheetTrigger>
                 <SheetContent
                   onClick={closeOnLink}
                   side="left"
                   aria-describedby={undefined}
-                  className="w-64 max-w-[90vw] gap-0 bg-card p-0 motion-reduce:transition-none"
+                  className={`${styles.controls} w-64 max-w-[90vw] gap-0 bg-card p-0 motion-reduce:transition-none`}
                   showCloseButton={false}
                 >
                   <SheetHeader className="sr-only">
@@ -246,7 +247,7 @@ export default function DashboardApp({ children }) {
                 <span className="max-w-full shrink-0 truncate">{currentPageLabel}</span>
               </p>
               <ThemeToggle
-
+                size="icon-sm"
                 menuClassName="max-md:[&_[role=menuitemradio]]:min-h-11"
               />
               <Avatar aria-hidden="true" className="mr-2 size-7 md:mr-0">

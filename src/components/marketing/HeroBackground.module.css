@@ -1,0 +1,50 @@
+.background {
+  --surface: var(--background);
+  --glow: var(--button-orange);
+  --grid-line: color-mix(in srgb, var(--foreground) 7%, transparent);
+  --left-light: 18%;
+  --right-light: 16%;
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 22% 10%, color-mix(in srgb, var(--glow) var(--left-light), transparent), transparent 45%),
+    radial-gradient(circle at 78% 28%, color-mix(in srgb, var(--glow) var(--right-light), transparent), transparent 48%),
+    var(--surface);
+}
+
+.background[data-variant="subtle"] {
+  --surface: var(--card);
+  --glow: color-mix(in srgb, var(--button-orange) 30%, var(--logo-accent));
+  --grid-line: color-mix(in srgb, var(--foreground) 4%, transparent);
+  opacity: .5;
+}
+
+:global(.dark) .background {
+  --glow: var(--button-orange);
+  --surface: #0e1013;
+  --grid-line: rgb(244 244 245 / 4.5%);
+  --left-light: 13%;
+  --right-light: 11%;
+}
+
+.background::before,
+.background::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.background::before {
+  background:
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(var(--grid-line) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse 85% 65% at 50% 20%, black 30%, transparent);
+}
+
+.background::after {
+  background: radial-gradient(var(--foreground) .5px, transparent .5px) 0 0 / 6px 6px;
+  opacity: .014;
+}

@@ -34,8 +34,8 @@
   border-top: 1px solid color-mix(in srgb, var(--border) 75%, transparent);
 }
 
-.home > section::before,
-.home > section::after {
+.home > section:not(.hero)::before,
+.home > section:not(.hero)::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -44,50 +44,18 @@
   mask-image: linear-gradient(transparent, black 24%, black 70%, transparent);
 }
 
-.home > section::before {
+.home > section:not(.hero)::before {
   background: radial-gradient(circle, var(--dot) .8px, transparent 1px) center / 24px 24px;
   opacity: .5;
 }
 
-.home > section::after {
+.home > section:not(.hero)::after {
   background: radial-gradient(var(--foreground) .6px, transparent 1px) center / 5px 5px;
   opacity: var(--grain);
 }
 
 .home > .hero {
-  --surface: var(--background);
-  --grid-line: color-mix(in srgb, var(--foreground) 7%, transparent);
-  --left-light: 18%;
-  --right-light: 16%;
-  --texture: .014;
   padding-block: clamp(3rem, 7vw, 5rem) clamp(4rem, 8vw, 6rem);
-  background:
-    radial-gradient(circle at 22% 10%, color-mix(in srgb, var(--button-orange) var(--left-light), transparent), transparent 45%),
-    radial-gradient(circle at 78% 28%, color-mix(in srgb, var(--button-orange) var(--right-light), transparent), transparent 48%),
-    var(--surface);
-}
-
-:global(.dark) .home > .hero {
-  --surface: #0e1013;
-  --grid-line: rgb(244 244 245 / 4.5%);
-  --left-light: 13%;
-  --right-light: 11%;
-  --texture: .014;
-}
-
-.home > .hero::before {
-  background:
-    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px),
-    linear-gradient(var(--grid-line) 1px, transparent 1px);
-  background-size: 48px 48px;
-  mask-image: radial-gradient(ellipse 85% 65% at 50% 20%, black 30%, transparent);
-  opacity: 1;
-}
-
-.home > .hero::after {
-  mask-image: none;
-  background: radial-gradient(var(--foreground) .5px, transparent .5px) 0 0 / 6px 6px;
-  opacity: var(--texture);
 }
 
 .hero > div {
@@ -131,7 +99,7 @@
   letter-spacing: -.022em;
 }
 
-.home article,
+.home article:not([data-plan]),
 .final,
 .faq details {
   background: var(--panel);
@@ -146,7 +114,7 @@
   position: relative;
 }
 
-.home article {
+.home article:not([data-plan]) {
   position: relative;
   min-width: 0;
   padding: clamp(1.125rem, 2.5vw, 1.5rem);
@@ -210,53 +178,22 @@
   min-width: 0;
 }
 
-.code > div {
-  height: 21rem;
-  background: var(--card);
-  border-color: var(--border);
-  box-shadow: var(--shadow);
-}
-
 .code pre {
-  max-height: 14rem;
-  padding: .875rem;
-  background: var(--background);
-  border: 1px solid var(--border);
-  border-radius: .5rem;
+  height: 14rem;
 }
 
-.code code { color: var(--foreground); }
-.code [role="tablist"] { max-width: 100%; }
-.pricing {
-  background: radial-gradient(ellipse 55% 50% at center, var(--aura), transparent);
-}
-
-.home [data-plan="starter"] {
-  border-color: var(--primary);
-  box-shadow: 0 15px 44px var(--aura), var(--shadow);
-}
-
-.home [data-plan="starter"]::before,
 .final::before {
   content: "";
   pointer-events: none;
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  box-shadow: 0 0 32px var(--aura);
+  background: radial-gradient(ellipse 48% 140% at top right, var(--aura), transparent);
 }
 
 .faq { display: grid; gap: .75rem; }
 .faq details { box-shadow: none; padding-inline: 1.25rem; }
 .faq summary {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  min-height: 4rem;
-  padding-block: 1rem;
-  cursor: pointer;
-  font-weight: 600;
   list-style: none;
 }
 .faq summary::-webkit-details-marker { display: none; }
@@ -270,10 +207,6 @@
   padding: clamp(1.25rem, 4vw, 2.5rem);
 }
 
-.final::before {
-  background: radial-gradient(ellipse 48% 140% at top right, var(--aura), transparent);
-  box-shadow: none;
-}
 .final > div { position: relative; }
 
 @media (min-width: 768px) {
@@ -308,14 +241,8 @@
 }
 
 @media (max-width: 767px) {
-  .home :is(a, button) { min-height: 44px; }
-  .home [role="tablist"] button { padding-inline: .55rem; }
-  .home [role="tablist"] { row-gap: .25rem; }
-  .code > div { height: 24rem; }
   .intro > p { font-size: 1rem; }
 }
-
-.home :is(a, button) { transition-property: transform, opacity; }
 
 @media (prefers-reduced-motion: no-preference) {
   .home article[data-seen],
@@ -325,22 +252,20 @@
   }
   .home article:nth-child(3n+2) { animation-delay: 60ms; }
   .home article:nth-child(3n) { animation-delay: 120ms; }
-  .home article { transition: transform .24s ease-out; }
+  .home article:not([data-plan]) { transition: transform .24s ease-out; }
   .home section[data-seen] .steps::before { animation: draw .65s ease-out; }
   .home section[data-seen]:not([data-in-view]) .steps::before,
   .home section:not([data-in-view]) > div > div:first-child { animation-play-state: paused; }
   .faq summary svg { transition: transform .2s ease-out; }
-  .home [data-plan="starter"][data-seen]::before,
   .home section[data-seen] .final::before {
     animation: pulse 4s ease-in-out infinite alternate;
   }
   .home section[data-seen]:not([data-in-view]) .final::before,
-  .home [data-plan="starter"]:not([data-in-view])::before,
   .home article:not([data-in-view]) { animation-play-state: paused; }
 }
 
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .home article:hover {
+  .home article:not([data-plan]):hover {
     transform: translateY(-2px);
     border-color: color-mix(in srgb, var(--primary) 45%, var(--border));
     box-shadow: var(--shadow), 0 12px 32px -12px var(--aura);

@@ -9,7 +9,7 @@ export default function MarketingMobileMenu({ open, onOpenChange, navigation, pa
   const closeHandlers = useMobileMenuClose(open, onOpenChange, 1024);
   return (
       <Sheet open={open} onOpenChange={onOpenChange}>
-        {open && <SheetContent {...closeHandlers} side="right" className="w-[min(22rem,90vw)] p-6 lg:hidden">
+        {open && <SheetContent {...closeHandlers} side="right" className="marketing w-[min(22rem,90vw)] p-6 lg:hidden">
           <SheetHeader>
             <SheetTitle>Menu</SheetTitle>
           </SheetHeader>

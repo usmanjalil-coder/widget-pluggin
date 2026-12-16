@@ -92,6 +92,7 @@ export default function CreateBotDialog({ createDialogOpen, setCreateDialogOpen,
               Cancel
             </Button>
             <Button
+              size="md"
               loadingLabel="Creating…"
               loading={creatingBot}
               type="submit"

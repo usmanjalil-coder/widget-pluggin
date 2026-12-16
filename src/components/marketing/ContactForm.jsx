@@ -112,12 +112,12 @@ export function ContactForm() {
           <div className="grid gap-4 md:grid-cols-2">
             <Label className="block text-sm text-foreground">
               <span className="mb-1 block font-medium">Name <span aria-hidden="true">*</span></span>
-              <Input name="name" autoComplete="name" type="text" required minLength={2} maxLength={100} value={values.name} onChange={(event) => update("name", event.target.value)} aria-invalid={Boolean(errors.name)} aria-describedby={errors.name ? "contact-name-error" : undefined} className="w-full rounded-xl border border-border bg-card px-3 py-2.5 text-foreground" placeholder="Your name" />
+              <Input name="name" autoComplete="name" type="text" required minLength={2} maxLength={100} value={values.name} onChange={(event) => update("name", event.target.value)} aria-invalid={Boolean(errors.name)} aria-describedby={errors.name ? "contact-name-error" : undefined} className="h-10 w-full rounded-xl border border-border bg-card px-3 py-2 text-foreground" placeholder="Your name" />
               {errors.name && <span id="contact-name-error" className="mt-1 block text-xs text-destructive">{errors.name[0]}</span>}
             </Label>
             <Label className="block text-sm text-foreground">
               <span className="mb-1 block font-medium">Email <span aria-hidden="true">*</span></span>
-              <Input name="email" autoComplete="email" type="email" required maxLength={254} value={values.email} onChange={(event) => update("email", event.target.value)} aria-invalid={Boolean(errors.email)} aria-describedby={errors.email ? "contact-email-error" : undefined} className="w-full rounded-xl border border-border bg-card px-3 py-2.5 text-foreground" placeholder="Your email" />
+              <Input name="email" autoComplete="email" type="email" required maxLength={254} value={values.email} onChange={(event) => update("email", event.target.value)} aria-invalid={Boolean(errors.email)} aria-describedby={errors.email ? "contact-email-error" : undefined} className="h-10 w-full rounded-xl border border-border bg-card px-3 py-2 text-foreground" placeholder="Your email" />
               {errors.email && <span id="contact-email-error" className="mt-1 block text-xs text-destructive">{errors.email[0]}</span>}
             </Label>
           </div>
@@ -127,6 +127,7 @@ export function ContactForm() {
             {errors.message && <span id="contact-message-error" className="mt-1 block text-xs text-destructive">{errors.message[0]}</span>}
           </Label>
           <Button
+            size="md"
             loadingLabel="Sending…"
             loading={isSubmitting}
             type="submit"

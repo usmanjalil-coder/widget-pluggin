@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { buttonVariants } from "@/components/ui/button";
 import Link from "next/link";
 
 import {
@@ -25,7 +24,7 @@ export function FaqAccordion({ items = homeFaq }) {
     >
       {items.map(({ question, answer, links }, index) => (
         <AccordionItem data-faq-item key={question} value={`faq-${index}`}>
-          <AccordionTrigger data-faq-question className="text-base">
+          <AccordionTrigger data-faq-question>
             {question}
           </AccordionTrigger>
           <AccordionContent
@@ -41,7 +40,7 @@ export function FaqAccordion({ items = homeFaq }) {
                   <Link
                     key={link.href}
                     href={link.href}
-                    className={buttonVariants({ variant: "link" })}
+                    className="marketing-action"
                   >
                     {link.label}
                   </Link>

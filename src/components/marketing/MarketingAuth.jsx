@@ -37,16 +37,16 @@ function CtaLabel({ label, otherLabel }) {
   );
 }
 
-export function AuthActions({ mobile = false, primary = mobile }) {
+export function AuthActions({ mobile = false }) {
   return (
-    <div className={mobile ? "mt-4 min-h-20" : "flex min-w-56 justify-end"}>
-      <div className={mobile ? "flex flex-col gap-2" : "flex items-center gap-2"}>
-        <Button asChild variant="ghost">
+    <div className={mobile ? "mt-4" : "flex min-w-56 justify-end"}>
+      <div className={mobile ? "flex flex-wrap items-center gap-2" : "flex items-center gap-2"}>
+        <Button asChild variant="ghost" size="sm">
           <Link href="/login" data-marketing-auth="out">
             Log in
           </Link>
         </Button>
-        <MarketingAuthCta variant={primary ? "primary" : "secondary"} />
+        <MarketingAuthCta size="sm" variant="primary" />
       </div>
     </div>
   );

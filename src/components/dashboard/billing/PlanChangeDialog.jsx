@@ -208,6 +208,7 @@ export default function PlanChangeDialog({
             Go back
           </Button>
           <Button
+            size="md"
             loadingLabel="Updating…"
             loading={pending || submitting}
             type="button"

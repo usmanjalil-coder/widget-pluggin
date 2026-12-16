@@ -1,5 +1,6 @@
 ﻿"use client";
-export { Button } from "./button";
+import { createContext, useContext } from "react";
+import { Button as PrimitiveButton } from "./button";
 import { Card as PrimitiveCard, CardTitle, CardDescription } from "./card";
 import { Badge as PrimitiveBadge } from "./badge";
 import { Switch as PrimitiveSwitch } from "./switch";
@@ -10,6 +11,18 @@ export { Input } from "./input";
 export { Textarea } from "./textarea";
 export { Label } from "./label";
 export { Skeleton } from "./skeleton";
+
+const ButtonSizeContext = createContext(undefined);
+
+export function ButtonSizeProvider({ size, children }) {
+  return <ButtonSizeContext.Provider value={size}>{children}</ButtonSizeContext.Provider>;
+}
+
+export function Button({ size, ...props }) {
+  const defaultSize = useContext(ButtonSizeContext);
+  return <PrimitiveButton size={size ?? defaultSize} {...props} />;
+}
+
 export function Select({ className, ...props }) {
   return <NativeSelect className={cn("w-full bg-card", className)} {...props} />;
 }

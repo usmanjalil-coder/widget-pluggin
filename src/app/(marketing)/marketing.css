@@ -56,6 +56,37 @@
     color: var(--primary-text);
   }
 
+  .marketing-action {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    color: color-mix(in srgb, var(--primary-text) 80%, var(--foreground));
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    font-weight: 600;
+    text-underline-offset: 0.2em;
+  }
+
+  .marketing-action svg {
+    flex-shrink: 0;
+  }
+
+  .marketing-action:hover {
+    text-decoration: underline;
+  }
+
+  .marketing-cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  @media (width < 40rem) {
+    .marketing-cta > [data-slot="button"] {
+      width: 100%;
+    }
+  }
+
   @media (min-width: 640px) {
     .marketing-container {
       padding-inline: 2rem;
@@ -76,5 +107,45 @@
       font-size: 2rem;
       line-height: 2.5rem;
     }
+  }
+}
+
+.marketing :is(summary, button)[data-faq-question] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 2.5rem;
+  padding-block: 0.625rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.25rem;
+  cursor: pointer;
+}
+
+.marketing-code-header {
+  container-type: inline-size;
+}
+
+.marketing-code-header [role="tablist"] {
+  justify-content: flex-start;
+}
+
+.marketing .marketing-code-header [role="tab"] {
+  min-height: 1.75rem;
+}
+
+@container (width < 24rem) {
+  .marketing-code-header [data-slot="button"] {
+    width: 2rem;
+    padding-inline: 0;
+  }
+
+  .marketing-code-header [data-slot="button"] span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
 }

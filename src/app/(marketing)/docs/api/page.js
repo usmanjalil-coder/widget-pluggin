@@ -4,7 +4,7 @@ import { Breadcrumbs } from "@/components/marketing/Breadcrumbs";
 import { PostToc } from "@/components/marketing/PostToc";
 import { ApiCodeBlock } from "@/components/marketing/ApiCodeBlock";
 import { Badge } from "@/components/ui";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { ApiExampleTabs } from "@/components/marketing/ApiExampleTabs";
 import { apiDocs, apiDocsBaseUrl } from "@/content/apiDocs";
 import { buildMetadata } from "@/lib/seo";
 
@@ -81,11 +81,11 @@ export default function ApiDocsPage() {
           <p className="mt-4 text-lg leading-relaxed text-muted-foreground">
             {apiDocs.subtitle}
           </p>
-          <div className="mt-6 flex flex-wrap gap-3">
-            <Button asChild variant="primary">
+          <div className="marketing-cta mt-6">
+            <Button asChild size="lg" variant="primary">
               <Link href="/dashboard/account#api-keys">Manage API keys</Link>
             </Button>
-            <Button asChild variant="secondary">
+            <Button asChild size="lg" variant="secondary">
               <Link href="/pricing">View plans</Link>
             </Button>
           </div>
@@ -285,27 +285,9 @@ export default function ApiDocsPage() {
               <h2 id="examples" className="text-2xl font-semibold text-foreground">
                 Examples
               </h2>
-              <Tabs defaultValue={apiDocs.examples[0].id} className="mt-4 min-w-0">
-                <TabsList
-                  aria-label="Code example language"
-                  className="mb-4 w-full flex-wrap justify-start gap-1 group-data-[orientation=horizontal]/tabs:h-auto sm:w-fit"
-                >
-                  {apiDocs.examples.map((example) => (
-                    <TabsTrigger
-                      key={example.id}
-                      value={example.id}
-                      className="h-auto flex-none px-3 py-2 text-foreground"
-                    >
-                      {example.label}
-                    </TabsTrigger>
-                  ))}
-                </TabsList>
-                {apiDocs.examples.map((example) => (
-                  <TabsContent key={example.id} value={example.id} className="mt-0">
-                    <ApiCodeBlock label={`${example.label} example`} code={example.code} />
-                  </TabsContent>
-                ))}
-              </Tabs>
+              <div className="mt-4">
+                <ApiExampleTabs examples={apiDocs.examples} />
+              </div>
             </section>
 
             <section aria-labelledby="best-practices">

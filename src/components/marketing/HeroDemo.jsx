@@ -128,6 +128,7 @@ export default function HeroDemo() {
           ))}
           <Button
             variant="ghost"
+            size="icon-sm"
             type="button"
             aria-label="Replay demo"
             disabled={!finished}
@@ -138,7 +139,7 @@ export default function HeroDemo() {
             }}
             className={`motion-reduce:invisible ${finished ? "" : "invisible"}`}
           >
-            <RotateCcw className="size-3.5" aria-hidden="true" />
+            <RotateCcw className="size-4" aria-hidden="true" />
             <span className="sr-only">Replay</span>
           </Button>
         </div>
@@ -188,9 +189,10 @@ export default function HeroDemo() {
                       ))}
                       <Button
                         variant="secondary"
+                        size="sm"
                         type="button"
                         tabIndex={-1}
-                        className={`w-full pointer-events-none ${at >= 7600 ? styles.pressed : ""}`}
+                        className={`pointer-events-none ${at >= 7600 ? styles.pressed : ""}`}
                       >
                         Submit
                       </Button>

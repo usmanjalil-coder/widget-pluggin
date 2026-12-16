@@ -2,6 +2,7 @@ import { buildMetadata } from "@/lib/seo";
 import { ContactForm } from "@/components/marketing/ContactForm";
 import { brand } from "@/lib/brand";
 import { CONTACT_EMAIL } from "@/config/constants";
+import HeroBackground from "@/components/marketing/HeroBackground";
 
 export const metadata = buildMetadata({
   title: "AI Chatbot Support, Billing & Contact Details",
@@ -12,8 +13,9 @@ export const metadata = buildMetadata({
 
 export default function ContactPage() {
   return (
-    <main className="marketing-container marketing-section">
-      <div className="grid gap-8 lg:grid-cols-[0.85fr_1.15fr]">
+    <main className="relative isolate overflow-hidden">
+      <HeroBackground variant="subtle" />
+      <div className="marketing-container marketing-section grid gap-8 lg:grid-cols-[0.85fr_1.15fr]">
         <div>
           <p className="marketing-eyebrow text-muted-foreground">
             Contact

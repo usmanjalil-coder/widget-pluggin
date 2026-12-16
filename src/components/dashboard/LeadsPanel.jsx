@@ -233,7 +233,11 @@ export default function LeadsPanel({
                 Updating…
               </span>
             )}
-            <div className="flex max-w-full flex-wrap gap-1 rounded-lg border bg-muted p-1">
+            <div
+              role="group"
+              aria-label="Lead status"
+              className="flex max-w-full gap-1 overflow-x-auto rounded-lg bg-muted ring-1 ring-inset ring-border [scrollbar-width:none]"
+            >
               {statuses.map((item) => (
                 <Button
                   key={item}
@@ -242,7 +246,7 @@ export default function LeadsPanel({
                   variant="ghost"
                   onClick={() => onFilterChange(item)}
                   aria-pressed={status === item}
-                  className="shrink-0 capitalize"
+                  className="shrink-0 capitalize focus-visible:-outline-offset-2"
                 >
                   {item} <span className="text-xs tabular-nums">{waiting ? <LoadingValue /> : counts?.[item] ?? 0}</span>
                 </Button>
@@ -342,23 +346,20 @@ export default function LeadsPanel({
         <div className="space-y-3 bg-background p-3 empty:hidden lg:hidden">
           {leads.map((lead) => (
             <Card key={lead.id} className="space-y-2 p-4">
-              <Button
-                variant="ghost"
-                type="button"
-                onClick={(event) => openLead(lead.id, event)}
-                className="block w-full text-left p-0! font-normal!"
-              >
-                <LeadName lead={lead} />
-                <span className="block text-sm text-foreground">
-                  {lead.interest || "General inquiry"}
-                </span>
-                <span
-                  className="block text-xs text-muted-foreground"
-                  title={fullDate(lead.createdAt)}
+              <div className="relative">
+                <Button
+                  variant="ghost"
+                  type="button"
+                  onClick={(event) => openLead(lead.id, event)}
+                  className="w-full justify-start px-0! after:absolute after:inset-0"
                 >
+                  <span className="truncate"><LeadName lead={lead} /></span>
+                </Button>
+                <p className="text-sm text-foreground">{lead.interest || "General inquiry"}</p>
+                <p className="text-xs text-muted-foreground" title={fullDate(lead.createdAt)}>
                   {relativeTime(lead.createdAt, now)}
-                </span>
-              </Button>
+                </p>
+              </div>
               <Contact lead={lead} />
               <StatusSelect lead={lead} onChange={setLeadStatus} saving={savingId === lead.id} />
             </Card>

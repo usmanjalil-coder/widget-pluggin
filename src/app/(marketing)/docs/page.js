@@ -1,4 +1,3 @@
-import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { Breadcrumbs } from "@/components/marketing/Breadcrumbs";
@@ -37,12 +36,10 @@ export default function DocsHubPage() {
             <ul className="space-y-2 text-sm">
               {group.links.map((item) => (
                 <li key={item.href}>
-                  <Button asChild variant="link">
-                    <Link href={item.href}>
-                      {item.label}
-                      <ArrowRight className="size-3.5" aria-hidden="true" />
-                    </Link>
-                  </Button>
+                  <Link className="marketing-action" href={item.href}>
+                    {item.label}
+                    <ArrowRight className="size-4" aria-hidden="true" />
+                  </Link>
                 </li>
               ))}
             </ul>

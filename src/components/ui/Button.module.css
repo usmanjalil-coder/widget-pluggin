@@ -25,9 +25,9 @@
 }
 
 .large {
-  --button-height: 3rem;
-  --button-padding: 1.5rem;
-  --button-font: 1rem;
+  --button-height: 2.75rem;
+  --button-padding: 1.25rem;
+  --button-font: 0.9375rem;
 }
 
 .control.icon {
@@ -136,6 +136,20 @@
     min-height: max(2.75rem, var(--button-height));
     min-width: 2.75rem;
   }
+}
+
+/* Marketing keeps the same visible sizes on touch and pointer devices. */
+:global(.marketing) .control[data-size] {
+  min-width: 0;
+  height: var(--button-height);
+  min-height: var(--button-height);
+  flex-shrink: 0;
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
+
+:global(.marketing) :is(.small, .medium) {
+  --button-padding: 1rem;
 }
 
 @media (prefers-reduced-motion: reduce) {

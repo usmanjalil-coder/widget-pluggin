@@ -35,9 +35,8 @@ export default function BotSaveBar({
       </span>
       <div
         className={cn(
-          "flex gap-2",
-          showStatus && !mobileAction && "shrink-0",
-          mobileAction && "max-lg:w-full max-lg:[&>button]:flex-1",
+          "flex shrink-0 items-center gap-2",
+          mobileAction && "max-lg:w-full max-lg:flex-wrap max-lg:[&>button]:grow",
         )}
       >
         {mobileAction}
@@ -50,7 +49,7 @@ export default function BotSaveBar({
           Discard
         </Button>
         <Button
-          className="min-w-0"
+          size="md"
           loadingLabel="Saving…"
           loading={saving}
           type={onSave ? "button" : "submit"}

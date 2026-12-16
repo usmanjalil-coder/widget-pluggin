@@ -12,10 +12,12 @@ function PlanCard({ plan, highlight, home }) {
   const price = dashboardPrice(plan);
   return (
     <article
-      data-plan={home ? plan.key : undefined}
+      data-plan={plan.key}
       data-plan-price={plan.priceCents}
       data-plan-currency={plan.currency}
-      className="flex h-full min-w-0 flex-col rounded-xl border border-border bg-card p-6 shadow-sm"
+      className={`flex h-full min-w-0 flex-col rounded-xl border bg-card p-6 shadow-sm transition-[transform,border-color] motion-safe:hover:-translate-y-0.5 ${
+        highlight ? "border-[var(--button-orange)]" : "border-border hover:border-primary/50"
+      }`}
     >
       <div className="flex items-center justify-between gap-3">
         <h3 className="marketing-h3 text-foreground">{plan.name}</h3>
@@ -40,9 +42,9 @@ function PlanCard({ plan, highlight, home }) {
         loggedInHref="/dashboard/billing"
         loggedOutLabel={plan.key === "free" ? "Start free" : `Choose ${plan.name}`}
         loggedInLabel="Manage plan"
-        size="lg"
+        size="md"
         variant={highlight ? "primary" : "secondary"}
-        className="mt-auto w-full"
+        className="mt-auto self-center sm:w-full"
       />
     </article>
   );

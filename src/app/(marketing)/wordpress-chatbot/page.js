@@ -74,7 +74,7 @@ export default function WordPressPage() {
           your team is away. Install Tellvira with one snippet, without a dedicated chatbot plugin
           to maintain.
         </p>
-        <div className="mt-8 flex flex-wrap gap-4">
+        <div className="marketing-cta mt-8">
           <MarketingAuthCta variant="primary" size="lg" loggedOutLabel="Start free" />
           <Button asChild variant="secondary" size="lg">
             <Link href="/pricing">See pricing</Link>

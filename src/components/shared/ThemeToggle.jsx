@@ -11,7 +11,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
-export default function ThemeToggle({ className, menuClassName }) {
+export default function ThemeToggle({ className, menuClassName, size = "icon" }) {
   const { theme, setTheme } = useTheme();
 
   return (
@@ -20,7 +20,7 @@ export default function ThemeToggle({ className, menuClassName }) {
         <Button
           type="button"
           variant="ghost"
-          size="icon"
+          size={size}
           aria-label="Choose color theme"
           className={className}
         >

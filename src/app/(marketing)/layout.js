@@ -14,7 +14,7 @@ import "./marketing.css";
 const footerHeadingClass =
   "text-sm font-semibold uppercase tracking-[0.1em] text-foreground";
 const footerLinkClass =
-  "flex min-h-11 items-center break-words text-sm text-muted-foreground hover:text-foreground";
+  "block min-h-8 content-center [overflow-wrap:anywhere] text-sm text-muted-foreground hover:text-foreground";
 
 const productLinks = [
   { href: "/#features", label: "Features" },
@@ -76,7 +76,7 @@ export const revalidate = 300;
 
 export default function MarketingLayout({ children }) {
   return (
-    <div className="min-h-screen bg-card text-base text-foreground">
+    <div className="marketing min-h-screen bg-card text-base text-foreground">
       <MarketingSession />
       <MarketingNav />
       {children}
@@ -101,7 +101,7 @@ export default function MarketingLayout({ children }) {
               className="col-span-2 order-last lg:order-none lg:col-span-1"
               listClassName="columns-2 [&>li]:break-inside-avoid lg:columns-1"
             />
-            <FooterColumn title="Company" className="min-w-0 [overflow-wrap:anywhere]" links={companyLinks} />
+            <FooterColumn title="Company" className="min-w-0" links={companyLinks} />
             <FooterColumn title="Legal" links={legalLinks} />
           </div>
           <div className="mt-10 border-t border-border pt-6 text-sm text-muted-foreground md:mt-12">

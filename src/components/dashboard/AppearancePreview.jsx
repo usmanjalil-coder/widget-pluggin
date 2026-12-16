@@ -199,7 +199,7 @@ export default function AppearancePreview({
     <div className="flex items-center gap-2">
       <Button
         type="button"
-        size="icon"
+        size="icon-sm"
         variant="secondary"
         aria-label="Toggle widget preview theme"
         title={dark ? "Preview light theme" : "Preview dark theme"}
@@ -260,7 +260,7 @@ export default function AppearancePreview({
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <div role="group" aria-label="Preview device" className="inline-flex rounded-lg border bg-muted p-0.5">
+            <div role="group" aria-label="Preview device" className="inline-flex rounded-lg bg-muted ring-1 ring-inset ring-border">
               {["desktop", "mobile"].map((value) => (
                 <Button
                   variant="ghost"
@@ -294,7 +294,7 @@ export default function AppearancePreview({
           <div className="flex gap-2">
             {controls}
             <SheetClose asChild>
-              <Button type="button" variant="ghost" size="icon" aria-label="Close preview">
+              <Button type="button" variant="ghost" size="icon-sm" aria-label="Close preview">
                 <X />
               </Button>
             </SheetClose>

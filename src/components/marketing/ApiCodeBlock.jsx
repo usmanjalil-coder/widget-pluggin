@@ -1,45 +1,39 @@
 "use client";
 
-import { Check, Copy } from "lucide-react";
-import { toast } from "sonner";
-import { Button } from "@/components/ui";
+import { Check, CircleAlert, Copy } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { useCopyToClipboard } from "@/hooks/useCopyToClipboard";
 
-export function ApiCodeBlock({ code, label = "Code" }) {
-  const { copied, copy } = useCopyToClipboard({ resetDelay: 1800 });
-
-  const handleCopy = async () => {
-    const ok = await copy(code);
-    if (ok) {
-      toast.success(`${label} copied.`);
-    } else {
-      toast.error("Copy failed. Select the code block instead.");
-    }
-  };
+export function CodeCopyButton({ code, label }) {
+  const { copied, failed, copy } = useCopyToClipboard({ resetDelay: 1800 });
+  const status = copied ? "Copied" : failed ? "Copy failed" : "Copy";
+  const Icon = copied ? Check : failed ? CircleAlert : Copy;
 
   return (
-    <div className="relative min-w-0">
-      <pre className="overflow-x-auto rounded-xl border border-border bg-foreground p-4 pr-24 text-sm leading-relaxed text-background">
+    <Button
+      type="button"
+      size="sm"
+      variant="secondary"
+      aria-label={`${status} · ${label}`}
+      title={failed ? "Copy failed. Select the code block instead." : status}
+      onClick={() => void copy(code)}
+    >
+      <Icon className="size-4" aria-hidden="true" />
+      <span aria-live="polite">{status}</span>
+    </Button>
+  );
+}
+
+export function ApiCodeBlock({ code, label = "Code" }) {
+  return (
+    <div className="min-w-0 overflow-hidden rounded-xl border bg-card">
+      <div className="flex items-center justify-between gap-2 px-3 py-2">
+        <span className="text-xs font-medium text-muted-foreground">{label}</span>
+        <CodeCopyButton code={code} label={label} />
+      </div>
+      <pre className="overflow-x-auto border-t bg-muted p-3 text-[13px] leading-5">
         <code>{code}</code>
       </pre>
-      <Button
-        type="button"
-        variant="secondary"
-        className="absolute top-2.5 right-2.5"
-        onClick={handleCopy}
-      >
-        {copied ? (
-          <>
-            <Check className="size-3.5" aria-hidden="true" />
-            Copied
-          </>
-        ) : (
-          <>
-            <Copy className="size-3.5" aria-hidden="true" />
-            Copy
-          </>
-        )}
-      </Button>
     </div>
   );
 }

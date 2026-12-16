@@ -105,7 +105,7 @@ function ApiInstructions({ botId }) {
       <p className={helper}>Keep your API key on the server. Never include it in browser or client-side code.</p>
       <div className="flex flex-wrap items-start justify-between gap-x-4">
         <details className="min-w-0 flex-1 basis-48">
-          <summary className="min-h-11 cursor-pointer py-3 text-[13px] font-medium text-primary md:min-h-8 md:py-1.5">
+          <summary className="min-h-8 cursor-pointer py-1.5 text-[13px] font-medium text-primary">
             cURL example
           </summary>
           <div className="space-y-2 rounded-lg border bg-muted p-3">
@@ -157,7 +157,7 @@ export default function InstallPanel({ selectedBotId }) {
                     : <>Paste this snippet before the closing <code>&lt;/body&gt;</code> tag. The <code>defer</code> attribute prevents blocking page load.</>}
                 </p>
               </div>
-              <TabsList aria-label="Install method" className="w-full border p-0.5 group-data-[orientation=horizontal]/tabs:h-auto sm:w-fit [&_[aria-selected=true]]:bg-card! [&_[aria-selected=true]]:text-foreground!">
+              <TabsList aria-label="Install method" className="w-full ring-1 ring-inset ring-border p-0 group-data-[orientation=horizontal]/tabs:h-8 sm:w-fit [&_[aria-selected=true]]:bg-card! [&_[aria-selected=true]]:text-foreground!">
                 <TabsTrigger value="widget" className="h-auto motion-reduce:transition-none">Widget snippet</TabsTrigger>
                 <TabsTrigger value="api" className="h-auto motion-reduce:transition-none">API</TabsTrigger>
               </TabsList>

@@ -115,7 +115,7 @@ export default function BookingSettingsEditor({ settings, updateDraftField, capt
                 }
               }}
             >
-              <Search aria-hidden="true" className="pointer-events-none absolute left-3 top-2.5 size-4 text-muted-foreground" />
+              <Search aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
               <Input
                 id="working-hours-timezone"
                 role="combobox"
@@ -185,7 +185,7 @@ export default function BookingSettingsEditor({ settings, updateDraftField, capt
                       onMouseEnter={() => setActiveTimezoneIndex(index)}
                       onClick={() => selectTimezone(timezone)}
                     >
-                      {timezone}
+                      <span className="truncate">{timezone}</span>
                       {settings.timezone === timezone && (
                         <Check aria-hidden="true" className="size-4 text-primary" />
                       )}
@@ -222,9 +222,9 @@ export default function BookingSettingsEditor({ settings, updateDraftField, capt
       <details ref={scheduleRef}>
         <summary>
           <span>{scheduleSummary(hours)}</span>
-          <span className="flex shrink-0 items-center gap-1 text-primary">
-            Edit schedule <ChevronDown aria-hidden="true" className="size-4" />
-          </span>
+          <Button asChild variant="link">
+            <span>Edit schedule <ChevronDown aria-hidden="true" className="size-4" /></span>
+          </Button>
         </summary>
         <div className="mt-3 space-y-3">
           {hours.monday && (

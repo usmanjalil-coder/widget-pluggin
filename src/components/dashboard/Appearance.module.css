@@ -60,6 +60,26 @@
   height: 1.125rem;
 }
 
+.colorField {
+  outline: 1px solid var(--input);
+  outline-offset: -1px;
+}
+
+.colorField:focus-within {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.colorField:has([aria-invalid="true"]) {
+  --input: var(--destructive);
+  --ring: var(--destructive);
+}
+
+.layout .colorField input:focus {
+  outline: none;
+  box-shadow: none;
+}
+
 .layout input[type="color"] {
   border-radius: var(--radius);
   overflow: hidden;

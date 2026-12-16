@@ -75,7 +75,7 @@ export default async function PlatformPage({ params }) {
             )}
           </h1>
           <p className="marketing-body mt-6 max-w-prose text-muted-foreground">{platform.intro}</p>
-          <div className="mt-8 flex flex-wrap gap-4">
+          <div className="marketing-cta mt-8">
             <MarketingAuthCta variant="primary" size="lg" loggedOutLabel="Start free" />
             <Button asChild variant="secondary" size="lg">
               <Link href="/pricing">See pricing</Link>
@@ -197,9 +197,7 @@ export default async function PlatformPage({ params }) {
             <ul className="mt-4 flex flex-wrap gap-3">
               {relatedPlatforms.map((related) => (
                 <li key={related.slug}>
-                  <Button asChild variant="secondary">
-                    <Link href={`/${related.slug}`}>{related.platform} chatbot</Link>
-                  </Button>
+                  <Link className="marketing-action" href={`/${related.slug}`}>{related.platform} chatbot</Link>
                 </li>
               ))}
             </ul>
@@ -214,8 +212,8 @@ export default async function PlatformPage({ params }) {
             Set up your knowledge base, appearance, and allowed domains, then add the widget to your
             site.
           </p>
-          <div className="mt-6 flex justify-center">
-            <MarketingAuthCta variant="secondary" size="lg" loggedOutLabel="Start free" />
+          <div className="marketing-cta mt-6 justify-center">
+            <MarketingAuthCta variant="primary" size="lg" loggedOutLabel="Start free" />
           </div>
         </div>
       </section>

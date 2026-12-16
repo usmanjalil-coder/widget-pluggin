@@ -88,14 +88,14 @@ function Transcript({
           <div className="mt-1 flex items-center gap-1 text-xs text-muted-foreground">
             <span className="truncate" title={conversation.id}>ID: {conversation.id}</span>
             <Button
-              size="icon"
+              size="icon-sm"
               variant="ghost"
               type="button"
               title="Copy conversation ID"
               aria-label="Copy conversation ID"
               onClick={() => navigator.clipboard?.writeText(conversation.id).catch(() => {})}
             >
-              <Copy className="size-3.5" />
+              <Copy className="size-4" />
             </Button>
           </div>
         </div>
@@ -282,19 +282,24 @@ export default function ConversationsPanel({
             {showLoader || error ? (
               <PanelLoading inline className="flex-1" onRetry={error ? onRetry : undefined} />
             ) : conversations.length ? conversations.map((item) => (
-              <Button variant="ghost"
+              <div
                 key={item.id}
-                type="button"
-                onClick={() => {
-                  onSelect(item.id);
-                  if (window.matchMedia("(max-width: 767px)").matches) setMobileOpen(true);
-                }}
-                className={`block w-full border-0! border-b! border-border! py-3! text-left font-normal! ${selectedId === item.id ? "bg-accent shadow-[inset_3px_0_0_var(--primary)]" : ""}`}
+                className={`relative shrink-0 border-b px-3 py-2 hover:bg-muted ${selectedId === item.id ? "bg-accent shadow-[inset_3px_0_0_var(--primary)]" : ""}`}
               >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="min-w-0 truncate text-sm font-semibold text-foreground">
-                    {conversationTitle(item.id === conversation?.id ? conversation : item)}
-                  </span>
+                <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
+                  <Button
+                    variant="ghost"
+                    type="button"
+                    className="justify-start px-0! after:absolute after:inset-0"
+                    onClick={() => {
+                      onSelect(item.id);
+                      if (window.matchMedia("(max-width: 767px)").matches) setMobileOpen(true);
+                    }}
+                  >
+                    <span className="truncate text-sm font-semibold text-foreground">
+                      {conversationTitle(item.id === conversation?.id ? conversation : item)}
+                    </span>
+                  </Button>
                   <span className="shrink-0 text-xs text-muted-foreground">
                     {relativeTime(item.createdAt, now)}
                   </span>
@@ -315,7 +320,7 @@ export default function ConversationsPanel({
                       : `${item.messageUsage?.used ?? 0}/${item.messageUsage?.limit ?? "—"} messages`}
                   </span>
                 </div>
-              </Button>
+              </div>
             )) : filtersActive || page > 1 ? (
               <div className="flex flex-1 items-center justify-center p-4">
                 <EmptyState

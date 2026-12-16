@@ -27,9 +27,9 @@ function WidgetStatus({ widget, href }) {
   return (
     <StatusStrip
       action={
-        <Link href={href} className="font-medium text-muted-foreground hover:text-foreground">
-          {widget.installed ? "Verify installation" : "Get snippet"}
-        </Link>
+        <Button asChild variant="link">
+          <Link href={href}>{widget.installed ? "Verify installation" : "Get snippet"}</Link>
+        </Button>
       }
     >
       <Badge tone={widget.installed ? "success" : "warning"}>
@@ -179,9 +179,9 @@ export default function OverviewPanel({ firstName, overview, billing, sources, b
           </Button>
         ) : (
           !botId && pending?.isPending ? (
-            <Button variant="secondary" disabled><Code2 /> Widget snippet</Button>
+            <Button variant="ghost" disabled><Code2 /> Widget snippet</Button>
           ) : botId && (
-            <Button variant="secondary" asChild>
+            <Button variant="ghost" asChild>
               <Link href={install}>
                 <Code2 />
                 Widget snippet
