@@ -6,10 +6,10 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sh
 import { AuthActions } from "./MarketingAuth";
 
 export default function MarketingMobileMenu({ open, onOpenChange, navigation, pathname, activeSection }) {
-  const closeHandlers = useMobileMenuClose(open, onOpenChange, 768);
+  const closeHandlers = useMobileMenuClose(open, onOpenChange, 1024);
   return (
       <Sheet open={open} onOpenChange={onOpenChange}>
-        {open && <SheetContent {...closeHandlers} side="right" className="w-[min(22rem,90vw)] p-6 md:hidden">
+        {open && <SheetContent {...closeHandlers} side="right" className="w-[min(22rem,90vw)] p-6 lg:hidden">
           <SheetHeader>
             <SheetTitle>Menu</SheetTitle>
           </SheetHeader>

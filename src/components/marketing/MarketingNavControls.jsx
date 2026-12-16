@@ -1,15 +1,14 @@
 "use client";
 
-
 import { usePathname } from "next/navigation";
 import { NavLink } from "./NavLink";
 import ThemeToggle from "@/components/shared/ThemeToggle";
 
-import { useCallback, useEffect, useState } from "react";
+import useMarketingObserver from "./useMarketingObserver";
+import { useCallback, useState } from "react";
 import { Menu } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import dynamic from "next/dynamic";
-
 
 import { AuthActions } from "./MarketingAuth";
 
@@ -27,14 +26,14 @@ export default function MarketingNavControls({ brand }) {
   const pathname = usePathname();
   const [activeSection, setActiveSection] = useState(null);
 
-  useEffect(() => {
+  useMarketingObserver((observe) => {
     if (pathname !== "/" || typeof IntersectionObserver === "undefined") return;
     const sections = navigation
       .filter(({ href }) => href.startsWith("/#"))
       .map(({ href }) => document.getElementById(href.slice(2)))
       .filter(Boolean);
     const visible = new Set();
-    const observer = new IntersectionObserver((entries) => {
+    observe(sections, (entries) => {
       for (const entry of entries) {
         if (entry.isIntersecting) visible.add(entry.target);
         else visible.delete(entry.target);
@@ -43,10 +42,8 @@ export default function MarketingNavControls({ brand }) {
         Math.abs(a.getBoundingClientRect().top - 80) - Math.abs(b.getBoundingClientRect().top - 80),
       )[0];
       setActiveSection(current?.id ?? null);
-    }, { rootMargin: "-80px 0px -35% 0px", threshold: 0 });
-    sections.forEach((section) => observer.observe(section));
-    return () => observer.disconnect();
-  }, [pathname]);
+    });
+  }, { rootMargin: "-80px 0px -35% 0px", reset: pathname });
 
   const [open, setOpen] = useState(false);
   const [menuLoaded, setMenuLoaded] = useState(false);
@@ -58,10 +55,10 @@ export default function MarketingNavControls({ brand }) {
 
   return (
     <>
-      <div className="marketing-container flex h-16 items-center justify-between">
+      <div className="marketing-container flex h-16 sm:px-6 items-center justify-between">
         {brand}
 
-        <nav className="hidden items-center gap-8 text-sm text-muted-foreground md:flex">
+        <nav className="hidden items-center gap-5 text-sm text-muted-foreground lg:flex xl:gap-8">
           {navigation.map((item) => (
             <NavLink key={item.label} href={item.href} pathname={pathname} activeSection={activeSection}>
               {item.label}
@@ -69,23 +66,23 @@ export default function MarketingNavControls({ brand }) {
           ))}
         </nav>
 
-        <div className="hidden items-center gap-2 md:flex">
+        <div className="hidden items-center gap-2 lg:flex">
           <ThemeToggle />
           <AuthActions
             primary={
-              ["/blog", "/solutions", "/terms", "/privacy", "/refunds"].includes(pathname) ||
+              ["/", "/blog", "/solutions", "/terms", "/privacy", "/refunds"].includes(pathname) ||
               (pathname.startsWith("/docs") && pathname !== "/docs/api")
             }
           />
         </div>
 
-        <div className="flex items-center gap-1 md:hidden">
+        <div className="flex items-center gap-1 lg:hidden [&_button]:min-h-11 [&_button]:min-w-11">
           <ThemeToggle />
           <Button
             size="icon"
             variant="secondary"
             type="button"
-            className="md:hidden"
+            className="lg:hidden"
             onClick={toggleMenu}
             aria-label="Toggle navigation"
             aria-expanded={open}

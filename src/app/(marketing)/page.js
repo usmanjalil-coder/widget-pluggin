@@ -5,6 +5,7 @@ import {
   BookOpen,
   CalendarCheck,
   Check,
+  ChevronDown,
   Code2,
   Globe,
   Home,
@@ -13,7 +14,9 @@ import {
   Smile,
   UtensilsCrossed,
 } from "lucide-react";
-import { FaqAccordion } from "@/components/marketing/FaqAccordion";
+import { getMarketingPlans } from "@/lib/marketing-plans";
+import HomeMotion from "@/components/marketing/HomeMotion";
+import styles from "./Home.module.css";
 import MarketingPlans from "@/components/marketing/MarketingPlans";
 import { MarketingAuthCta } from "@/components/marketing/MarketingAuth";
 import InstallExample from "@/components/marketing/InstallExample";
@@ -69,9 +72,9 @@ const features = [
     description: "Match colors, greeting and position to your site.",
   },
   {
-    title: "Leads and appointments",
+    title: "Capture leads and requests",
     icon: CalendarCheck,
-    description: "Get contact details and booking requests by email.",
+    description: "Get contact details and appointment requests by email.",
   },
   {
     title: "Works on any website",
@@ -128,9 +131,13 @@ function ContentSample() {
   );
 }
 
-export default function MarketingHome() {
+export default async function MarketingHome() {
+  const plans = await getMarketingPlans();
+  const free = plans.some((plan) => plan.key === "free" && plan.priceCents === 0);
+  const trust = free ? [hero.freePlan, ...hero.trust] : hero.trust;
   return (
-    <main>
+    <main className={styles.home} data-home>
+      <HomeMotion />
       <JsonLd
         data={[
           {
@@ -158,16 +165,16 @@ export default function MarketingHome() {
       />
 
       {/* Hero */}
-      <section className="marketing-container marketing-section flex items-center text-foreground">
-        <div className="grid w-full min-w-0 items-center gap-10 lg:grid-cols-[1.05fr_0.95fr]">
-          <div className="min-w-0">
-            <h1 className="marketing-h1 max-w-xl text-foreground">
+      <section className={styles.hero}>
+        <div className="marketing-container">
+          <div className={styles.intro}>
+            <h1 className="marketing-h1 text-balance">
               AI chatbot for <span className="text-highlight">your website</span>
             </h1>
-            <p className="marketing-lead mt-6 max-w-xl text-muted-foreground">
+            <p className="marketing-lead max-w-[65ch] text-muted-foreground">
               {hero.subheadline}
             </p>
-            <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+            <div className="flex w-full flex-col justify-center gap-3 sm:flex-row sm:flex-wrap">
               <MarketingAuthCta
                 variant="primary"
                 size="lg"
@@ -178,8 +185,8 @@ export default function MarketingHome() {
                 <Link href="#how-it-works">See how it works</Link>
               </Button>
             </div>
-            <div className="mt-7 flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted-foreground">
-              {hero.trust.map((item) => (
+            <div className="flex flex-wrap justify-center gap-x-5 gap-y-2 text-sm text-muted-foreground">
+              {trust.map((item) => (
                 <span key={item} className="inline-flex items-center gap-1.5">
                   <Check className="size-4 text-primary" aria-hidden="true" />
                   {item}
@@ -188,7 +195,7 @@ export default function MarketingHome() {
             </div>
           </div>
 
-          <div className="h-auto min-w-0">
+          <div className={styles.stage}>
             <HeroDemo />
           </div>
         </div>
@@ -197,38 +204,33 @@ export default function MarketingHome() {
       {/* How it works */}
       <Section id="how-it-works">
         <SectionHeader title="How it works" />
-        <div className="grid items-stretch gap-6 md:grid-cols-3">
+        <div className={styles.steps}>
           {steps.map((step, index) => (
-            <div
-              key={step.title}
-              className="group relative flex h-full min-w-0 flex-col rounded-3xl border border-border bg-card p-6 shadow-sm motion-safe:transition-[transform,box-shadow] motion-safe:hover:-translate-y-0.5 hover:shadow-md md:p-7"
-            >
-              <span
-                aria-hidden="true"
-                className="absolute right-6 top-0 grid size-8 -translate-y-1/2 place-items-center rounded-full bg-[var(--brand-600)] font-bold text-[var(--brand-white)] ring-[3px] ring-background motion-safe:transition-transform motion-safe:group-hover:scale-105 md:size-9"
-              >
-                {index + 1}
-              </span>
-              <div className="mb-6 flex h-40 items-center justify-center md:h-44">
+            <article key={step.title}>
+              <div aria-hidden="true" className={styles.stepLabel}>
+                Step {index + 1}
+                <span>{index + 1}</span>
+              </div>
+              <div className={styles.preview}>
                 <step.Visual />
               </div>
               <h3 className="marketing-h3 text-foreground">
                 <span className="sr-only">Step {index + 1}. </span>{step.title}
               </h3>
               <p className="marketing-body mt-3 text-muted-foreground">{step.text}</p>
-            </div>
+            </article>
           ))}
         </div>
       </Section>
 
       {/* Features */}
-      <Section id="features" tone="muted">
+      <Section id="features">
         <SectionHeader title="Features" />
-        <div className="grid grid-cols-1 items-stretch gap-6 sm:grid-cols-2 md:grid-cols-3">
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {features.map(({ title, description, icon: Icon }) => (
             <article
               key={title}
-              className="flex h-full flex-col rounded-xl border border-border bg-card p-6 shadow-sm motion-safe:transition-colors hover:border-primary/40"
+              className={styles.tile}
             >
               <span
                 aria-hidden="true"
@@ -246,13 +248,13 @@ export default function MarketingHome() {
       {/* Use cases */}
       <Section id="use-cases">
         <SectionHeader title={useCasesHeader.title} description={useCasesHeader.description} />
-        <div className="grid items-stretch gap-6 sm:grid-cols-2 md:grid-cols-3">
+        <div className={styles.cases}>
           {useCaseCards.map((card) => {
             const Icon = useCaseIcons[card.icon];
             return (
               <article
                 key={card.slug}
-                className="flex h-full flex-col rounded-xl border border-border bg-card p-6 shadow-sm motion-safe:transition-colors hover:border-primary/40"
+                className={styles.tile}
               >
                 <span
                   aria-hidden="true"
@@ -260,13 +262,13 @@ export default function MarketingHome() {
                 >
                   <Icon className="size-5" aria-hidden="true" />
                 </span>
-                <p className="marketing-eyebrow mt-4 text-muted-foreground">
+                <p className={styles.tag}>
                   {card.tag}
                 </p>
                 <h3 className="marketing-h3 mt-2 text-foreground">
                   {card.title}
                 </h3>
-                <ul className="mt-3 space-y-2">
+                <ul className="mb-4 mt-3 space-y-2">
                   {card.bullets.map((bullet) => (
                     <li key={bullet} className="marketing-body flex gap-2 text-muted-foreground">
                       <Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
@@ -283,7 +285,7 @@ export default function MarketingHome() {
           })}
         </div>
         {/* Cross-links stay inside the section, spaced from the cards, part of section padding. */}
-        <div className="mt-8 flex flex-wrap justify-center gap-6">
+        <div className="mt-8 flex flex-wrap justify-center gap-x-6 gap-y-1">
           {useCaseLinks.map((link) => (
             <Link key={link.href} href={link.href} className={primaryLinkClass}>
               {link.label}
@@ -293,8 +295,8 @@ export default function MarketingHome() {
       </Section>
 
       {/* API */}
-      <Section id="api" tone="muted">
-        <div className="grid items-center gap-8 md:grid-cols-[45fr_55fr] md:gap-12">
+      <Section id="api">
+        <div className="grid items-center gap-8 lg:grid-cols-[45fr_55fr] lg:gap-12">
           <div className="flex min-w-0 flex-col justify-center">
             <p className="marketing-eyebrow marketing-link inline-flex w-fit rounded-full border border-primary/20 bg-primary/10 px-3 py-1">
               {apiSection.eyebrow}
@@ -320,7 +322,7 @@ export default function MarketingHome() {
               ))}
             </div>
           </div>
-          <div className="flex min-w-0 flex-col">
+          <div className={styles.code}>
             <ApiExampleTabs examples={apiSection.examples} />
             <Link
               href={apiSection.examplesLink.href}
@@ -334,12 +336,9 @@ export default function MarketingHome() {
       </Section>
 
       {/* Pricing */}
-      <Section>
+      <Section id="pricing" className={styles.pricing}>
         <SectionHeader title="Pricing" />
-        <MarketingPlans highlight={false} gridClassName="mt-0" />
-        <p className="mt-6 text-center text-sm text-muted-foreground">
-          30-day money-back guarantee
-        </p>
+        <MarketingPlans catalog={plans} home gridClassName="mt-0" />
         <p className="mt-4 text-center">
           <Button asChild variant="link">
             <Link href="/pricing">Compare Tellvira pricing and plans</Link>
@@ -348,21 +347,40 @@ export default function MarketingHome() {
       </Section>
 
       {/* FAQ */}
-      <Section id="faq" tone="muted" innerClassName="max-w-4xl">
+      <Section id="faq" innerClassName="max-w-4xl">
         <SectionHeader title="FAQ" />
-        <FaqAccordion />
+        <div className={styles.faq}>
+          {homeFaq.map(({ question, answer, links }, index) => (
+            <details key={question} name="home-faq" open={index === 0} data-faq-item>
+              <summary data-faq-question>
+                {question}
+                <ChevronDown aria-hidden="true" className="size-5 shrink-0" />
+              </summary>
+              <div data-faq-answer>
+                <p>{answer}</p>
+                {links && (
+                  <div className="mt-2 flex flex-wrap gap-x-4">
+                    {links.map(({ href, label }) => (
+                      <Link className={primaryLinkClass} key={href} href={href}>{label}</Link>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </details>
+          ))}
+        </div>
       </Section>
 
       {/* Final CTA */}
       <Section>
-        <div className="rounded-[32px] bg-foreground px-6 py-10 text-card shadow-sm sm:px-10">
+        <div className={styles.final}>
           <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
             <div>
               <h2 className="marketing-h2">{finalCta.title}</h2>
-              <p className="marketing-body mt-2 text-card/70">{finalCta.description}</p>
+              <p className="marketing-body mt-2 text-muted-foreground">{finalCta.description}</p>
             </div>
-            <div className="flex flex-wrap gap-3">
-              <MarketingAuthCta variant="secondary" size="lg" />
+            <div className="flex shrink-0 flex-col gap-3 sm:flex-row">
+              <MarketingAuthCta variant="primary" size="lg" />
               <Button asChild variant="secondary" size="lg">
                 <Link href="/contact">Talk to us</Link>
               </Button>

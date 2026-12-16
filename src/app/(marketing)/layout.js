@@ -12,9 +12,9 @@ import { cn } from "@/lib/utils";
 import "./marketing.css";
 
 const footerHeadingClass =
-  "text-sm font-semibold uppercase tracking-[0.14em] text-muted-foreground";
+  "text-sm font-semibold uppercase tracking-[0.1em] text-foreground";
 const footerLinkClass =
-  "flex min-h-11 items-center text-sm text-muted-foreground motion-safe:transition-colors hover:text-foreground";
+  "flex min-h-11 items-center break-words text-sm text-muted-foreground hover:text-foreground";
 
 const productLinks = [
   { href: "/#features", label: "Features" },
@@ -83,11 +83,11 @@ export default function MarketingLayout({ children }) {
       {process.env.NEXT_PUBLIC_GA_ID && (
         <GoogleAnalytics gaId={process.env.NEXT_PUBLIC_GA_ID} />
       )}
-      <footer className="border-t border-border bg-background">
-        <div className="marketing-container py-12 md:py-16">
-          <div className="grid grid-cols-2 gap-x-6 gap-y-8 md:grid-cols-[1.4fr_0.8fr_1.2fr_0.8fr_0.7fr] md:gap-x-8">
-            <div className="col-span-2 md:col-span-1">
-              <Link href="/" aria-label="Tellvira homepage" className="inline-flex">
+      <footer className="border-t border-border bg-background [--muted-foreground:color-mix(in_srgb,var(--foreground)_68%,var(--background))]">
+        <div className="marketing-container py-12 sm:px-6 md:py-16">
+          <div className="grid grid-cols-2 gap-x-6 gap-y-8 lg:grid-cols-[1.4fr_0.8fr_1.2fr_1fr_0.7fr] lg:gap-x-8">
+            <div className="col-span-2 lg:col-span-1">
+              <Link href="/" aria-label="Tellvira homepage" className="inline-flex min-h-11 items-center">
                 <BrandWordmark />
               </Link>
               <p className="mt-4 max-w-sm text-sm leading-[1.6] text-muted-foreground">
@@ -98,10 +98,10 @@ export default function MarketingLayout({ children }) {
             <FooterColumn
               title="Solutions"
               links={solutionsLinks}
-              className="col-span-2 order-last md:order-none md:col-span-1"
-              listClassName="columns-2 [&>li]:break-inside-avoid md:columns-1"
+              className="col-span-2 order-last lg:order-none lg:col-span-1"
+              listClassName="columns-2 [&>li]:break-inside-avoid lg:columns-1"
             />
-            <FooterColumn title="Company" links={companyLinks} />
+            <FooterColumn title="Company" className="min-w-0 [overflow-wrap:anywhere]" links={companyLinks} />
             <FooterColumn title="Legal" links={legalLinks} />
           </div>
           <div className="mt-10 border-t border-border pt-6 text-sm text-muted-foreground md:mt-12">

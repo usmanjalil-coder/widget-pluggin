@@ -5,11 +5,14 @@ import { planCardLines } from "@/lib/pricing-lines";
 import PricingLine from "@/components/shared/PricingLine";
 import { CONTACT_EMAIL } from "@/config/constants";
 
-function PlanCard({ plan, highlight }) {
-  const lines = planCardLines(plan);
+function PlanCard({ plan, highlight, home }) {
+  const lines = planCardLines(plan).filter(({ key, text }) =>
+    !home || !/storage|messages?|tokens?/i.test(key + " " + text),
+  );
   const price = dashboardPrice(plan);
   return (
     <article
+      data-plan={home ? plan.key : undefined}
       data-plan-price={plan.priceCents}
       data-plan-currency={plan.currency}
       className="flex h-full min-w-0 flex-col rounded-xl border border-border bg-card p-6 shadow-sm"
@@ -45,16 +48,16 @@ function PlanCard({ plan, highlight }) {
   );
 }
 
-export function MarketingPricingCards({ plans, highlight = true, gridClassName = "mt-8" }) {
+export function MarketingPricingCards({ home = false, plans, highlight = true, gridClassName = "mt-8" }) {
   return (
     <>
       <div className={`grid items-stretch gap-6 lg:grid-cols-3 ${gridClassName}`}>
         {plans.map((plan) => (
-          <PlanCard key={plan.key} plan={plan} highlight={highlight && plan.key === "starter"} />
+          <PlanCard home={home} key={plan.key} plan={plan} highlight={highlight && plan.key === "starter"} />
         ))}
       </div>
       <p className="mt-6 text-center text-sm text-muted-foreground">
-        Fair use applies. Questions? <a className="marketing-link underline" href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
+        Fair use applies. {home && "30-day money-back guarantee. "}Questions? <a className="marketing-link underline" href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
       </p>
     </>
   );

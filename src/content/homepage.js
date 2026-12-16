@@ -2,12 +2,9 @@ import { publishedNiches } from "@/content/niches";
 
 export const hero = {
   subheadline:
-    "Add your website or files (PDF, DOCX, TXT). Tellvira answers visitor questions around the clock, captures leads and booking requests, and installs with one line of code.",
-  trust: [
-    "Free plan (50 conversations/month)",
-    "No credit card required",
-    "Cancel anytime",
-  ],
+    "Add your website or files (PDF, DOCX, TXT). Tellvira answers visitor questions around the clock, captures leads and appointment requests, and installs with one line of code.",
+  freePlan: "Free plan",
+  trust: ["Cancel anytime"],
 };
 
 const useCaseCopy = {

@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import useMarketingObserver from "./useMarketingObserver";
+import { useRef, useState } from "react";
 import Logo from "@/components/brand/Logo";
-import { Check, CircleCheck, RotateCcw, Send } from "lucide-react";
+import { BellRing, CircleCheck, RotateCcw, Send, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { brand } from "@/lib/brand";
 import styles from "./HeroDemo.module.css";
 
 const HERO_DEMO_LOOPS = 3;
@@ -38,7 +38,8 @@ export default function HeroDemo() {
   const [run, setRun] = useState(0);
   const [finished, setFinished] = useState(false);
 
-  useEffect(() => {
+  useMarketingObserver((observe) => {
+    if (typeof IntersectionObserver === "undefined") return;
     const element = frame.current;
     const media = window.matchMedia("(prefers-reduced-motion: reduce)");
     let current = 0;
@@ -85,23 +86,20 @@ export default function HeroDemo() {
       schedule();
     };
 
-    const observer = new IntersectionObserver(([entry]) => {
+    observe([element], ([entry]) => {
       visible = entry.isIntersecting;
       updatePlayback();
-    }, { threshold: 0.15 });
-
-    observer.observe(element);
+    });
     document.addEventListener("visibilitychange", updatePlayback);
     media.addEventListener("change", updatePlayback);
     updatePlayback();
 
     return () => {
       pause();
-      observer.disconnect();
       document.removeEventListener("visibilitychange", updatePlayback);
       media.removeEventListener("change", updatePlayback);
     };
-  }, [run]);
+  }, { reset: run, threshold: 0.15 });
 
   const { at, characters } = TIMELINE[step];
   const captured = at >= 9000;
@@ -115,14 +113,14 @@ export default function HeroDemo() {
         and a sample lead appearing in the dashboard for follow-up.
       </p>
       <div ref={frame} data-paused="true" className={styles.demo}>
-        <div className="mb-3 flex items-center gap-1">
+        <div className={styles.sequence}>
           {LABELS.map((label, index) => (
             <span
               key={label}
               aria-hidden="true"
-              className={`hidden sm:flex items-center gap-1 rounded-md px-1 py-2 text-[10px] font-medium sm:text-[11px] ${index === active ? "bg-accent text-primary" : "text-muted-foreground"}`}
+              data-active={index === active}
             >
-              <span className="flex size-4 shrink-0 items-center justify-center rounded-full border border-current">
+              <span className="font-semibold">
                 {index + 1}
               </span>
               {label}
@@ -138,27 +136,28 @@ export default function HeroDemo() {
               setStep(0);
               setRun((previous) => previous + 1);
             }}
-            className={`ml-auto motion-reduce:invisible ${finished ? "" : "invisible"}`}
+            className={`motion-reduce:invisible ${finished ? "" : "invisible"}`}
           >
             <RotateCcw className="size-3.5" aria-hidden="true" />
-            <span className="hidden sm:inline">Replay</span>
+            <span className="sr-only">Replay</span>
           </Button>
         </div>
-        <div aria-hidden="true" className="rounded-xl border border-border bg-card p-3 shadow-lg sm:p-4">
-          <div className={`${styles.scene} ${at >= 12000 ? styles.fading : ""} grid h-[400px] min-w-0 gap-3 md:grid-cols-[1.15fr_1fr]`}>
+        <div aria-hidden="true" className="min-w-0">
+          <div className={`${styles.scene} ${at >= 12000 ? styles.fading : ""} grid h-[450px] min-w-0`}>
             <div className="flex min-h-0 min-w-0 flex-col overflow-hidden rounded-xl border border-border bg-background">
               <div className="flex shrink-0 items-center gap-2 border-b border-border bg-card px-3 py-3">
                 <Logo size={28} showWordmark={false} />
                 <div>
                   <p className="text-xs font-semibold text-foreground">Tellvira assistant</p>
-                  <p className="text-[10px] text-muted-foreground">Sample conversation</p>
+                  <p className="text-xs text-muted-foreground">Sample conversation</p>
                 </div>
-                <span className="ml-auto size-2 rounded-full bg-success" />
+                <span className="ml-auto size-2 shrink-0 rounded-full bg-success" />
+                <span className="hidden text-xs text-muted-foreground sm:inline lg:hidden xl:inline">Online</span>
               </div>
-              <div className="flex min-h-0 flex-1 flex-col justify-end overflow-hidden p-3">
-                <div className="shrink-0 space-y-2 text-[11px] leading-[1.55] text-foreground sm:text-xs">
+              <div className="relative flex min-h-0 flex-1 flex-col justify-end overflow-hidden p-3">
+                <div className="shrink-0 space-y-2 text-xs leading-relaxed text-foreground sm:text-sm lg:text-xs xl:text-sm">
                   {at >= 2000 && (
-                    <p className="ml-4 rounded-xl rounded-br-sm bg-primary px-3 py-2 text-primary-foreground">
+                    <p className="ml-auto w-fit rounded-xl rounded-br-sm bg-primary px-3 py-2 text-primary-foreground">
                       {QUESTION}
                     </p>
                   )}
@@ -168,8 +167,8 @@ export default function HeroDemo() {
                     </div>
                   )}
                   {at >= 4000 && (
-                    <p className="mr-3 rounded-xl rounded-bl-sm bg-muted px-3 py-2">
-                      Yes, we are open until 7 PM on Tuesdays and Thursdays. Would you like me to book a visit?
+                    <p className="mr-3 max-w-[90%] rounded-xl rounded-bl-sm bg-muted px-3 py-2">
+                      Yes, we are open until 7 PM on Tuesdays and Thursdays. Would you like me to send an appointment request?
                     </p>
                   )}
                   {at >= 4500 && (
@@ -181,8 +180,8 @@ export default function HeroDemo() {
                     <div key="form" className={`${styles.form} space-y-2 rounded-xl border border-border bg-card p-3`}>
                       {FIELDS.map(([label, value, filledAt]) => (
                         <div key={label}>
-                          <p className="mb-0.5 text-[10px] text-muted-foreground">{label}</p>
-                          <div className="flex h-7 items-center rounded-md border border-input bg-background px-2 text-[11px]">
+                          <p className="mb-0.5 text-xs text-muted-foreground">{label}</p>
+                          <div className="flex h-7 items-center rounded-md border border-input bg-background px-2 text-xs">
                             {at >= filledAt ? value : <span className="text-muted-foreground">…</span>}
                           </div>
                         </div>
@@ -205,7 +204,7 @@ export default function HeroDemo() {
                   )}
                 </div>
               </div>
-              <div className="flex h-11 shrink-0 items-center gap-2 border-t border-border px-3 text-[11px] text-muted-foreground">
+              <div className="flex h-11 shrink-0 items-center gap-2 border-t border-border px-3 text-xs text-muted-foreground">
                 <span className="min-w-0 flex-1 truncate">
                   {at < 2000 ? QUESTION.slice(0, characters) : "Type your message…"}
                   {at < 2000 && <span className={styles.caret}>|</span>}
@@ -217,37 +216,33 @@ export default function HeroDemo() {
               <div className="rounded-lg border border-border bg-muted/30 p-3">
                 <div className="flex items-start justify-between gap-2 text-muted-foreground">
                   <p className="text-xs">Leads captured</p>
-                  <span className="text-[10px]">Sample</span>
+                  <span className="text-xs">Sample</span>
                 </div>
-                <p className="mt-2 text-xl font-semibold tabular-nums">{captured ? 37 : 36}</p>
+                <p className="mt-2 text-3xl font-semibold tabular-nums">{captured ? 37 : 36}</p>
               </div>
               <p className="mb-2 mt-4 text-xs font-medium text-foreground">Latest leads</p>
-              <div className="grid min-h-0 flex-1 auto-rows-fr overflow-hidden rounded-lg border border-border text-[11px]">
+              <div className="grid min-h-0 flex-1 grid-rows-4 overflow-hidden rounded-lg border border-border text-xs">
                 {captured && (
                   <div className={`${styles.lead} flex items-center justify-between gap-1 border-b border-border bg-accent px-2 py-3 text-accent-foreground`}>
                     <span className="font-medium">Sarah M. - New</span>
-                    <span className="text-[10px]">Just now</span>
+                    <span className="text-xs">Just now</span>
                   </div>
                 )}
-                {LEADS.map(([name, status, time]) => (
-                  <div key={name} className="flex items-center gap-1 border-b border-border px-2 py-3 last:border-0">
+                {LEADS.map(([name, status, time], index) => (
+                  <div key={name} style={{ gridRow: index + 2 }} className="flex items-center gap-1 border-b border-border px-2 py-3 last:border-0">
                     <span className="flex-1 font-medium text-foreground">{name}</span>
-                    <span className="rounded-full bg-accent px-1 py-0.5 text-[9px] text-accent-foreground">{status}</span>
-                    <span className="text-[9px] text-muted-foreground">{time}</span>
+                    <span className="rounded-full bg-accent px-1 py-0.5 text-xs text-accent-foreground">{status}</span>
+                    <span className="text-xs text-muted-foreground">{time}</span>
                   </div>
                 ))}
               </div>
-              <div className={`${styles.toast} ${captured ? styles.visible : ""} mt-3 flex shrink-0 items-center gap-2 rounded-lg border border-primary/20 bg-card p-3 text-xs font-medium text-foreground shadow-sm`}>
-                <CircleCheck className="size-4 text-success" /> New lead captured
-              </div>
             </div>
           </div>
-          <div className={`${styles.scene} ${at >= 12000 ? styles.fading : ""} h-14 pt-3 md:hidden`}>
-            <div className={`${styles.toast} ${captured ? styles.visible : ""} flex items-center gap-2 rounded-lg border border-primary/20 bg-accent px-3 py-2 text-xs text-accent-foreground`}>
-              <Check className="size-4 text-success" />
-              <span className="font-medium">New lead captured</span>
-              <span className="ml-auto">Sarah M.</span>
-            </div>
+          <div className={styles.chips}>
+            <span data-captured={captured}>
+              <BellRing className="size-4 text-success" /> New lead captured
+            </span>
+            <span><Zap className="size-4 text-primary" /> 1-line script install</span>
           </div>
         </div>
       </div>
