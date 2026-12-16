@@ -99,8 +99,8 @@ export function ContactForm() {
     <div className="rounded-3xl border border-border bg-card p-6 shadow-sm">
       {submitted ? (
         <div className="space-y-2" role="status">
-          <h2 className="text-xl font-semibold text-foreground">Thanks for reaching out</h2>
-          <p className="text-sm text-muted-foreground">Your message was received. A member of the team will reply soon.</p>
+          <h2 className="marketing-h3 text-foreground">Thanks for reaching out</h2>
+          <p className="marketing-body text-muted-foreground">Your message was received. A member of the team will reply soon.</p>
         </div>
       ) : (
         <form method="post" onSubmit={handleSubmit} className="space-y-4">
@@ -126,7 +126,7 @@ export function ContactForm() {
             <Textarea name="message" rows={4} required minLength={10} maxLength={5000} value={values.message} onChange={(event) => update("message", event.target.value)} aria-invalid={Boolean(errors.message)} aria-describedby={errors.message ? "contact-message-error" : undefined} className="w-full rounded-xl border border-border bg-card px-3 py-2.5 text-foreground" placeholder="Tell us about your website and goals" />
             {errors.message && <span id="contact-message-error" className="mt-1 block text-xs text-destructive">{errors.message[0]}</span>}
           </Label>
-          <Button type="submit" disabled={isSubmitting} className="min-h-10 rounded-xl px-4 text-sm font-semibold">
+          <Button type="submit" disabled={isSubmitting} className="min-h-11 rounded-xl px-4 text-sm font-semibold">
             {isSubmitting ? "Sending…" : "Send message"}
           </Button>
         </form>

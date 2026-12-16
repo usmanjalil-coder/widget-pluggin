@@ -96,7 +96,7 @@ const useCaseIcons = {
 };
 
 const primaryLinkClass =
-  "inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline";
+  "marketing-link inline-flex items-center gap-1.5 text-sm font-semibold hover:underline";
 
 const previewClass =
   "flex h-full w-full flex-col justify-center rounded-xl border border-border bg-muted/30 p-4 text-xs";
@@ -122,7 +122,7 @@ function ContentSample() {
   return (
     <div className={previewClass}>
       <div className="flex flex-wrap items-center gap-2"><span className={chipClass}>yourbusiness.com</span>
-        <span className="rounded-full bg-accent px-2 py-1 text-primary">Crawling...</span></div>
+        <span className="rounded-full bg-accent px-2 py-1 text-accent-foreground">Crawling...</span></div>
       <div className="mt-3 flex flex-wrap gap-2"><span className={chipClass}>FAQ.pdf</span><span className={chipClass}>Services.docx</span></div>
     </div>
   );
@@ -157,14 +157,14 @@ export default function MarketingHome() {
         ]}
       />
 
-      {/* Hero — the one section with its own top/bottom rhythm */}
-      <section className="mx-auto flex max-w-7xl items-center px-4 pb-16 pt-12 text-foreground md:pb-20 md:pt-20 sm:px-6">
+      {/* Hero */}
+      <section className="marketing-container marketing-section flex items-center text-foreground">
         <div className="grid w-full min-w-0 items-center gap-10 lg:grid-cols-[1.05fr_0.95fr]">
           <div className="min-w-0">
-            <h1 className="max-w-xl text-4xl font-semibold leading-tight text-foreground sm:text-5xl lg:text-[3.5rem]">
+            <h1 className="marketing-h1 max-w-xl text-foreground">
               AI chatbot for <span className="text-highlight">your website</span>
             </h1>
-            <p className="mt-6 max-w-xl text-base leading-[1.6] text-muted-foreground">
+            <p className="marketing-lead mt-6 max-w-xl text-muted-foreground">
               {hero.subheadline}
             </p>
             <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
@@ -198,7 +198,7 @@ export default function MarketingHome() {
       {/* How it works */}
       <Section id="how-it-works">
         <SectionHeader title="How it works" />
-        <div className="grid items-stretch gap-x-6 gap-y-8 md:grid-cols-3">
+        <div className="grid items-stretch gap-6 md:grid-cols-3">
           {steps.map((step, index) => (
             <div
               key={step.title}
@@ -213,10 +213,10 @@ export default function MarketingHome() {
               <div className="mb-6 flex h-40 items-center justify-center md:h-44">
                 <step.Visual />
               </div>
-              <h3 className="text-xl font-semibold text-foreground sm:text-[22px]">
+              <h3 className="marketing-h3 text-foreground">
                 <span className="sr-only">Step {index + 1}. </span>{step.title}
               </h3>
-              <p className="mt-3 text-[15px] leading-[1.6] text-muted-foreground">{step.text}</p>
+              <p className="marketing-body mt-3 text-muted-foreground">{step.text}</p>
             </div>
           ))}
         </div>
@@ -225,7 +225,7 @@ export default function MarketingHome() {
       {/* Features */}
       <Section id="features" tone="muted">
         <SectionHeader title="Features" />
-        <div className="grid grid-cols-1 items-stretch gap-4 sm:grid-cols-2 md:grid-cols-3">
+        <div className="grid grid-cols-1 items-stretch gap-6 sm:grid-cols-2 md:grid-cols-3">
           {features.map(({ title, description, icon: Icon }) => (
             <article
               key={title}
@@ -237,8 +237,8 @@ export default function MarketingHome() {
               >
                 <Icon className="size-5" aria-hidden="true" />
               </span>
-              <h3 className="mt-4 text-[17px] font-semibold leading-snug text-foreground">{title}</h3>
-              <p className="mt-2 text-[15px] leading-[1.6] text-muted-foreground">{description}</p>
+              <h3 className="marketing-h3 mt-4 text-foreground">{title}</h3>
+              <p className="marketing-body mt-2 text-muted-foreground">{description}</p>
             </article>
           ))}
         </div>
@@ -247,7 +247,7 @@ export default function MarketingHome() {
       {/* Use cases */}
       <Section id="use-cases">
         <SectionHeader title={useCasesHeader.title} description={useCasesHeader.description} />
-        <div className="grid items-stretch gap-4 sm:grid-cols-2 md:grid-cols-3">
+        <div className="grid items-stretch gap-6 sm:grid-cols-2 md:grid-cols-3">
           {useCaseCards.map((card) => {
             const Icon = useCaseIcons[card.icon];
             return (
@@ -261,15 +261,15 @@ export default function MarketingHome() {
                 >
                   <Icon className="size-5" aria-hidden="true" />
                 </span>
-                <p className="mt-4 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+                <p className="marketing-eyebrow mt-4 text-muted-foreground">
                   {card.tag}
                 </p>
-                <h3 className="mt-2 text-lg font-semibold leading-snug text-foreground">
+                <h3 className="marketing-h3 mt-2 text-foreground">
                   {card.title}
                 </h3>
                 <ul className="mt-3 space-y-2">
                   {card.bullets.map((bullet) => (
-                    <li key={bullet} className="flex gap-2 text-[15px] leading-[1.5] text-muted-foreground">
+                    <li key={bullet} className="marketing-body flex gap-2 text-muted-foreground">
                       <Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
                       <span>{bullet}</span>
                     </li>
@@ -297,16 +297,16 @@ export default function MarketingHome() {
       <Section id="api" tone="muted">
         <div className="grid items-center gap-8 md:grid-cols-[45fr_55fr] md:gap-12">
           <div className="flex min-w-0 flex-col justify-center">
-            <p className="inline-flex w-fit rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-[11px] font-semibold tracking-[0.14em] text-primary">
+            <p className="marketing-eyebrow marketing-link inline-flex w-fit rounded-full border border-primary/20 bg-primary/10 px-3 py-1">
               {apiSection.eyebrow}
             </p>
-            <h2 className="mt-4 text-3xl font-semibold text-foreground">{apiSection.title}</h2>
-            <p className="mt-3 text-[15px] leading-[1.6] text-muted-foreground">
+            <h2 className="marketing-h2 mt-4 text-foreground">{apiSection.title}</h2>
+            <p className="marketing-body mt-3 text-muted-foreground">
               {apiSection.description}
             </p>
             <ul className="mt-6 space-y-3">
               {apiSection.checklist.map((item) => (
-                <li key={item} className="flex gap-2 text-[15px] leading-[1.5] text-foreground">
+                <li key={item} className="marketing-body flex gap-2 text-foreground">
                   <Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
                   <span>{item}</span>
                 </li>
@@ -342,7 +342,7 @@ export default function MarketingHome() {
           30-day money-back guarantee
         </p>
         <p className="mt-4 text-center">
-          <Link href="/pricing" className="font-semibold text-primary">
+          <Link href="/pricing" className="marketing-link font-semibold">
             Compare Tellvira pricing and plans
           </Link>
         </p>
@@ -359,14 +359,14 @@ export default function MarketingHome() {
         <div className="rounded-[32px] bg-foreground px-6 py-10 text-card shadow-sm sm:px-10">
           <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
             <div>
-              <h2 className="text-3xl font-semibold">{finalCta.title}</h2>
-              <p className="mt-2 text-sm leading-[1.6] text-card/70">{finalCta.description}</p>
+              <h2 className="marketing-h2">{finalCta.title}</h2>
+              <p className="marketing-body mt-2 text-card/70">{finalCta.description}</p>
             </div>
             <div className="flex flex-wrap gap-3">
-              <MarketingAuthCta className="rounded-full btn-primary-gradient px-5 py-3 text-sm font-semibold text-primary-foreground" />
+              <MarketingAuthCta className="inline-flex min-h-11 items-center rounded-full btn-primary-gradient px-5 py-3 text-sm font-semibold text-primary-foreground" />
               <Link
                 href="/contact"
-                className="rounded-full border border-border px-5 py-3 text-sm font-semibold text-card hover:bg-muted hover:text-foreground"
+                className="inline-flex min-h-11 items-center rounded-full border border-border px-5 py-3 text-sm font-semibold text-card hover:bg-muted hover:text-foreground"
               >
                 Talk to us
               </Link>

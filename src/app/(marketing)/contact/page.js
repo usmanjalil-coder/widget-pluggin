@@ -12,38 +12,38 @@ export const metadata = buildMetadata({
 
 export default function ContactPage() {
   return (
-    <main className="mx-auto max-w-5xl px-4 py-16 sm:px-6">
+    <main className="marketing-container marketing-section">
       <div className="grid gap-8 lg:grid-cols-[0.85fr_1.15fr]">
         <div>
-          <p className="text-sm font-medium uppercase tracking-[0.16em] text-muted-foreground">
+          <p className="marketing-eyebrow text-muted-foreground">
             Contact
           </p>
-          <h1 className="mt-3 text-4xl font-semibold text-foreground">Talk to the team</h1>
-          <p className="mt-4 text-lg text-muted-foreground">
+          <h1 className="marketing-h1 mt-3 text-foreground">Talk to the team</h1>
+          <p className="marketing-lead mt-4 text-muted-foreground">
             Tell us about your website, your audience, and what you want the assistant to handle.
           </p>
-          <div className="mt-6 space-y-3 text-sm text-foreground">
+          <div className="marketing-body mt-6 space-y-3 text-foreground">
             <p>
               Billing:{" "}
-              <a href={`mailto:${CONTACT_EMAIL}`} className="text-primary">
+              <a href={`mailto:${CONTACT_EMAIL}`} className="marketing-link">
                 {CONTACT_EMAIL}
               </a>
             </p>
             <p>
               Legal/privacy:{" "}
-              <a href={`mailto:${CONTACT_EMAIL}`} className="text-primary">
+              <a href={`mailto:${CONTACT_EMAIL}`} className="marketing-link">
                 {CONTACT_EMAIL}
               </a>
             </p>
             <p>
               Support:{" "}
-              <a href={`mailto:${CONTACT_EMAIL}`} className="text-primary">
+              <a href={`mailto:${CONTACT_EMAIL}`} className="marketing-link">
                 {CONTACT_EMAIL}
               </a>
             </p>
             <p>
               Website:{" "}
-              <a href={`https://${brand.domain}`} className="text-primary">
+              <a href={`https://${brand.domain}`} className="marketing-link">
                 {brand.domain}
               </a>
             </p>

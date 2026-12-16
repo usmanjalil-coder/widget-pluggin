@@ -56,7 +56,7 @@ const steps = [
 
 export default function WordPressPage() {
   return (
-    <main className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
+    <main className="marketing-container marketing-section">
       <JsonLd data={faqSchema(faq)} />
       <Breadcrumbs
         items={[
@@ -65,10 +65,10 @@ export default function WordPressPage() {
         ]}
       />
       <div className="max-w-3xl">
-        <h1 className="mt-4 text-4xl font-semibold leading-tight sm:text-5xl">
+        <h1 className="marketing-h1 mt-4">
           Add an AI chatbot to <span className="text-highlight">WordPress</span>
         </h1>
-        <p className="mt-6 text-base leading-[1.6] text-muted-foreground">
+        <p className="marketing-body mt-6 max-w-prose text-muted-foreground">
           A WordPress chatbot answers visitor questions from your content and captures leads while
           your team is away. Install Tellvira with one snippet, without a dedicated chatbot plugin
           to maintain.
@@ -76,19 +76,19 @@ export default function WordPressPage() {
         <div className="mt-8 flex flex-wrap gap-4">
           <MarketingAuthCta
             loggedOutLabel="Start free"
-            className="rounded-lg btn-primary-gradient px-5 py-3 text-sm font-semibold text-primary-foreground"
+            className="inline-flex min-h-11 items-center rounded-lg btn-primary-gradient px-5 py-3 text-sm font-semibold text-primary-foreground"
           />
           <Link
             href="/pricing"
-            className="rounded-lg border border-border px-5 py-3 text-sm font-semibold"
+            className="inline-flex min-h-11 items-center rounded-lg border border-border px-5 py-3 text-sm font-semibold text-foreground hover:bg-muted"
           >
             See pricing
           </Link>
         </div>
       </div>
       <section className="mt-16 max-w-3xl">
-        <h2 className="text-3xl font-semibold">A snippet that works with your theme</h2>
-        <p className="mt-5 text-[15px] leading-[1.6] text-muted-foreground">
+        <h2 className="marketing-h2">A snippet that works with your theme</h2>
+        <p className="marketing-body mt-5 text-muted-foreground">
           Tellvira runs as a hosted website widget. There is no dedicated WordPress chatbot plugin
           to update or run on your server. It works independently of your theme when custom scripts
           are allowed. The widget still uses browser resources, so check your pages after
@@ -96,40 +96,40 @@ export default function WordPressPage() {
         </p>
       </section>
       <section className="mt-16">
-        <h2 className="text-3xl font-semibold">How to add the chatbot to your WordPress site</h2>
-        <ol className="mt-8 grid gap-5 md:grid-cols-2">
+        <h2 className="marketing-h2">How to add the chatbot to your WordPress site</h2>
+        <ol className="mt-8 grid gap-6 md:grid-cols-2">
           {steps.map((step, index) => (
             <li key={step.title} className="rounded-xl border border-border bg-card p-6 shadow-sm">
-              <h3 className="text-xl font-semibold sm:text-2xl">
+              <h3 className="marketing-h3">
                 {index + 1}. {step.title}
               </h3>
-              <p className="mt-3 text-[15px] leading-[1.6] text-muted-foreground">{step.text}</p>
+              <p className="marketing-body mt-3 text-muted-foreground">{step.text}</p>
             </li>
           ))}
         </ol>
-        <div className="mt-8 max-w-3xl">
+        <div className="mt-8 max-w-2xl">
           <InstallExample />
         </div>
       </section>
-      <p className="mt-8 text-[15px] leading-[1.6] text-muted-foreground">
+      <p className="marketing-body mt-8 text-muted-foreground">
         For platform-specific installation details, read our{" "}
-        <Link href="/blog/how-to-add-an-ai-chatbot-to-wordpress-or-shopify" className="text-primary">
+        <Link href="/blog/how-to-add-an-ai-chatbot-to-wordpress-or-shopify" className="marketing-link">
           WordPress and Shopify installation guide
         </Link>.
       </p>
       <section className="mt-16 max-w-4xl">
-        <h2 className="text-3xl font-semibold">Frequently asked questions</h2>
+        <h2 className="marketing-h2">Frequently asked questions</h2>
         <div className="mt-8">
           <FaqAccordion items={faq} />
         </div>
       </section>
-      <p className="mt-10 text-[15px] leading-[1.6] text-muted-foreground">
+      <p className="marketing-body mt-10 text-muted-foreground">
         Need help adding the snippet?{" "}
-        <Link href="/contact" className="text-primary">
+        <Link href="/contact" className="marketing-link">
           Contact Tellvira
         </Link>{" "}
         or{" "}
-        <Link href="/pricing" className="text-primary">
+        <Link href="/pricing" className="marketing-link">
           compare the Free, Starter, and Pro plans
         </Link>
         .

@@ -37,12 +37,12 @@ export function AuthActions({ mobile = false }) {
         <Link
           href="/login"
           data-marketing-auth="out"
-          className="rounded-lg px-3 py-2 text-center text-sm font-medium text-foreground motion-safe:transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="inline-flex min-h-11 items-center rounded-lg px-3 py-2 text-center text-sm font-medium text-foreground motion-safe:transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           Log in
         </Link>
         <MarketingAuthCta
-          className="rounded-lg btn-primary-gradient px-4 py-2 text-center text-sm font-medium text-primary-foreground motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="inline-flex min-h-11 items-center rounded-lg btn-primary-gradient px-4 py-2 text-center text-sm font-medium text-primary-foreground motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         />
       </div>
     </div>

@@ -40,7 +40,7 @@ export function FaqAccordion({ items = homeFaq }) {
                   <Link
                     key={link.href}
                     href={link.href}
-                    className="font-semibold text-primary hover:underline"
+                    className="marketing-link font-semibold hover:underline"
                   >
                     {link.label}
                   </Link>

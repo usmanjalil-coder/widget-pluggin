@@ -13,11 +13,9 @@ export function Section({ id, tone = "default", className, innerClassName, child
   return (
     <section
       id={id}
-      className={cn("scroll-mt-20 py-14 md:py-24", TONE_CLASSES[tone], className)}
+      className={cn("marketing-section scroll-mt-20", TONE_CLASSES[tone], className)}
     >
-      <div className={cn("mx-auto w-full max-w-6xl px-4 sm:px-6", innerClassName)}>
-        {children}
-      </div>
+      <div className={cn("marketing-container", innerClassName)}>{children}</div>
     </section>
   );
 }
@@ -31,15 +29,15 @@ export function SectionHeader({ id, title, description, align = "center", classN
     <div
       className={cn(
         "mb-10 md:mb-12",
-        align === "center" ? "mx-auto max-w-2xl text-center" : "max-w-2xl text-left",
+        align === "center" ? "mx-auto max-w-xl text-center" : "max-w-xl text-left",
         className,
       )}
     >
-      <h2 id={id} className="text-3xl font-semibold text-foreground">
+      <h2 id={id} className="marketing-h2 text-foreground">
         {title}
       </h2>
       {description ? (
-        <p className="mt-3 text-[15px] leading-[1.6] text-muted-foreground">{description}</p>
+        <p className="marketing-body mt-3 text-muted-foreground">{description}</p>
       ) : null}
       {children}
     </div>

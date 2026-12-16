@@ -58,7 +58,7 @@ export default function MarketingNavControls({ brand }) {
 
   return (
     <>
-      <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-[9.5px] sm:px-6">
+      <div className="marketing-container flex h-16 items-center justify-between">
         {brand}
 
         <nav className="hidden items-center gap-8 text-sm text-muted-foreground md:flex">
@@ -70,16 +70,16 @@ export default function MarketingNavControls({ brand }) {
         </nav>
 
         <div className="hidden items-center gap-2 md:flex">
-          <ThemeToggle />
+          <ThemeToggle className="size-11" />
           <AuthActions />
         </div>
 
         <div className="flex items-center gap-1 md:hidden">
-          <ThemeToggle />
+          <ThemeToggle className="size-11" />
           <Button
             variant="ghost"
             type="button"
-            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-border text-foreground md:hidden"
+            className="inline-flex size-11 items-center justify-center rounded-full border border-border text-foreground md:hidden"
             onClick={toggleMenu}
             aria-label="Toggle navigation"
             aria-expanded={open}

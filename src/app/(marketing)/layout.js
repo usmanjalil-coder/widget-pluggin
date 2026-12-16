@@ -9,9 +9,10 @@ import { publishedNiches } from "@/content/niches";
 import { publishedPlatforms } from "@/content/platforms";
 import { CONTACT_EMAIL } from "@/config/constants";
 import { cn } from "@/lib/utils";
+import "./marketing.css";
 
 const footerHeadingClass =
-  "text-base font-semibold uppercase tracking-[0.14em] text-muted-foreground";
+  "text-sm font-semibold uppercase tracking-[0.14em] text-muted-foreground";
 const footerLinkClass =
   "flex min-h-11 items-center text-sm text-muted-foreground motion-safe:transition-colors hover:text-foreground";
 
@@ -50,7 +51,7 @@ const legalLinks = [
 function FooterColumn({ title, links, className, listClassName }) {
   return (
     <div className={className}>
-      <h2 className={footerHeadingClass}>{title}</h2>
+      <p className={footerHeadingClass}>{title}</p>
       <ul className={cn("mt-2", listClassName)}>
         {links.map((link) => (
           <li key={link.href}>
@@ -75,7 +76,7 @@ export const revalidate = 300;
 
 export default function MarketingLayout({ children }) {
   return (
-    <div className="min-h-screen bg-card text-foreground">
+    <div className="min-h-screen bg-card text-base text-foreground">
       <MarketingSession />
       <MarketingNav />
       {children}
@@ -83,7 +84,7 @@ export default function MarketingLayout({ children }) {
         <GoogleAnalytics gaId={process.env.NEXT_PUBLIC_GA_ID} />
       )}
       <footer className="border-t border-border bg-background">
-        <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 md:py-16">
+        <div className="marketing-container py-12 md:py-16">
           <div className="grid grid-cols-2 gap-x-6 gap-y-8 md:grid-cols-[1.4fr_0.8fr_1.2fr_0.8fr_0.7fr] md:gap-x-8">
             <div className="col-span-2 md:col-span-1">
               <Link href="/" aria-label="Tellvira homepage" className="inline-flex">

@@ -1,0 +1,80 @@
+/* Marketing scale: single source for typography, container and section rhythm.
+   Rules live in .claude/skills/marketing-seo/SKILL.md.
+   Imported only by the (marketing) layout, never by the dashboard.
+   Kept in the components layer so Tailwind utilities can still override
+   a single property (for example max-w-4xl on one section). */
+@layer components {
+  .marketing-container {
+    width: 100%;
+    max-width: 75rem;
+    margin-inline: auto;
+    padding-inline: 1.25rem;
+  }
+
+  .marketing-section {
+    padding-block: 4rem;
+  }
+
+  .marketing-h1 {
+    font-size: 1.875rem;
+    line-height: 2.375rem;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+  }
+
+  .marketing-h2 {
+    font-size: 1.625rem;
+    line-height: 2.125rem;
+    font-weight: 600;
+  }
+
+  .marketing-h3 {
+    font-size: 1.375rem;
+    line-height: 1.875rem;
+    font-weight: 600;
+  }
+
+  .marketing-body {
+    font-size: 1rem;
+    line-height: 1.6;
+  }
+
+  .marketing-lead {
+    font-size: 1.125rem;
+    line-height: 1.6;
+  }
+
+  .marketing-eyebrow {
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  .marketing-link {
+    color: var(--primary-text);
+  }
+
+  @media (min-width: 640px) {
+    .marketing-container {
+      padding-inline: 2rem;
+    }
+
+    .marketing-h1 {
+      font-size: 3rem;
+      line-height: 3.5rem;
+    }
+  }
+
+  @media (min-width: 768px) {
+    .marketing-section {
+      padding-block: 6rem;
+    }
+
+    .marketing-h2 {
+      font-size: 2rem;
+      line-height: 2.5rem;
+    }
+  }
+}

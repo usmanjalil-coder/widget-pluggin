@@ -11,25 +11,26 @@ export const metadata = buildMetadata({
 
 export default function PrivacyPage() {
   return (
-    <main className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
-      <p className="text-sm font-semibold uppercase tracking-[0.16em] text-primary">Legal</p>
-      <h1 className="mt-3 text-4xl font-semibold text-foreground">Privacy Notice</h1>
-      <p className="mt-4 text-sm text-muted-foreground">Last updated: November 1, 2026</p>
+    <main className="marketing-container marketing-section">
+      <div className="max-w-3xl">
+        <p className="marketing-eyebrow marketing-link">Legal</p>
+        <h1 className="marketing-h1 mt-3 text-foreground">Privacy Notice</h1>
+        <p className="mt-4 text-sm text-muted-foreground">Last updated: November 1, 2026</p>
 
-      <div className="mt-10 space-y-10 text-sm leading-7 text-foreground">
+        <div className="marketing-body mt-10 max-w-prose space-y-10 text-foreground">
         <section>
-          <h2 className="text-xl font-semibold">Who we are</h2>
+          <h2 className="marketing-h2">Who we are</h2>
           <p className="mt-3">
             Usman Jaleel, a sole proprietor in Pakistan, operates {brand.name}. For
             privacy questions or data requests, email{" "}
-            <a className="text-primary underline" href={`mailto:${CONTACT_EMAIL}`}>
+            <a className="marketing-link underline" href={`mailto:${CONTACT_EMAIL}`}>
               {CONTACT_EMAIL}
             </a>
             .
           </p>
         </section>
         <section>
-          <h2 className="text-xl font-semibold">Information we handle</h2>
+          <h2 className="marketing-h2">Information we handle</h2>
           <ul className="mt-3 list-disc space-y-2 pl-5">
             <li>
               If you sign in with Google, we receive your name, email address and Google account ID from Google.
@@ -60,7 +61,7 @@ export default function PrivacyPage() {
           </p>
         </section>
         <section>
-          <h2 className="text-xl font-semibold">Why we use it</h2>
+          <h2 className="marketing-h2">Why we use it</h2>
           <p className="mt-3">
             We use this information to provide and secure accounts, operate configured bots, answer
             visitor questions, deliver leads and notifications, measure plan usage, manage billing,
@@ -70,14 +71,14 @@ export default function PrivacyPage() {
           </p>
         </section>
         <section>
-          <h2 className="text-xl font-semibold">Analytics</h2>
+          <h2 className="marketing-h2">Analytics</h2>
           <p className="mt-3">
             We use Google Analytics to understand how visitors use our marketing site.
             Google uses cookies and processes usage data to provide these analytics.
           </p>
         </section>
         <section>
-          <h2 className="text-xl font-semibold">Who receives data</h2>
+          <h2 className="marketing-h2">Who receives data</h2>
           <ul className="mt-3 list-disc space-y-2 pl-5">
             <li>
               <strong>Google</strong> receives marketing-site usage data through Google Analytics.
@@ -125,7 +126,7 @@ export default function PrivacyPage() {
           </p>
         </section>
         <section>
-          <h2 className="text-xl font-semibold">Retention and deletion</h2>
+          <h2 className="marketing-h2">Retention and deletion</h2>
           <p className="mt-3">
             Account deletion is permanent. When you confirm deletion, your paid subscription is
             cancelled immediately and you will not be charged again. We begin deleting your account
@@ -136,7 +137,7 @@ export default function PrivacyPage() {
           </p>
           <p className="mt-3">
             You can also request deletion by emailing{" "}
-            <a className="text-primary underline" href={`mailto:${CONTACT_EMAIL}`}>
+            <a className="marketing-link underline" href={`mailto:${CONTACT_EMAIL}`}>
               {CONTACT_EMAIL}
             </a>{" "}
             from your account email address.
@@ -148,34 +149,35 @@ export default function PrivacyPage() {
           </p>
           <p className="mt-3">
             To request access or correction, email{" "}
-            <a className="text-primary underline" href={`mailto:${CONTACT_EMAIL}`}>
+            <a className="marketing-link underline" href={`mailto:${CONTACT_EMAIL}`}>
               {CONTACT_EMAIL}
             </a>
             .
           </p>
         </section>
         <section>
-          <h2 className="text-xl font-semibold">Health information</h2>
+          <h2 className="marketing-h2">Health information</h2>
           <p className="mt-3">
             This service is not designed for medical records or protected health information. Do not
             submit patient health details through a bot or upload them as knowledge content.
           </p>
         </section>
         <section>
-          <h2 className="text-xl font-semibold">Changes and contact</h2>
+          <h2 className="marketing-h2">Changes and contact</h2>
           <p className="mt-3">
             We may update this notice as the service changes. The date above shows the latest
             version. Contact{" "}
-            <a className="text-primary underline" href={`mailto:${CONTACT_EMAIL}`}>
+            <a className="marketing-link underline" href={`mailto:${CONTACT_EMAIL}`}>
               {CONTACT_EMAIL}
             </a>{" "}
             for privacy or legal questions, or{" "}
-            <a className="text-primary underline" href={`mailto:${CONTACT_EMAIL}`}>
+            <a className="marketing-link underline" href={`mailto:${CONTACT_EMAIL}`}>
               {CONTACT_EMAIL}
             </a>{" "}
             for general support.
           </p>
         </section>
+        </div>
       </div>
     </main>
   );

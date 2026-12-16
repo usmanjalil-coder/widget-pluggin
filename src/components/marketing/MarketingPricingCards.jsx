@@ -9,11 +9,11 @@ function PlanCard({ plan }) {
   const lines = planCardLines(plan);
   const price = dashboardPrice(plan);
   const ctaBase =
-    "mt-auto inline-flex w-full items-center justify-center rounded-lg px-4 py-2.5 text-sm font-semibold motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+    "mt-auto inline-flex min-h-11 w-full items-center justify-center rounded-lg px-4 py-2.5 text-sm font-semibold motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
   const ctaClass =
     plan.key === "starter"
       ? `${ctaBase} btn-primary-gradient text-primary-foreground`
-      : `${ctaBase} border border-primary bg-transparent text-primary hover:bg-primary/10`;
+      : `${ctaBase} border border-border bg-card text-foreground hover:bg-muted`;
 
   return (
     <article
@@ -22,11 +22,11 @@ function PlanCard({ plan }) {
       className="flex h-full min-w-0 flex-col rounded-xl border border-border bg-card p-6 shadow-sm"
     >
       <div className="flex items-center justify-between gap-3">
-        <h3 className="text-xl font-semibold text-foreground sm:text-2xl">{plan.name}</h3>
-        {plan.key === "starter" && <span className="rounded-full bg-accent px-2 py-1 text-xs font-medium text-primary">Most popular</span>}
+        <h3 className="marketing-h3 text-foreground">{plan.name}</h3>
+        {plan.key === "starter" && <span className="rounded-full bg-accent px-2 py-1 text-xs font-medium text-accent-foreground">Most popular</span>}
       </div>
       {plan.description && (
-        <p className="mt-3 text-[15px] leading-[1.6] text-muted-foreground">{plan.description}</p>
+        <p className="marketing-body mt-3 text-muted-foreground">{plan.description}</p>
       )}
       <div className="mt-5 flex flex-wrap items-end gap-2">
         {price && <span className="text-4xl font-semibold text-foreground">{price}</span>}
@@ -53,13 +53,13 @@ function PlanCard({ plan }) {
 export function MarketingPricingCards({ plans, gridClassName = "mt-8" }) {
   return (
     <>
-      <div className={`grid items-stretch gap-4 lg:grid-cols-3 lg:gap-5 ${gridClassName}`}>
+      <div className={`grid items-stretch gap-6 lg:grid-cols-3 ${gridClassName}`}>
         {plans.map((plan) => (
           <PlanCard key={plan.key} plan={plan} />
         ))}
       </div>
       <p className="mt-6 text-center text-sm text-muted-foreground">
-        Fair use applies. Questions? <a className="text-primary underline" href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
+        Fair use applies. Questions? <a className="marketing-link underline" href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
       </p>
     </>
   );
@@ -76,7 +76,7 @@ export function PricingComparison({ plans }) {
 
   return (
     <section className="mt-20">
-      <h2 className="text-3xl font-semibold text-foreground">Compare plan limits</h2>
+      <h2 className="marketing-h2 text-foreground">Compare plan limits</h2>
       <div className="mt-6 overflow-x-auto rounded-xl border border-border bg-card">
         <table className="w-full min-w-[620px] text-left text-sm">
           <thead className="border-b bg-muted/30">

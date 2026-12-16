@@ -12,14 +12,15 @@ export const metadata = buildMetadata({
 
 export default function TermsPage() {
   return (
-    <main className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
-      <p className="text-sm font-semibold uppercase tracking-[0.16em] text-primary">Legal</p>
-      <h1 className="mt-3 text-4xl font-semibold text-foreground">Terms of Service</h1>
-      <p className="mt-4 text-sm text-muted-foreground">Last updated: November 1, 2026</p>
+    <main className="marketing-container marketing-section">
+      <div className="max-w-3xl">
+        <p className="marketing-eyebrow marketing-link">Legal</p>
+        <h1 className="marketing-h1 mt-3 text-foreground">Terms of Service</h1>
+        <p className="mt-4 text-sm text-muted-foreground">Last updated: November 1, 2026</p>
 
-      <div className="mt-10 space-y-10 text-sm leading-7 text-foreground">
+        <div className="marketing-body mt-10 max-w-prose space-y-10 text-foreground">
         <section>
-          <h2 className="text-xl font-semibold">Operator and service</h2>
+          <h2 className="marketing-h2">Operator and service</h2>
           <p className="mt-3">
             Usman Jaleel, a sole proprietor in Pakistan operating as {brand.name},
             provides an embeddable AI assistant for websites. Customers configure bots, supply
@@ -29,7 +30,7 @@ export default function TermsPage() {
           </p>
         </section>
         <section>
-          <h2 className="text-xl font-semibold">Accounts and acceptable use</h2>
+          <h2 className="marketing-h2">Accounts and acceptable use</h2>
           <p className="mt-3">
             Keep account credentials secure and use the service lawfully. Do not submit unlawful
             content, attempt unauthorized access, abuse service limits, or use a bot to mislead
@@ -39,7 +40,7 @@ export default function TermsPage() {
           </p>
         </section>
         <section>
-          <h2 className="text-xl font-semibold">Intellectual property and your content</h2>
+          <h2 className="marketing-h2">Intellectual property and your content</h2>
           <p className="mt-3">
             {brand.name} owns the service, including its software and design. You keep your rights
             to content you provide. You give us a limited license to store and process that content
@@ -48,7 +49,7 @@ export default function TermsPage() {
           </p>
         </section>
         <section>
-          <h2 className="text-xl font-semibold">AI responses and health information</h2>
+          <h2 className="marketing-h2">AI responses and health information</h2>
           <p className="mt-3">
             AI responses may be incomplete or inaccurate. Review bot content and do not rely on it
             for professional, medical, emergency, or legal decisions. The service is not intended to
@@ -58,7 +59,7 @@ export default function TermsPage() {
           </p>
         </section>
         <section>
-          <h2 className="text-xl font-semibold">Plans, payments, and cancellation</h2>
+          <h2 className="marketing-h2">Plans, payments, and cancellation</h2>
           <p className="mt-3">
             The plan and price shown at checkout govern your purchase. Paid subscriptions renew for
             the selected billing period until canceled.{" "}
@@ -78,14 +79,14 @@ export default function TermsPage() {
           </p>
           <p className="mt-3">
             See our{" "}
-            <Link className="text-primary underline" href="/refunds">
+            <Link className="marketing-link underline" href="/refunds">
               Refund Policy
             </Link>{" "}
             for the 30-day money-back guarantee and request process.
           </p>
         </section>
         <section>
-          <h2 className="text-xl font-semibold">Availability and account action</h2>
+          <h2 className="marketing-h2">Availability and account action</h2>
           <p className="mt-3">
             We may limit or suspend access to protect visitors, investigate misuse, enforce these
             terms, or address security or legal concerns. We may change service features or plan
@@ -93,7 +94,7 @@ export default function TermsPage() {
           </p>
         </section>
         <section>
-          <h2 className="text-xl font-semibold">Warranties and liability</h2>
+          <h2 className="marketing-h2">Warranties and liability</h2>
           <p className="mt-3">
             We provide the service as available. To the extent the law allows, we do not promise
             that it will always be uninterrupted, error-free, or suitable for every purpose.
@@ -105,25 +106,26 @@ export default function TermsPage() {
           </p>
         </section>
         <section>
-          <h2 className="text-xl font-semibold">Law and contact</h2>
+          <h2 className="marketing-h2">Law and contact</h2>
           <p className="mt-3">
             These terms are governed by the laws of Pakistan, subject to any mandatory rights that
             apply where you live. Disputes concerning our service are subject to the courts, Pakistan. Creem&apos;s buyer terms govern payment transactions with Creem. For
             support email{" "}
-            <a className="text-primary underline" href={`mailto:${CONTACT_EMAIL}`}>
+            <a className="marketing-link underline" href={`mailto:${CONTACT_EMAIL}`}>
               {CONTACT_EMAIL}
             </a>
             ; for billing email{" "}
-            <a className="text-primary underline" href={`mailto:${CONTACT_EMAIL}`}>
+            <a className="marketing-link underline" href={`mailto:${CONTACT_EMAIL}`}>
               {CONTACT_EMAIL}
             </a>
             ; for legal matters email{" "}
-            <a className="text-primary underline" href={`mailto:${CONTACT_EMAIL}`}>
+            <a className="marketing-link underline" href={`mailto:${CONTACT_EMAIL}`}>
               {CONTACT_EMAIL}
             </a>
             .
           </p>
         </section>
+        </div>
       </div>
     </main>
   );
