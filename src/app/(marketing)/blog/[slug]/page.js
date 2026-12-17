@@ -1,3 +1,5 @@
+import { SectionHeader } from "@/components/marketing/Section";
+import { blogDescriptions } from "@/content/sectionDescriptions";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -103,7 +105,12 @@ export default async function PostPage({ params }) {
             <PostBody blocks={post.body} />
             {post.faq?.length > 0 && (
               <section className="mt-16">
-                <h2 className="text-foreground">Frequently asked questions</h2>
+                <SectionHeader
+                  align="left"
+                  headingClassName="text-foreground"
+                  title="Frequently asked questions"
+                  description={blogDescriptions.faq}
+                />
                 <div className="mt-6 divide-y divide-border rounded-xl border border-border px-6">
                   {post.faq.map(({ question, answer }) => (
                     <div key={question} data-faq-item className="py-5">
@@ -125,7 +132,12 @@ export default async function PostPage({ params }) {
         <div className="mt-16 grid max-w-3xl gap-8 sm:grid-cols-2">
           {relatedNiches.length > 0 && (
             <section>
-              <h2 className="type-card-title text-foreground">Related industries</h2>
+              <SectionHeader
+                align="left"
+                headingClassName="type-card-title text-foreground"
+                title="Related industries"
+                description={blogDescriptions.industries}
+              />
               <ul className="mt-4 space-y-2">
                 {relatedNiches.map((niche) => (
                   <li key={niche.slug}>
@@ -139,7 +151,12 @@ export default async function PostPage({ params }) {
           )}
           {relatedPosts.length > 0 && (
             <section>
-              <h2 className="type-card-title text-foreground">Related posts</h2>
+              <SectionHeader
+                align="left"
+                headingClassName="type-card-title text-foreground"
+                title="Related posts"
+                description={blogDescriptions.posts}
+              />
               <ul className="mt-4 space-y-2">
                 {relatedPosts.map((item) => (
                   <li key={item.slug}>

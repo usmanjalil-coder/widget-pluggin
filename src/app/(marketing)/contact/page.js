@@ -1,6 +1,5 @@
 import { buildMetadata } from "@/lib/seo";
 import { ContactForm } from "@/components/marketing/ContactForm";
-import { brand } from "@/lib/brand";
 import { CONTACT_EMAIL } from "@/config/constants";
 import HeroBackground from "@/components/marketing/HeroBackground";
 
@@ -24,32 +23,10 @@ export default function ContactPage() {
           <p className="type-lead mt-4 text-muted-foreground">
             Tell us about your website, your audience, and what you want the assistant to handle.
           </p>
-          <div className="type-body mt-6 space-y-3 text-foreground">
-            <p>
-              Billing:{" "}
-              <a href={`mailto:${CONTACT_EMAIL}`} className="marketing-link">
-                {CONTACT_EMAIL}
-              </a>
-            </p>
-            <p>
-              Legal/privacy:{" "}
-              <a href={`mailto:${CONTACT_EMAIL}`} className="marketing-link">
-                {CONTACT_EMAIL}
-              </a>
-            </p>
-            <p>
-              Support:{" "}
-              <a href={`mailto:${CONTACT_EMAIL}`} className="marketing-link">
-                {CONTACT_EMAIL}
-              </a>
-            </p>
-            <p>
-              Website:{" "}
-              <a href={`https://${brand.domain}`} className="marketing-link">
-                {brand.domain}
-              </a>
-            </p>
-          </div>
+          <p className="type-body mt-6 text-foreground">
+            Email us at{" "}
+            <a href={`mailto:${CONTACT_EMAIL}`} className="marketing-link">{CONTACT_EMAIL}</a>
+          </p>
         </div>
 
         <ContactForm />

@@ -57,7 +57,7 @@ function BotMetrics({ bot }) {
 
 export function BotCardLoading() {
   return (
-    <article aria-busy="true" className="@container flex min-h-[218px] min-w-0 flex-col rounded-lg border bg-card">
+    <article aria-busy="true" className="@container flex min-h-[218px] min-w-0 flex-col rounded-xl border bg-card">
       <PanelLoading inline className="min-h-20" label="Loading bot" />
       <BotMetrics />
     </article>
@@ -96,11 +96,11 @@ function BotCard({ bot, current, onSwitch, onDelete, onToggleStatus }) {
   }, [bot, onToggleStatus, statusLoading]);
   return (
     <article
-      className={`group @container relative flex min-w-0 flex-col overflow-hidden rounded-lg border border-border bg-card motion-safe:transition-colors hover:border-primary/40 focus-within:border-primary/40 ${current ? "ring-1 ring-primary/40" : ""}`}
+      className={`group @container relative flex min-w-0 flex-col overflow-hidden rounded-xl border border-border bg-card motion-safe:transition-colors hover:border-primary/40 focus-within:border-primary/40 ${current ? "ring-1 ring-primary/40" : ""}`}
     >
       <Link
         href={href}
-        className="absolute inset-0 z-0 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-ring"
+        className="absolute inset-0 z-0 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-ring"
         aria-label={`Open ${bot.name} Knowledge Base`}
       />
       <div className="relative z-10 flex min-w-0 items-center gap-3 p-5 pb-4 pointer-events-none">

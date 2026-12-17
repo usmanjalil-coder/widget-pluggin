@@ -33,6 +33,7 @@
 }
 
 .docs th {
+  font-size: var(--text-xs);
   background: var(--muted);
   color: var(--docs-muted);
 }

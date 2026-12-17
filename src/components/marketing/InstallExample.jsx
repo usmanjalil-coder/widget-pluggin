@@ -5,9 +5,9 @@ import { Button } from "@/components/ui/button";
 import { getWidgetSnippet } from "@/lib/widget-script-url";
 import { useCopyToClipboard } from "@/hooks/useCopyToClipboard";
 
-export default function InstallExample() {
+export default function InstallExample({ scriptUrl, className = "p-3" }) {
   const code = useRef(null);
-  const snippet = getWidgetSnippet("YOUR_BOT_ID");
+  const snippet = getWidgetSnippet("YOUR_BOT_ID", scriptUrl);
   const { copied, failed, copy } = useCopyToClipboard({ resetDelay: 2000 });
   const status = copied ? "Copied" : failed ? "Copy selected text" : "Copy";
 
@@ -27,7 +27,7 @@ export default function InstallExample() {
   }
 
   return (
-    <div className="flex h-full flex-col rounded-xl border border-border bg-muted/30 p-3">
+    <div className={`flex h-full min-w-0 flex-col rounded-xl border border-border bg-muted/30 ${className}`}>
       <div className="flex items-center justify-between gap-2">
         <span className="type-meta font-medium">index.html</span>
         <Button size="sm" variant="secondary" onClick={() => void copy(snippet, { fallback: fallbackCopy })}>

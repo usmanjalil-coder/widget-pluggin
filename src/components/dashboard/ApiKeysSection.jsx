@@ -126,7 +126,7 @@ export default function ApiKeysSection({ planKey, planLoading }) {
   if (planLoading) {
     return (
       <section aria-label="API keys">
-        <Card title="API keys" subtitle="Manage server-to-server keys for the direct chat API.">
+        <Card titleAs="h2" title="API keys" subtitle="Manage server-to-server keys for the direct chat API.">
           <PanelLoading inline className="min-h-48" />
         </Card>
       </section>
@@ -136,7 +136,7 @@ export default function ApiKeysSection({ planKey, planLoading }) {
   if (isFreePlan) {
     return (
       <section aria-label="API keys">
-        <Card title="API keys" subtitle="Manage server-to-server keys for the direct chat API.">
+        <Card titleAs="h2" title="API keys" subtitle="Manage server-to-server keys for the direct chat API.">
           <div className="flex flex-col items-start gap-4 border-t pt-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-start gap-3">
               <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-accent text-accent-foreground">
@@ -166,7 +166,7 @@ export default function ApiKeysSection({ planKey, planLoading }) {
 
   return (
     <section aria-label="API keys" className="space-y-4">
-      <Card title="API keys" subtitle="Manage server-to-server keys for the direct chat API.">
+      <Card titleAs="h2" title="API keys" subtitle="Manage server-to-server keys for the direct chat API.">
         <div className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p className="text-[13px] leading-[18px] text-muted-foreground">

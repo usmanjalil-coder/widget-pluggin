@@ -4,6 +4,10 @@
   --control-height: 2rem;
 }
 
+:global(:root[data-theme="ember"]:not(.dark)) .controls {
+  --muted-foreground: #706963;
+}
+
 /* Include portalled dialogs and sheets, even when Radix replaces data-slot. */
 :is(.controls, .surface) [data-variant]:is([data-size="sm"], [data-size="md"], [data-size="icon-sm"]) {
   height: var(--button-height);
@@ -306,8 +310,8 @@
 
 .account.surface [data-slot="card-title"] {
   margin-bottom: 0.125rem;
-  font-size: 0.9375rem;
-  line-height: 1.375rem;
+  font-size: var(--text-base);
+  line-height: 1.5rem;
   letter-spacing: -0.01em;
 }
 

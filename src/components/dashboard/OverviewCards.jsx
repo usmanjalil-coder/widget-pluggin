@@ -38,7 +38,7 @@ export function UsageCard({ plan, empty, pending }) {
   return (
     <Card aria-busy={pending?.isPending} className="flex min-h-[446px] min-w-0 gap-4 p-5">
       <header>
-        <h2 className="font-semibold">Plan usage</h2>
+        <h2 className="text-base leading-6 font-semibold">Plan usage</h2>
         <p className="min-h-5 text-[13px] text-muted-foreground">
           {[plan.name, cycle].filter(Boolean).join(" · ")}
         </p>
@@ -68,7 +68,7 @@ export function GetStartedChecklist({ done, botPath }) {
   return (
     <Card className="min-h-[140px] space-y-4 p-5">
       <header>
-        <h2 className="font-semibold">Get started</h2>
+        <h2 className="text-base leading-6 font-semibold">Get started</h2>
         <p className="text-[13px] text-muted-foreground">
           {count} of 4{" "}
           {count ? "steps complete" : "done · Complete these steps to launch your chatbot"}
@@ -106,7 +106,7 @@ export function LatestConversations({ items, botId, pending }) {
   return (
     <Card aria-busy={pending?.isPending} className="flex min-h-[370px] min-w-0 gap-2 p-5">
       <header className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="font-semibold">Latest conversations</h2>
+        <h2 className="text-base leading-6 font-semibold">Latest conversations</h2>
         <Action href={chats}>View all</Action>
       </header>
       {pending ? <CardFeedback query={pending} /> : items.length === 0 ? (
@@ -176,7 +176,7 @@ export function ActivityCard({ days, cap, pending }) {
     <Card aria-busy={pending?.isPending} className="flex min-h-[214px] gap-4 p-5">
       <header className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 className="font-semibold">Last 7 days</h2>
+          <h2 className="text-base leading-6 font-semibold">Last 7 days</h2>
           <p className="text-[13px] text-muted-foreground">Daily conversations across all bots</p>
         </div>
         <span

@@ -276,9 +276,10 @@
   outline-offset: 2px;
 }
 @media (pointer: coarse) {
-  :is(button, [role="button"]):not([role="switch"]) {
-    min-width: 2.75rem;
-    min-height: 2.75rem;
+  /* Compact component rules set their own minimums. Enforce the touch floor. */
+  :is(button, [role="button"], [data-slot="button"], [role="tab"]):not([role="switch"]) {
+    min-width: 2.75rem !important;
+    min-height: 2.75rem !important;
   }
 }
 
@@ -295,6 +296,29 @@ html[data-auth="in"] [data-marketing-auth="out"] {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* Keep orange fills independent of the foreground used for light-mode text. */
+:root[data-theme="ember"]:not(.dark) :is(a, p, span, strong, small, label, h1, h2, h3).text-primary:not([data-variant]):not([data-surface="dark"] *) {
+  color: var(--primary-text);
+}
+
+#forgot-email {
+  box-sizing: border-box;
+  height: 2.5rem;
+  min-height: 2.5rem;
+  max-height: 2.5rem;
+  flex-shrink: 0;
+}
+
+:is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [type="hidden"], [type="submit"], [type="button"], [inputmode="numeric"]), textarea, select, [role="combobox"]) {
+  font-size: var(--text-sm) !important;
+}
+
+@media (width < 48rem) {
+  :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [type="hidden"], [type="submit"], [type="button"]), textarea, select, [role="combobox"]) {
+    font-size: var(--text-base) !important;
   }
 }
 

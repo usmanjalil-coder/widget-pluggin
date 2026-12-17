@@ -226,7 +226,7 @@ export default function AccountSettingsPanel({
           <div className="min-w-0 lg:col-span-9">
             {active === "profile" && (
               <section aria-label="Profile" className="space-y-4">
-                <Card title="Profile" subtitle="Your personal details and account email.">
+                <Card titleAs="h2" title="Profile" subtitle="Your personal details and account email.">
                   <div className="space-y-5">
                     {waiting ? feedback("min-h-11") : (
                     <div className="flex items-center gap-3">
@@ -319,7 +319,7 @@ export default function AccountSettingsPanel({
             )}
             {active === "security" && (
               <section aria-label="Security">
-                <Card title="Password" subtitle="Keep your account secure with a unique password.">
+                <Card titleAs="h2" title="Password" subtitle="Keep your account secure with a unique password.">
                   {waiting ? feedback("min-h-80") : account.has_password === false || needsSetup ? (
                     <div className="space-y-3">
                       <p>You signed in with Google, so you don&apos;t have a password yet. Use Forgot password to set one.</p>
@@ -443,7 +443,7 @@ export default function AccountSettingsPanel({
             )}
             {active === "notifications" && (
               <section aria-label="Notifications">
-                <Card title="Email notifications" subtitle="Choose which updates you receive.">
+                <Card titleAs="h2" title="Email notifications" subtitle="Choose which updates you receive.">
                   {waiting && error && feedback("min-h-10")}
                   <div className="divide-y divide-border">
                     {preferences.map(({ key, label, description }) => (
@@ -497,7 +497,7 @@ export default function AccountSettingsPanel({
               <section aria-label="Danger zone">
                 <Card className="space-y-4 border-destructive/40">
                   <div className="space-y-1">
-                    <h2 className="text-[15px] leading-[22px] font-semibold tracking-[-0.01em] text-destructive">
+                    <h2 className="text-base leading-6 font-semibold tracking-[-0.01em] text-destructive">
                       Delete account
                     </h2>
                     <p className="text-[13px] leading-[18px] text-pretty text-muted-foreground">

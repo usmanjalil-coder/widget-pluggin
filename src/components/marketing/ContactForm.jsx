@@ -96,7 +96,7 @@ export function ContactForm() {
   }
 
   return (
-    <div className="rounded-3xl border border-border bg-card p-6 shadow-sm">
+    <div className="self-start rounded-3xl border border-border bg-card p-6 shadow-sm">
       {submitted ? (
         <div className="space-y-2" role="status">
           <h2 className="type-h3 text-foreground">Thanks for reaching out</h2>

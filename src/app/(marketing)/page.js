@@ -1,3 +1,4 @@
+import { homeDescriptions } from "@/content/sectionDescriptions";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import {
@@ -202,7 +203,7 @@ export default async function MarketingHome() {
 
       {/* How it works */}
       <Section id="how-it-works">
-        <SectionHeader title="How it works" />
+        <SectionHeader title="How it works" description={homeDescriptions.steps} />
         <div className={styles.steps}>
           {steps.map((step, index) => (
             <article key={step.title}>
@@ -224,7 +225,7 @@ export default async function MarketingHome() {
 
       {/* Features */}
       <Section id="features">
-        <SectionHeader title="Features" />
+        <SectionHeader title="Features" description={homeDescriptions.features} />
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {features.map(({ title, description, icon: Icon }) => (
             <article
@@ -336,7 +337,7 @@ export default async function MarketingHome() {
 
       {/* Pricing */}
       <Section id="pricing">
-        <SectionHeader title="Pricing" />
+        <SectionHeader title="Pricing" description={homeDescriptions.pricing} />
         <MarketingPlans catalog={plans} home gridClassName="mt-0" />
         <p className="mt-4 text-center">
           <Link className="marketing-action" href="/pricing">Compare Tellvira pricing and plans</Link>
@@ -345,7 +346,7 @@ export default async function MarketingHome() {
 
       {/* FAQ */}
       <Section id="faq" innerClassName="max-w-4xl">
-        <SectionHeader title="FAQ" />
+        <SectionHeader title="FAQ" description={homeDescriptions.faq} />
         <div className={styles.faq}>
           {homeFaq.map(({ question, answer, links }, index) => (
             <details key={question} name="home-faq" open={index === 0} data-faq-item>

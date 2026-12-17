@@ -210,7 +210,7 @@ export default function LeadsPanel({
 
   return (
     <>
-      <Card aria-busy={loading} className="min-w-0 overflow-hidden rounded-lg p-0 shadow-none">
+      <Card aria-busy={loading} className="min-w-0 overflow-hidden rounded-xl p-0 shadow-none">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b p-4">
           <div className="relative w-full md:min-w-48 md:max-w-xs md:flex-1">
             <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />

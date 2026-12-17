@@ -26,12 +26,12 @@ export function Button({ size, ...props }) {
 export function Select({ className, ...props }) {
   return <NativeSelect className={cn("w-full bg-card", className)} {...props} />;
 }
-export function Card({ title, subtitle, children, className, ...props }) {
+export function Card({ title, titleAs, subtitle, children, className, ...props }) {
   return (
     <PrimitiveCard className={cn("block p-6", className)} {...props}>
       {(title || subtitle) && (
         <div className="mb-6 space-y-2">
-          {title && <CardTitle className="text-base leading-6">{title}</CardTitle>}
+          {title && <CardTitle as={titleAs} className="text-base leading-6">{title}</CardTitle>}
           {subtitle && <CardDescription className="text-[13px]">{subtitle}</CardDescription>}
         </div>
       )}

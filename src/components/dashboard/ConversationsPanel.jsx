@@ -216,7 +216,7 @@ export default function ConversationsPanel({
   return (
     <>
       <div className="grid min-h-[min(680px,calc(100dvh-13rem))] min-w-0 gap-4 md:min-h-0 md:flex-1 md:grid-cols-[minmax(17.5rem,5fr)_minmax(0,7fr)] md:grid-rows-[minmax(0,1fr)]">
-        <Card className="flex min-h-0 min-w-0 flex-col gap-0 overflow-hidden rounded-lg p-0 shadow-none">
+        <Card className="flex min-h-0 min-w-0 flex-col gap-0 overflow-hidden rounded-xl p-0 shadow-none">
           <div className="border-b border-border p-3">
             <div className="grid gap-2">
             <div className="relative min-w-0">
@@ -356,7 +356,7 @@ export default function ConversationsPanel({
             </Button>
           </div>
         </Card>
-        <Card className="hidden min-h-0 min-w-0 overflow-hidden rounded-lg p-0 shadow-none md:block">
+        <Card className="hidden min-h-0 min-w-0 overflow-hidden rounded-xl p-0 shadow-none md:block">
           <Transcript
             conversation={loading ? null : conversation}
             loading={showLoader || Boolean(botId && detailLoading)}
