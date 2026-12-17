@@ -21,7 +21,7 @@ import { toast } from "sonner";
 import { Badge, Button, Card, EmptyState, Input } from "@/components/ui";
 import PageHeader from "@/components/shared/PageHeader";
 import StatCard from "@/components/shared/StatCard";
-import { getErrorMessage, getFieldErrors } from "@/lib/api-errors";
+import { getErrorMessage, getFieldErrors, isPlanLimitError } from "@/lib/api-errors";
 import StatusBadge from "@/components/bots/StatusBadge";
 import {
   Table,
@@ -52,7 +52,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { Tooltip } from "@/components/ui/tooltip";
 
 const typeDetails = {
   file: { label: "File", icon: FileText },
@@ -79,9 +79,9 @@ function DocumentName({ item, Icon }) {
     <div className="min-w-0">
       <div className="flex items-center gap-2 font-medium">
         <Icon className="size-4 shrink-0 text-primary" />
-        <span className="min-w-0 wrap-anywhere" title={item.name}>
-          {item.name}
-        </span>
+        <Tooltip content={item.name}>
+          <span className="min-w-0 wrap-anywhere" tabIndex={0}>{item.name}</span>
+        </Tooltip>
       </div>
       {url && (
         <a
@@ -133,6 +133,7 @@ export default function KnowledgeBasePanel({
   const [saving, setSaving] = useState(false);
   const [urlError, setUrlError] = useState("");
   const [fileError, setFileError] = useState("");
+  const [filePlanLimit, setFilePlanLimit] = useState(false);
   const [deleteError, setDeleteError] = useState("");
   const maxFileMb = planLimits?.maxFileSizeMb ?? DEFAULT_MAX_FILE_MB;
   const maxFileBytes = maxFileMb * BYTES_PER_MB;
@@ -166,6 +167,7 @@ export default function KnowledgeBasePanel({
       // "file" errors leave the upload dialog open with an inline message.
       if (fields.file) {
         setFileError(fields.file);
+        setFilePlanLimit(isPlanLimitError(nextError));
       } else {
         if (payload.type === "url") {
           setUrlError(fields.url || getErrorMessage(nextError, "Could not import this URL."));
@@ -308,20 +310,15 @@ export default function KnowledgeBasePanel({
                           ) : item.status === "failed" ? (
                             <span className="flex items-center gap-2">
                               <Badge tone="danger">Failed</Badge>
-                              <Tooltip>
-                                <TooltipTrigger asChild>
-                                  <Button
-                                    aria-label="Source processing error"
-                                    size="icon-sm"
-                                    variant="ghost"
-                                    type="button"
-                                  >
-                                    <AlertCircle className="size-4" />
-                                  </Button>
-                                </TooltipTrigger>
-                                <TooltipContent>
-                                  {item.error || "We could not read this source."}
-                                </TooltipContent>
+                              <Tooltip content={item.error || "We could not read this source."}>
+                                <Button
+                                  aria-label="Source processing error"
+                                  size="icon-sm"
+                                  variant="ghost"
+                                  type="button"
+                                >
+                                  <AlertCircle className="size-4" />
+                                </Button>
                               </Tooltip>
                             </span>
                           ) : (
@@ -329,8 +326,10 @@ export default function KnowledgeBasePanel({
                           )}
                         </TableCell>
                         <TableCell>{sourceSize(item)}</TableCell>
-                        <TableCell title={new Date(item.updatedAt).toLocaleString()}>
-                          {relativeTime(item.updatedAt)}
+                        <TableCell>
+                          <Tooltip content={new Date(item.updatedAt).toLocaleString()}>
+                            <span tabIndex={0}>{relativeTime(item.updatedAt)}</span>
+                          </Tooltip>
                         </TableCell>
                         <TableCell>
                           <DropdownMenu>
@@ -626,9 +625,9 @@ export default function KnowledgeBasePanel({
                 </div>
               ))}
               {fileError && (
-                <p role="alert" className="text-sm text-destructive">
-                  {fileError}
-                </p>
+                <div role="alert" className="text-sm text-destructive">
+                  {fileError} {filePlanLimit && <Link href="/dashboard/billing" className="underline">Upgrade</Link>}
+                </div>
               )}
             </div>
           )}

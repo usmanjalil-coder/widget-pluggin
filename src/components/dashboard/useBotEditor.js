@@ -20,7 +20,7 @@ function withWindowSize(bot) {
   return { ...bot, theme: { ...bot.theme, windowSize } };
 }
 
-function appearancePayload(draft) {
+function appearancePayload(draft, canRemoveBranding) {
   const texts = draft.texts || {};
   const theme = draft.theme || {};
 
@@ -49,9 +49,7 @@ function appearancePayload(draft) {
         : [],
       offlineMessage: textValue(texts.offlineMessage),
     },
-    branding: {
-      showBadge: Boolean(draft.branding?.showBadge),
-    },
+    ...(canRemoveBranding && { branding: { showBadge: Boolean(draft.branding?.showBadge) } }),
   };
 }
 
@@ -95,7 +93,12 @@ function requiredAppearanceErrors(payload) {
   return errors;
 }
 
-export default function useBotEditor({ selectedBotId, setBots, appearance = false }) {
+export default function useBotEditor({
+  selectedBotId,
+  setBots,
+  appearance = false,
+  canRemoveBranding = false,
+}) {
   const { registerNavigationGuard } = useDashboard();
   const {
     data: bot = null,
@@ -143,6 +146,7 @@ export default function useBotEditor({ selectedBotId, setBots, appearance = fals
     },
     [selectedBotId],
   );
+  const compareBranding = !appearance || canRemoveBranding;
   const dirty = useMemo(
     () =>
       Boolean(
@@ -152,15 +156,15 @@ export default function useBotEditor({ selectedBotId, setBots, appearance = fals
           JSON.stringify({
             theme: draft.theme,
             texts: draft.texts,
-            branding: draft.branding,
+            branding: compareBranding ? draft.branding : undefined,
           }) !==
             JSON.stringify({
               theme: bot.theme,
               texts: bot.texts,
-              branding: bot.branding,
+              branding: compareBranding ? bot.branding : undefined,
             })),
       ),
-    [bot, draft, logoFile],
+    [bot, draft, logoFile, compareBranding],
   );
 
   const unsavedChanges = dirty || Boolean(bot && draft && (
@@ -248,7 +252,7 @@ export default function useBotEditor({ selectedBotId, setBots, appearance = fals
 
   const saveAppearance = useCallback(async () => {
     if (!selectedBotId || !draft) return;
-    const payload = appearancePayload(draft);
+    const payload = appearancePayload(draft, canRemoveBranding);
     const validationErrors = requiredAppearanceErrors(payload);
     if (Object.keys(validationErrors).length > 0) {
       setAppearanceErrors(validationErrors);
@@ -281,7 +285,7 @@ export default function useBotEditor({ selectedBotId, setBots, appearance = fals
     } finally {
       setSavingAppearance(false);
     }
-  }, [selectedBotId, draft, logoFile, setLogoFile, setBots, setDraft]);
+  }, [selectedBotId, draft, canRemoveBranding, logoFile, setLogoFile, setBots, setDraft]);
 
   const resetAppearance = useCallback(() => {
     setDraft(bot);

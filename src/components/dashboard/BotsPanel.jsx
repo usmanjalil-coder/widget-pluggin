@@ -3,10 +3,11 @@
 import PanelLoading from "@/components/shared/PanelLoading";
 import styles from "@/components/dashboard/PanelStyles.module.css";
 import { useMemo, useState } from "react";
-import { Plus, Search } from "lucide-react";
-import { Button, EmptyState, Input } from "@/components/ui";
+import { Search } from "lucide-react";
+import { EmptyState, Input } from "@/components/ui";
 import PageHeader from "@/components/shared/PageHeader";
 import BotCard, { BotCardLoading } from "@/components/bots/BotCard";
+import CreateBotButton from "./CreateBotButton";
 
 export default function BotsPanel({
   bots,
@@ -31,10 +32,7 @@ export default function BotsPanel({
         title="Bots"
         description="Create and manage your chatbots."
         actions={
-          <Button type="button" disabled={!setCreateDialogOpen} onClick={() => setCreateDialogOpen(true)}>
-            <Plus className="size-4" />
-            Create bot
-          </Button>
+          <CreateBotButton onClick={() => setCreateDialogOpen(true)} />
         }
       />
       {bots.length > 6 && (
@@ -60,10 +58,7 @@ export default function BotsPanel({
           title="No bots yet"
           body="Create your first bot to get started"
           action={
-            <Button variant="secondary" type="button" onClick={() => setCreateDialogOpen(true)}>
-              <Plus className="size-4" />
-              Create bot
-            </Button>
+            <CreateBotButton variant="secondary" onClick={() => setCreateDialogOpen(true)} />
           }
         />
       ) : !visibleBots.length ? (

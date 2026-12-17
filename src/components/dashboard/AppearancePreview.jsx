@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Moon, RotateCcw, Sun, X } from "lucide-react";
 import { Button } from "@/components/ui";
+import { Tooltip } from "@/components/ui/tooltip";
 import { dashboardAvatarUrl } from "@/lib/avatars";
 import { getToken } from "@/lib/api";
 import { WIDGET_VERSION } from "../../../widget/src/version.js";
@@ -37,6 +38,7 @@ function loadWidget() {
 export default function AppearancePreview({
   botId,
   config,
+  forceBranding = false,
   logoFile = null,
   mobileInline = false,
   compact = false,
@@ -55,6 +57,14 @@ export default function AppearancePreview({
   }, []);
   const [sheetOpen, setSheetOpen] = useState(false);
   const [previewMode, setPreviewMode] = useState(null);
+  const [systemDark, setSystemDark] = useState(false);
+  useEffect(() => {
+    const query = window.matchMedia("(prefers-color-scheme: dark)");
+    const sync = () => setSystemDark(query.matches);
+    sync();
+    query.addEventListener("change", sync);
+    return () => query.removeEventListener("change", sync);
+  }, []);
   const [device, setDevice] = useState("desktop");
   const [status, setStatus] = useState("loading");
   const [attempt, setAttempt] = useState(0);
@@ -89,13 +99,18 @@ export default function AppearancePreview({
       ...config,
       texts: { ...config.texts, avatarUrl },
       theme: { ...config.theme, mode: previewMode || config.theme.mode },
+      ...(forceBranding && { branding: { ...config.branding, showBadge: true } }),
     }),
-    [config, previewMode, avatarUrl],
+    [config, previewMode, avatarUrl, forceBranding],
   );
 
   useEffect(() => {
     latestConfig.current = effectiveConfig;
   }, [effectiveConfig]);
+
+  useEffect(() => {
+    widget.current?.setPreviewDevice(sheetOpen || device === "mobile" ? "mobile" : "desktop");
+  }, [device, sheetOpen, status]);
 
   useEffect(() => {
     if (!host.current) {
@@ -194,20 +209,22 @@ export default function AppearancePreview({
     );
   }
 
-  const dark = effectiveConfig.theme.mode === "dark";
+  const dark = effectiveConfig.theme.mode === "dark"
+    || (effectiveConfig.theme.mode === "auto" && systemDark);
   const controls = (
     <div className="flex items-center gap-2">
-      <Button
-        type="button"
-        size="icon-sm"
-        variant="secondary"
-        aria-label="Toggle widget preview theme"
-        title={dark ? "Preview light theme" : "Preview dark theme"}
-        aria-pressed={dark}
-        onClick={() => setPreviewMode(dark ? "light" : "dark")}
-      >
-        {dark ? <Moon /> : <Sun />}
-      </Button>
+      <Tooltip content={dark ? "Preview light theme" : "Preview dark theme"}>
+        <Button
+          type="button"
+          size="icon-sm"
+          variant="secondary"
+          aria-label="Toggle widget preview theme"
+          aria-pressed={dark}
+          onClick={() => setPreviewMode(dark ? "light" : "dark")}
+        >
+          {dark ? <Moon /> : <Sun />}
+        </Button>
+      </Tooltip>
       <Button
         type="button"
         variant="secondary"

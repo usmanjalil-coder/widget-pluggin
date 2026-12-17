@@ -6,7 +6,8 @@ import { Button } from "@/components/ui";
 import styles from "@/components/dashboard/PanelStyles.module.css";
 import { Input } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { Tooltip } from "@/components/ui/tooltip";
+import CreateBotButton from "@/components/dashboard/CreateBotButton";
 import BotAvatar from "./BotAvatar";
 import { cn } from "@/lib/utils";
 
@@ -68,16 +69,9 @@ function BotSwitcher({
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
-      {collapsed ? (
-        <Tooltip>
-          <TooltipTrigger asChild>{trigger}</TooltipTrigger>
-          <TooltipContent side="right" sideOffset={10}>
-            {name} · Switch bot
-          </TooltipContent>
-        </Tooltip>
-      ) : (
-        trigger
-      )}
+      <Tooltip content={collapsed ? name + " · Switch bot" : undefined} side="right">
+        {trigger}
+      </Tooltip>
       <PopoverContent
         align="start"
         side={collapsed ? "right" : "bottom"}
@@ -114,11 +108,12 @@ function BotSwitcher({
             >
               <BotAvatar bot={bot} className="size-6 shrink-0 rounded-md text-[11px]" />
               <span className="min-w-0 flex-1 truncate">{bot.name}</span>
-              <span
-                title={bot.status || "Status unavailable"}
-                aria-hidden="true"
-                className={`size-1.5 shrink-0 rounded-full ${bot.status === "active" ? "bg-success" : "bg-muted-foreground"}`}
-              />
+              <Tooltip content={bot.status || "Status unavailable"}>
+                <span
+                  aria-hidden="true"
+                  className={`size-1.5 shrink-0 rounded-full ${bot.status === "active" ? "bg-success" : "bg-muted-foreground"}`}
+                />
+              </Tooltip>
               <span className="sr-only">{bot.status || "Status unavailable"}</span>
               {String(bot.public_id ?? bot.id) === String(selectedId) && (
                 <Check className="size-3.5 shrink-0 text-current" />
@@ -128,17 +123,14 @@ function BotSwitcher({
           {!visible.length && <p className="p-3 text-xs text-muted-foreground">No bots found.</p>}
         </div>
         <div className="mt-1 border-t border-border pt-1">
-          <Button
+          <CreateBotButton
             variant="ghost"
-            type="button"
             className={menuRow}
             onClick={() => {
               setOpen(false);
               onCreate();
             }}
-          >
-            <Plus className="size-4" /> Create bot
-          </Button>
+          />
           <Button
             variant="ghost"
             type="button"

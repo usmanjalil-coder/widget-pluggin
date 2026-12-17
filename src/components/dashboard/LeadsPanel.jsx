@@ -43,6 +43,7 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
+import { Tooltip } from "@/components/ui/tooltip";
 
 const statuses = ["all", "new", "confirmed", "done"];
 const relativeTime = (value, now) => {
@@ -310,9 +311,9 @@ export default function LeadsPanel({
                     />
                   </TableCell>
                   <TableCell>
-                    <span title={fullDate(lead.createdAt)}>
-                      {relativeTime(lead.createdAt, now)}
-                    </span>
+                    <Tooltip content={fullDate(lead.createdAt)}>
+                      <span tabIndex={0}>{relativeTime(lead.createdAt, now)}</span>
+                    </Tooltip>
                   </TableCell>
                   <TableCell data-no-row-click>
                     <DropdownMenu>
@@ -356,9 +357,11 @@ export default function LeadsPanel({
                   <span className="truncate"><LeadName lead={lead} /></span>
                 </Button>
                 <p className="text-sm text-foreground">{lead.interest || "General inquiry"}</p>
-                <p className="text-xs text-muted-foreground" title={fullDate(lead.createdAt)}>
-                  {relativeTime(lead.createdAt, now)}
-                </p>
+                <Tooltip content={fullDate(lead.createdAt)}>
+                  <p tabIndex={0} className="text-xs text-muted-foreground">
+                    {relativeTime(lead.createdAt, now)}
+                  </p>
+                </Tooltip>
               </div>
               <Contact lead={lead} />
               <StatusSelect lead={lead} onChange={setLeadStatus} saving={savingId === lead.id} />
@@ -423,9 +426,11 @@ export default function LeadsPanel({
           }}>
           <SheetHeader className="p-0 pr-8">
             <SheetTitle>{selected?.name || "Lead details"}</SheetTitle>
-            <SheetDescription title={fullDate(selectedCreatedAt)}>
-              {selectedCreatedAt ? `Created ${shortDate(selectedCreatedAt)}` : "Contact and appointment request"}
-            </SheetDescription>
+            <Tooltip content={fullDate(selectedCreatedAt)}>
+              <SheetDescription tabIndex={selectedCreatedAt ? 0 : undefined}>
+                {selectedCreatedAt ? `Created ${shortDate(selectedCreatedAt)}` : "Contact and appointment request"}
+              </SheetDescription>
+            </Tooltip>
           </SheetHeader>
           {(detailLoading || detailError) && (
             <PanelLoading inline className="min-h-72" onRetry={detailError ? onDetailRetry : undefined} />

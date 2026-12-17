@@ -50,6 +50,7 @@ function bootstrap() {
           open: () => mounted.open(),
           close: () => mounted.close(),
           resetChat: () => mounted.resetChat(),
+          setPreviewDevice: (device) => mounted.setPreviewDevice(device),
           destroy() {
             mounted.destroy();
             if (instances.get(key) === pending) instances.delete(key);

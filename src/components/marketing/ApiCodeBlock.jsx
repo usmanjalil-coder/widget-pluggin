@@ -2,6 +2,7 @@
 
 import { Check, CircleAlert, Copy } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Tooltip } from "@/components/ui/tooltip";
 import { useCopyToClipboard } from "@/hooks/useCopyToClipboard";
 
 export function CodeCopyButton({ code, label }) {
@@ -10,17 +11,18 @@ export function CodeCopyButton({ code, label }) {
   const Icon = copied ? Check : failed ? CircleAlert : Copy;
 
   return (
-    <Button
-      type="button"
-      size="sm"
-      variant="secondary"
-      aria-label={`${status} · ${label}`}
-      title={failed ? "Copy failed. Select the code block instead." : status}
-      onClick={() => void copy(code)}
-    >
-      <Icon className="size-4" aria-hidden="true" />
-      <span aria-live="polite">{status}</span>
-    </Button>
+    <Tooltip content={failed ? "Copy failed. Select the code block instead." : status}>
+      <Button
+        type="button"
+        size="sm"
+        variant="secondary"
+        aria-label={`${status} · ${label}`}
+        onClick={() => void copy(code)}
+      >
+        <Icon className="size-4" aria-hidden="true" />
+        <span aria-live="polite">{status}</span>
+      </Button>
+    </Tooltip>
   );
 }
 

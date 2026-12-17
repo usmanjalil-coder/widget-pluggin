@@ -1,44 +1,68 @@
 "use client";
 
-import * as React from "react";
+import { Slot, Tooltip as TooltipPrimitive } from "radix-ui";
 import { cn } from "@/lib/utils";
-import { Tooltip as TooltipPrimitive } from "radix-ui";
 
-function TooltipProvider({ delayDuration = 0, ...props }) {
+export function TooltipProvider({ children }) {
   return (
-    <TooltipPrimitive.Provider
-      data-slot="tooltip-provider"
-      delayDuration={delayDuration}
-      {...props}
-    />
+    <TooltipPrimitive.Provider delayDuration={200} skipDelayDuration={0} disableHoverableContent>
+      {children}
+    </TooltipPrimitive.Provider>
   );
 }
 
-function Tooltip({ ...props }) {
-  return <TooltipPrimitive.Root data-slot="tooltip" {...props} />;
+function TooltipAnchor(props) {
+  const triggerProps = { ...props };
+  // Tabs, menus and popovers use their own data-state for styling.
+  delete triggerProps["data-state"];
+  return <Slot.Root {...triggerProps} />;
 }
 
-function TooltipTrigger({ ...props }) {
-  return <TooltipPrimitive.Trigger data-slot="tooltip-trigger" {...props} />;
-}
+export function Tooltip({
+  content,
+  children,
+  side = "top",
+  disabled,
+  label,
+  labelledBy,
+  describedBy,
+  triggerClassName,
+}) {
+  if (content == null || content === "") return children;
 
-function TooltipContent({ className, sideOffset = 0, children, ...props }) {
+  const trigger = disabled ? (
+    <span
+      role="group"
+      tabIndex={0}
+      aria-disabled="true"
+      aria-label={label}
+      aria-labelledby={labelledBy}
+      {...(describedBy ? { "aria-describedby": describedBy } : {})}
+      className={cn(
+        "inline-flex min-w-0 shrink-0 cursor-not-allowed rounded-md focus-visible:outline-2 focus-visible:outline-ring [&>*]:pointer-events-none",
+        triggerClassName,
+      )}
+    >
+      {children}
+    </span>
+  ) : children;
+
   return (
-    <TooltipPrimitive.Portal>
-      <TooltipPrimitive.Content
-        data-slot="tooltip-content"
-        sideOffset={sideOffset}
-        className={cn(
-          "z-50 w-fit origin-(--radix-tooltip-content-transform-origin) animate-in rounded-lg bg-foreground px-3 py-1.5 text-xs text-balance text-background fade-in-0 zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95",
-          className,
-        )}
-        {...props}
-      >
-        {children}
-        <TooltipPrimitive.Arrow className="z-50 size-2.5 translate-y-[calc(-50%_-_2px)] rotate-45 rounded-[2px] bg-foreground fill-foreground" />
-      </TooltipPrimitive.Content>
-    </TooltipPrimitive.Portal>
+    <TooltipPrimitive.Root>
+      <TooltipPrimitive.Trigger asChild>
+        <TooltipAnchor>{trigger}</TooltipAnchor>
+      </TooltipPrimitive.Trigger>
+      <TooltipPrimitive.Portal>
+        <TooltipPrimitive.Content
+          data-slot="tooltip-content"
+          side={side}
+          sideOffset={8}
+          collisionPadding={12}
+          className="pointer-events-none z-[60] w-fit max-w-[min(260px,var(--radix-tooltip-content-available-width))] wrap-anywhere rounded-lg border border-border bg-popover px-3 py-2 text-left text-[13px] leading-[18px] text-popover-foreground shadow-md"
+        >
+          {content}
+        </TooltipPrimitive.Content>
+      </TooltipPrimitive.Portal>
+    </TooltipPrimitive.Root>
   );
 }
-
-export { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider };

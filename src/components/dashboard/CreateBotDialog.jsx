@@ -17,20 +17,40 @@ import CharLimitInput from "@/components/shared/CharLimitInput";
 import BotPurposeField from "@/components/shared/BotPurposeField";
 import { TEXT_LIMITS } from "@/lib/limits";
 import { createBot } from "@/lib/api/bots.api";
-import { getErrorMessage, getFieldErrors } from "@/lib/api-errors";
+import { getErrorMessage, getFieldErrors, isPlanLimitError } from "@/lib/api-errors";
+import usePlanLimits from "./usePlanLimits";
+import { PlanUpgradeHint } from "./PlanGate";
 
 export default function CreateBotDialog({ createDialogOpen, setCreateDialogOpen, onCreated }) {
   const router = useRouter();
   const [newBotName, setNewBotName] = useState("");
   const [purpose, setPurpose] = useState("support");
+  const [nameError, setNameError] = useState("");
   const [createError, setCreateError] = useState("");
+  const [limitError, setLimitError] = useState("");
   const [creatingBot, setCreatingBot] = useState(false);
+  const { canCreateBot, botCreationMessage, refresh } = usePlanLimits();
+  const blocked = !canCreateBot || Boolean(limitError);
+  const limitMessage = limitError || botCreationMessage;
+
+  function handleOpenChange(open) {
+    if (creatingBot) return;
+    setCreateDialogOpen(open);
+    if (!open) {
+      setNameError("");
+      setCreateError("");
+      setLimitError("");
+    }
+  }
+
   const handleBotCreate = async (event) => {
     event.preventDefault();
+    if (creatingBot || blocked) return;
     if (!newBotName.trim()) {
-      setCreateError("Enter a bot name.");
+      setNameError("Enter a bot name.");
       return;
     }
+    setNameError("");
     setCreateError("");
     setCreatingBot(true);
 
@@ -43,22 +63,21 @@ export default function CreateBotDialog({ createDialogOpen, setCreateDialogOpen,
       notify.success("Bot created.");
       router.push(`/dashboard/bots/${encodeURIComponent(created.public_id ?? created.id)}?tab=knowledge`);
     } catch (error) {
-      const fields = getFieldErrors(error);
-      setCreateError(fields.name || getErrorMessage(error, "Could not create a bot right now."));
+      if (isPlanLimitError(error)) {
+        setLimitError(getErrorMessage(error, "Your plan’s bot limit has been reached."));
+        void refresh();
+      } else {
+        const fields = getFieldErrors(error);
+        if (fields.name) setNameError(fields.name);
+        else setCreateError(getErrorMessage(error, "Could not create a bot right now."));
+      }
     } finally {
       setCreatingBot(false);
     }
   };
 
   return (
-    <Dialog
-      open={createDialogOpen}
-      onOpenChange={(open) => {
-        if (creatingBot) return;
-        setCreateDialogOpen(open);
-        if (!open) setCreateError("");
-      }}
-    >
+    <Dialog open={createDialogOpen} onOpenChange={handleOpenChange}>
       <DialogContent className={`${styles.surface} ${styles.overviewScale}`}>
         <DialogHeader>
           <DialogTitle>Create bot</DialogTitle>
@@ -66,37 +85,43 @@ export default function CreateBotDialog({ createDialogOpen, setCreateDialogOpen,
             Give your chatbot a name. You can customize it after creating it.
           </DialogDescription>
         </DialogHeader>
-        <form onSubmit={handleBotCreate} className="space-y-4">
+        <form onSubmit={handleBotCreate} className="space-y-3">
           <CharLimitInput
             id="new-bot-name"
             label="Bot name"
+            required
+            reserveCounterSpace={false}
             maxLength={TEXT_LIMITS.botName}
             value={newBotName}
             onChange={(event) => {
               setNewBotName(event.target.value);
-              if (createError) setCreateError("");
+              if (nameError) setNameError("");
             }}
             placeholder="e.g. Customer support"
-            error={createError}
+            error={nameError}
             autoFocus
             disabled={creatingBot}
           />
           <BotPurposeField value={purpose} onChange={setPurpose} disabled={creatingBot} />
-          <DialogFooter>
+          {createError && <p role="alert" className="text-xs text-destructive">{createError}</p>}
+          {limitMessage && <PlanUpgradeHint message={limitMessage} role={limitError ? "alert" : "status"} />}
+          <DialogFooter className="flex-row justify-end">
             <Button
               type="button"
               variant="secondary"
+              size="md"
               disabled={creatingBot}
-              onClick={() => setCreateDialogOpen(false)}
+              onClick={() => handleOpenChange(false)}
             >
               Cancel
             </Button>
             <Button
               size="md"
+              variant="primary"
               loadingLabel="Creating…"
               loading={creatingBot}
               type="submit"
-              disabled={creatingBot}
+              disabled={blocked}
             >
               Create bot
             </Button>

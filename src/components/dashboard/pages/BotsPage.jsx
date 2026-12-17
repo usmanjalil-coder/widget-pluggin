@@ -10,6 +10,7 @@ import BotsPanel from "../BotsPanel";
 import CreateBotDialog from "../CreateBotDialog";
 import { useDashboard } from "../dashboard-context";
 import useBotsQuery from "../useBotsQuery";
+import usePlanLimits from "../usePlanLimits";
 
 const EMPTY_BOTS = [];
 const toBotOptions = (bots) =>
@@ -27,17 +28,31 @@ export default function BotsPage() {
   } = botsResource;
   const bots = botsData ?? EMPTY_BOTS;
   const [localOpen, setLocalOpen] = useState(false);
+  const [queryCanOpen, setQueryCanOpen] = useState(null);
   const [botToDelete, setBotToDelete] = useState(null);
   const [deletingBot, setDeletingBot] = useState(false);
   const searchParams = useSearchParams();
   const router = useRouter();
   const fromQuery = searchParams.get("create") === "1";
+  const { canCreateBot, loading: limitsLoading } = usePlanLimits();
+
+  // Decide once per URL request so a later usage refresh cannot open or close the dialog.
+  if (!fromQuery && queryCanOpen !== null) {
+    setQueryCanOpen(null);
+  } else if (fromQuery && queryCanOpen === null && !limitsLoading) {
+    setQueryCanOpen(canCreateBot);
+  }
+
   const setCreateDialogOpen = useCallback(
     (open) => {
+      if (open && !canCreateBot) return;
       setLocalOpen(open);
-      if (!open && fromQuery) router.replace("/dashboard/bots");
+      if (!open && fromQuery) {
+        setQueryCanOpen(false);
+        router.replace("/dashboard/bots");
+      }
     },
-    [fromQuery, router],
+    [canCreateBot, fromQuery, router],
   );
   const onCreated = useCallback(
     (created) => {
@@ -111,7 +126,7 @@ export default function BotsPage() {
         }}
       />
       <CreateBotDialog
-        createDialogOpen={localOpen || fromQuery}
+        createDialogOpen={localOpen || (fromQuery && queryCanOpen === true)}
         setCreateDialogOpen={setCreateDialogOpen}
         onCreated={onCreated}
       />

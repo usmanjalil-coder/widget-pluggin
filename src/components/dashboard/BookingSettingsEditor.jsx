@@ -10,6 +10,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Tooltip } from "@/components/ui/tooltip";
 
 const FIELD_TYPES = ["text", "phone", "email", "date"];
 const DAYS = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"];
@@ -338,16 +339,17 @@ export default function BookingSettingsEditor({ settings, updateDraftField, capt
                 <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_140px]">
                   <div className="space-y-2">
                     <Label htmlFor={`booking-label-${field.id}`}>Field label</Label>
-                    <Input
-                      id={`booking-label-${field.id}`}
-                      value={field.label}
-                      required
-                      maxLength={80}
-                      aria-invalid={Boolean(errors["settings.bookingFields." + index + ".label"])}
-                      pattern=".*\S.*"
-                      title="Enter a field label."
-                      onChange={(event) => updateField(index, { label: event.target.value })}
-                    />
+                    <Tooltip content="Enter a field label.">
+                      <Input
+                        id={`booking-label-${field.id}`}
+                        value={field.label}
+                        required
+                        maxLength={80}
+                        aria-invalid={Boolean(errors["settings.bookingFields." + index + ".label"])}
+                        pattern=".*\S.*"
+                        onChange={(event) => updateField(index, { label: event.target.value })}
+                      />
+                    </Tooltip>
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor={`booking-type-${field.id}`}>Type</Label>

@@ -15,7 +15,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { Tooltip } from "@/components/ui/tooltip";
 import BotAvatar from "./BotAvatar";
 
 function relativeTime(value) {
@@ -100,8 +100,9 @@ function BotCard({ bot, current, onSwitch, onDelete, onToggleStatus }) {
     >
       <Link
         href={href}
-        className="absolute inset-0 z-0 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-ring"
-        aria-label={`Open ${bot.name} Knowledge Base`}
+        className="absolute inset-0 z-0 rounded-xl"
+        tabIndex={-1}
+        aria-hidden="true"
       />
       <div className="relative z-10 flex min-w-0 items-center gap-3 p-5 pb-4 pointer-events-none">
         <BotAvatar
@@ -109,16 +110,27 @@ function BotCard({ bot, current, onSwitch, onDelete, onToggleStatus }) {
           className={HEX_COLOR.test(bot.theme?.primaryColor) ? "size-9 rounded-md" : "size-9 rounded-md text-primary-foreground!"}
         />
         <div className="min-w-0 flex-1">
-          <h2 className="truncate text-[15px] font-semibold text-foreground" title={bot.name}>
-            {bot.name}
+          <h2 className="text-[15px] font-semibold text-foreground">
+            <Tooltip content={bot.name}>
+              <Link
+                href={href}
+                className="pointer-events-auto block truncate rounded-sm focus-visible:outline-2 focus-visible:outline-ring"
+                aria-label={`Open ${bot.name} Knowledge Base`}
+              >
+                {bot.name}
+              </Link>
+            </Tooltip>
           </h2>
           <div className="flex min-w-0 items-center gap-1">
-            <span
-              className="min-w-0 truncate tabular-nums text-[11px] text-muted-foreground"
-              title={botId}
-            >
-              {botId}
-            </span>
+            <Tooltip content={String(botId)}>
+              <Link
+                href={href}
+                tabIndex={-1}
+                className="pointer-events-auto min-w-0 truncate tabular-nums text-[11px] text-muted-foreground"
+              >
+                {botId}
+              </Link>
+            </Tooltip>
             <Button
               type="button"
               size="icon-sm"
@@ -186,23 +198,17 @@ function BotCard({ bot, current, onSwitch, onDelete, onToggleStatus }) {
               </span>
             )}
           </span>
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button
-                size="icon-sm"
-                variant="ghost"
-                type="button"
-                className="ml-auto"
-                aria-label="What happens when a bot is paused?"
-                onClick={(event) => event.stopPropagation()}
-              >
-                <Info className="size-3.5" />
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent className="max-w-64" sideOffset={6}>
-              A paused bot cannot start or continue visitor conversations. Resume it whenever you
-              are ready.
-            </TooltipContent>
+          <Tooltip content="A paused bot cannot start or continue visitor conversations. Resume it whenever you are ready.">
+            <Button
+              size="icon-sm"
+              variant="ghost"
+              type="button"
+              className="ml-auto"
+              aria-label="What happens when a bot is paused?"
+              onClick={(event) => event.stopPropagation()}
+            >
+              <Info className="size-3.5" />
+            </Button>
           </Tooltip>
         </div>
         {!current && (

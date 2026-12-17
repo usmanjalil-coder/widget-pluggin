@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { ThemeProvider as NextThemeProvider, useTheme } from "next-themes";
 import { siteBrowserColors } from "@/config/theme";
+import { TooltipProvider } from "@/components/ui/tooltip";
 
 function BrowserThemeColor() {
   const { resolvedTheme } = useTheme();
@@ -28,7 +29,7 @@ export default function ThemeProvider({ children }) {
   return (
     <NextThemeProvider attribute="class" defaultTheme="system" enableSystem>
       <BrowserThemeColor />
-      {children}
+      <TooltipProvider>{children}</TooltipProvider>
     </NextThemeProvider>
   );
 }

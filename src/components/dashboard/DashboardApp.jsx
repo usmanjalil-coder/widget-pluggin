@@ -11,6 +11,7 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/co
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import styles from "./PanelStyles.module.css";
 import DashboardSidebar from "./DashboardSidebar";
+import { CREATE_BOT_PATH } from "./CreateBotButton";
 import { DashboardContext } from "./dashboard-context";
 import { botTabs, dashboardPages } from "./dashboard-navigation";
 import useBotsQuery from "./useBotsQuery";
@@ -119,7 +120,7 @@ export default function DashboardApp({ children }) {
   );
   const openCreateFromSwitcher = useCallback(() => {
     if (navigationGuard.current && !navigationGuard.current()) return;
-    router.push("/dashboard/bots?create=1");
+    router.push(CREATE_BOT_PATH);
     setMobileNavOpen(false);
   }, [router]);
   const viewAllBots = useCallback(() => {

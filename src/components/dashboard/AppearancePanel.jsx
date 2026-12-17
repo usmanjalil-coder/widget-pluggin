@@ -6,12 +6,13 @@ import { ArrowDown, ArrowUpRight, ArrowUp, Check, ChevronDown, Eye, Plus } from 
 import { Button, Card, Input, Label, Select, Switch } from "@/components/ui";
 import { RequiredIndicator } from "@/components/ui/label";
 import { SheetTrigger } from "@/components/ui/sheet";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { Tooltip } from "@/components/ui/tooltip";
 import CharLimitInput from "@/components/shared/CharLimitInput";
 import PanelLoading from "@/components/shared/PanelLoading";
 import AppearancePreview from "./AppearancePreview";
 import LogoPicker from "./LogoPicker";
 import BotSaveBar from "./BotSaveBar";
+import { PlanUpgradeHint } from "./PlanGate";
 import { HEX_COLOR, TEXT_LIMITS } from "@/lib/limits";
 import { DEFAULT_CONFIG } from "../../../widget/src/config.js";
 import { onPrimary } from "../../../widget/src/theme.js";
@@ -53,32 +54,27 @@ function Colors({ theme, errors, update }) {
 
   return (
     <Card title="Colors" subtitle="Review text contrast before saving.">
-      <TooltipProvider>
-        <div className="flex flex-wrap gap-2" role="group" aria-label="Preset colors">
-          {choices.map(([name, value]) => {
-            const selected = valid && color === value;
-            return (
-              <Tooltip key={value}>
-                <TooltipTrigger asChild>
-                  <Button
-                    size="icon-sm"
-                    variant="ghost"
-                    type="button"
-                    aria-label={name + " " + value}
-                    aria-pressed={selected}
-                    onClick={() => update("theme", "primaryColor", value)}
-                    className="aria-pressed:ring-2 aria-pressed:ring-primary aria-pressed:ring-offset-2 ring-offset-card"
-                    style={{ backgroundColor: value, color: onPrimary(value) }}
-                  >
-                    {selected && <Check className="size-4" aria-hidden="true" />}
-                  </Button>
-                </TooltipTrigger>
-                <TooltipContent>{name} · {value}</TooltipContent>
-              </Tooltip>
-            );
-          })}
-        </div>
-      </TooltipProvider>
+      <div className="flex flex-wrap gap-2" role="group" aria-label="Preset colors">
+        {choices.map(([name, value]) => {
+          const selected = valid && color === value;
+          return (
+            <Tooltip key={value} content={name + " · " + value}>
+              <Button
+                size="icon-sm"
+                variant="ghost"
+                type="button"
+                aria-label={name + " " + value}
+                aria-pressed={selected}
+                onClick={() => update("theme", "primaryColor", value)}
+                className="aria-pressed:ring-2 aria-pressed:ring-primary aria-pressed:ring-offset-2 ring-offset-card"
+                style={{ backgroundColor: value, color: onPrimary(value) }}
+              >
+                {selected && <Check className="size-4" aria-hidden="true" />}
+              </Button>
+            </Tooltip>
+          );
+        })}
+      </div>
       <div className="mt-3 grid gap-4 sm:grid-cols-[minmax(0,1.6fr)_minmax(9rem,1fr)]">
         <div className="space-y-1.5">
           <Label htmlFor="primary-color">Primary color<RequiredIndicator /></Label>
@@ -102,8 +98,8 @@ function Colors({ theme, errors, update }) {
         </div>
         <div className="space-y-1.5">
           <span id="theme-mode" className="block text-sm font-medium leading-[18px]">Light / dark mode</span>
-          <div role="group" aria-labelledby="theme-mode" className="grid grid-cols-2 rounded-lg bg-muted ring-1 ring-inset ring-border">
-            {["light", "dark"].map((mode) => (
+          <div role="group" aria-labelledby="theme-mode" className="grid grid-cols-3 rounded-lg bg-muted ring-1 ring-inset ring-border">
+            {["light", "dark", "auto"].map((mode) => (
               <Button
                 variant="ghost"
                 type="button"
@@ -244,9 +240,12 @@ export default function AppearancePanel({
   saveAppearance,
   logoFile,
   setLogoFile,
+  canRemoveBranding,
+  brandingHint,
   appearanceErrors = {},
 }) {
   const errorSummaryRef = useRef(null);
+  const brandingLocked = !canRemoveBranding;
 
   const starterQuestions = draft?.texts?.starterQuestions ?? [];
   const [starterIds, setStarterIds] = useState(() =>
@@ -336,6 +335,16 @@ export default function AppearancePanel({
     );
   }
 
+  const badgeSwitch = (
+    <Switch
+      id="show-badge"
+      checked={brandingLocked || Boolean(draft.branding?.showBadge)}
+      disabled={brandingLocked}
+      aria-describedby={brandingLocked ? "show-badge-plan-hint" : "show-badge-description"}
+      onChange={brandingLocked ? undefined : (value) => updateDraftField("branding", "showBadge", value)}
+    />
+  );
+
   return (
     <div className={styles.layout}>
       <fieldset disabled={savingAppearance} className="min-w-0 space-y-4">
@@ -366,17 +375,27 @@ export default function AppearancePanel({
           </div>
           <div className="my-4 flex items-center justify-between gap-3 rounded-lg border bg-muted/60 p-3">
             <div>
-              <Label htmlFor="show-badge">Show powered by badge</Label>
-              <p className="mt-1 text-xs text-muted-foreground">
+              <Label id="show-badge-label" htmlFor="show-badge">Show powered by badge</Label>
+              <p id="show-badge-description" className="mt-1 text-xs text-muted-foreground">
                 Displays “Powered by Tellvira” in the widget footer.
               </p>
+              {brandingLocked && (
+                <div className="mt-1">
+                  <PlanUpgradeHint id="show-badge-plan-hint" message={brandingHint} />
+                </div>
+              )}
               <FieldError message={appearanceErrors["branding.showBadge"]} />
             </div>
-            <Switch
-              id="show-badge"
-              checked={Boolean(draft.branding?.showBadge)}
-              onChange={(value) => updateDraftField("branding", "showBadge", value)}
-            />
+            {brandingLocked ? (
+              <Tooltip
+                content={brandingHint}
+                disabled
+                labelledBy="show-badge-label"
+                describedBy="show-badge-plan-hint"
+              >
+                {badgeSwitch}
+              </Tooltip>
+            ) : badgeSwitch}
           </div>
           <LogoPicker
             key={selectedBotId}
@@ -464,7 +483,7 @@ export default function AppearancePanel({
         {settingsLink}
       </fieldset>
 
-      <AppearancePreview botId={selectedBotId} config={draft} logoFile={logoFile}>
+      <AppearancePreview botId={selectedBotId} config={draft} forceBranding={brandingLocked} logoFile={logoFile}>
         <BotSaveBar
           dirty={dirty}
           saving={savingAppearance}

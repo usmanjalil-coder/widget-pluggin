@@ -9,6 +9,7 @@ import { MarketingPricingCards } from "./MarketingPricingCards";
 export { PricingComparison } from "./MarketingPricingCards";
 import { Check } from "lucide-react";
 import { Badge, Button } from "@/components/ui";
+import { Tooltip } from "@/components/ui/tooltip";
 import { billingDate } from "@/lib/billing-date";
 
 function DashboardPlanCard({ primary, plan, currentPlan, onSelectPlan, pending, highestPrice, loading }) {
@@ -115,20 +116,26 @@ function DashboardPlanCard({ primary, plan, currentPlan, onSelectPlan, pending, 
         </p>
       ) : (
         <div className="mt-7 space-y-2 text-center">
-          <Button
-            loadingLabel="Updating…"
-            loading={pending}
-            type="button"
-            variant={primary ? "primary" : "secondary"}
-            title={
+          <Tooltip
+            content={
               !plan.canCheckout ? "Online checkout isn’t configured for this plan yet." : undefined
             }
-            disabled={pending || !plan.canCheckout}
-            onClick={() => onSelectPlan?.(plan)}
-            className="w-full"
+            disabled={!plan.canCheckout}
+            label="Not configured"
+            triggerClassName="w-full"
           >
-            {plan.canCheckout ? action : "Not configured"}
-          </Button>
+            <Button
+              loadingLabel="Updating…"
+              loading={pending}
+              type="button"
+              variant={primary ? "primary" : "secondary"}
+              disabled={pending || !plan.canCheckout}
+              onClick={() => onSelectPlan?.(plan)}
+              className="w-full"
+            >
+              {plan.canCheckout ? action : "Not configured"}
+            </Button>
+          </Tooltip>
           {plan.key === "free" && effectiveDate && (
             <p className="text-xs text-muted-foreground">Takes effect {effectiveDate}</p>
           )}

@@ -12,6 +12,7 @@ import {
   Download,
 } from "lucide-react";
 import { Badge, Button, Card, EmptyState } from "@/components/ui";
+import { Tooltip } from "@/components/ui/tooltip";
 import {
   Dialog,
   DialogContent,
@@ -184,18 +185,25 @@ export function InvoiceRow({ invoice, pending, onDownload }) {
         </p>
         <Badge tone={statusInfo.tone}>{statusInfo.label}</Badge>
       </div>
-      {invoice.downloadUrl && <Button
-        loading={pending}
-        type="button"
-        variant="ghost"
-        size="icon-sm"
-        aria-label="Download invoice PDF"
-        title={pending ? "Opening…" : "Download invoice PDF"}
-        disabled={pending}
-        onClick={onDownload}
-      >
-        <Download className="size-4" aria-hidden="true" />
-      </Button>}
+      {invoice.downloadUrl && (
+        <Tooltip
+          content={pending ? "Opening…" : "Download invoice PDF"}
+          disabled={pending}
+          label="Download invoice PDF"
+        >
+          <Button
+            loading={pending}
+            type="button"
+            variant="ghost"
+            size="icon-sm"
+            aria-label="Download invoice PDF"
+            disabled={pending}
+            onClick={onDownload}
+          >
+            <Download className="size-4" aria-hidden="true" />
+          </Button>
+        </Tooltip>
+      )}
     </li>
   );
 }

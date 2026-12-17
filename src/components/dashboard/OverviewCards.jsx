@@ -13,7 +13,10 @@ import { Badge, Button, Card, EmptyState } from "@/components/ui";
 import MiniBarChart from "@/components/shared/MiniBarChart";
 import UsageRow from "@/components/shared/UsageRow";
 import PanelLoading from "@/components/shared/PanelLoading";
+import { CREATE_BOT_PATH, CreateBotGate } from "./CreateBotButton";
 import { age, metrics } from "./overview-data";
+
+const checklistAction = "flex min-h-11 w-full items-center gap-2 rounded-lg border px-3 text-left text-[13px] font-medium";
 
 function CardFeedback({ query, className = "flex-1" }) {
   return <PanelLoading inline className={className} onRetry={query.isError ? query.refetch : undefined} />;
@@ -75,12 +78,10 @@ export function GetStartedChecklist({ done, botPath }) {
         </p>
       </header>
       <ol className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
-        {steps.map(([label, Icon, tab], index) => (
-          <li key={tab + label}>
-            <Link
-              href={botPath(tab)}
-              className="flex min-h-11 items-center gap-2 rounded-lg border px-3 text-[13px] font-medium hover:bg-muted"
-            >
+        {steps.map(([label, Icon, tab], index) => {
+          const href = botPath(tab);
+          const content = (
+            <>
               {done[index] ? (
                 <CircleCheck className="size-4 shrink-0 text-success" aria-label="Completed" />
               ) : (
@@ -92,9 +93,25 @@ export function GetStartedChecklist({ done, botPath }) {
               {!done[index] && (
                 <ChevronRight className="ml-auto size-4 shrink-0 text-muted-foreground" />
               )}
-            </Link>
-          </li>
-        ))}
+            </>
+          );
+          const link = (
+            <Link href={href} className={`${checklistAction} hover:bg-muted`}>{content}</Link>
+          );
+          return (
+            <li key={tab + label}>
+              {href === CREATE_BOT_PATH ? (
+                <CreateBotGate>
+                  {(canCreateBot) => canCreateBot ? link : (
+                    <button type="button" disabled className={`${checklistAction} bg-muted text-muted-foreground`}>
+                      {content}
+                    </button>
+                  )}
+                </CreateBotGate>
+              ) : link}
+            </li>
+          );
+        })}
       </ol>
     </Card>
   );

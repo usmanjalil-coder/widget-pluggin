@@ -14,6 +14,7 @@ export default function CharLimitInput({
   rows,
   className,
   error,
+  reserveCounterSpace = true,
   ...props
 }) {
   const count = value.length;
@@ -42,9 +43,11 @@ export default function CharLimitInput({
         aria-describedby={error ? `${id}-error` : undefined}
         {...props}
       />
-      <div className="min-h-4 text-right text-xs tabular-nums">
-        {ratio >= 80 && <span className={tone}>{count}/{maxLength}</span>}
-      </div>
+      {(reserveCounterSpace || ratio >= 80) && (
+        <div className="min-h-4 text-right text-xs tabular-nums">
+          {ratio >= 80 && <span className={tone}>{count}/{maxLength}</span>}
+        </div>
+      )}
       {error && (
         <p id={`${id}-error`} className="text-xs text-destructive">
           {error}

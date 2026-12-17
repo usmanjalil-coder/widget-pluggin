@@ -1,6 +1,6 @@
 import { AUTH_TOKEN_KEY, removeAuthToken } from "@/lib/auth-storage";
 import { loginUrl } from "@/lib/auth-redirect";
-import { getErrorMessage, getFieldErrors } from "@/lib/api-errors";
+import { getErrorMessage, getFieldErrors, isPlanLimitError } from "@/lib/api-errors";
 import { toast } from "sonner";
 
 const base = (process.env.NEXT_PUBLIC_API_BASE_URL || "").replace(/\/$/, "");
@@ -121,7 +121,12 @@ export default async function callApi({
       window.location.replace(loginUrl(window.location.pathname + window.location.search));
     }
     if (loadingToast) toast.dismiss(loadingToast);
-    if (toastr && isBrowser && !redirectingToLogin) {
+    if (isBrowser && isPlanLimitError(error)) {
+      toast.error(getErrorMessage(error), {
+        id: "plan-limit",
+        action: { label: "Upgrade", onClick: () => window.location.assign("/dashboard/billing") },
+      });
+    } else if (toastr && isBrowser && !redirectingToLogin) {
       toast.error(getErrorMessage(error));
     }
     throw error;

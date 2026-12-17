@@ -14,6 +14,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { Tooltip } from "@/components/ui/tooltip";
 import { renderChatMessage } from "@/lib/render-chat-message";
 
 const relativeTime = (value, now) => {
@@ -75,28 +76,35 @@ function Transcript({
     <div className="flex h-full min-h-0 flex-col overflow-y-auto">
       <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b p-4">
         <div className="min-w-0 flex-[1_1_13rem]">
-          <h2 className="min-w-24 flex-1 truncate text-[15px] font-semibold text-foreground" title={conversationTitle(conversation)}>
-            {conversationTitle(conversation)}
-          </h2>
-          <p className="mt-1 text-xs text-muted-foreground" title={fullDateTime(conversation.createdAt)}>
-            Started {shortDateTime(conversation.createdAt)} ·{" "}
-            {conversation.messageUsage?.used ?? conversation.transcript?.length ?? 0} messages
-            {conversation.messageUsage?.reached && (
-              <span className="ml-2 font-medium text-destructive">· Message limit reached</span>
-            )}
-          </p>
+          <Tooltip content={conversationTitle(conversation)}>
+            <h2 tabIndex={0} className="min-w-24 flex-1 truncate text-[15px] font-semibold text-foreground">
+              {conversationTitle(conversation)}
+            </h2>
+          </Tooltip>
+          <Tooltip content={fullDateTime(conversation.createdAt)}>
+            <p tabIndex={0} className="mt-1 text-xs text-muted-foreground">
+              Started {shortDateTime(conversation.createdAt)} ·{" "}
+              {conversation.messageUsage?.used ?? conversation.transcript?.length ?? 0} messages
+              {conversation.messageUsage?.reached && (
+                <span className="ml-2 font-medium text-destructive">· Message limit reached</span>
+              )}
+            </p>
+          </Tooltip>
           <div className="mt-1 flex items-center gap-1 text-xs text-muted-foreground">
-            <span className="truncate" title={conversation.id}>ID: {conversation.id}</span>
-            <Button
-              size="icon-sm"
-              variant="ghost"
-              type="button"
-              title="Copy conversation ID"
-              aria-label="Copy conversation ID"
-              onClick={() => navigator.clipboard?.writeText(conversation.id).catch(() => {})}
-            >
-              <Copy className="size-4" />
-            </Button>
+            <Tooltip content={String(conversation.id)}>
+              <span tabIndex={0} className="truncate">ID: {conversation.id}</span>
+            </Tooltip>
+            <Tooltip content="Copy conversation ID">
+              <Button
+                size="icon-sm"
+                variant="ghost"
+                type="button"
+                aria-label="Copy conversation ID"
+                onClick={() => navigator.clipboard?.writeText(conversation.id).catch(() => {})}
+              >
+                <Copy className="size-4" />
+              </Button>
+            </Tooltip>
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -287,19 +295,21 @@ export default function ConversationsPanel({
                 className={`relative shrink-0 border-b px-3 py-2 hover:bg-muted ${selectedId === item.id ? "bg-accent shadow-[inset_3px_0_0_var(--primary)]" : ""}`}
               >
                 <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
-                  <Button
-                    variant="ghost"
-                    type="button"
-                    className="justify-start px-0! after:absolute after:inset-0"
-                    onClick={() => {
-                      onSelect(item.id);
-                      if (window.matchMedia("(max-width: 767px)").matches) setMobileOpen(true);
-                    }}
-                  >
-                    <span className="truncate text-sm font-semibold text-foreground">
-                      {conversationTitle(item.id === conversation?.id ? conversation : item)}
-                    </span>
-                  </Button>
+                  <Tooltip content={item.hasLead ? "Lead captured" : undefined}>
+                    <Button
+                      variant="ghost"
+                      type="button"
+                      className="justify-start px-0! after:absolute after:inset-0"
+                      onClick={() => {
+                        onSelect(item.id);
+                        if (window.matchMedia("(max-width: 767px)").matches) setMobileOpen(true);
+                      }}
+                    >
+                      <span className="truncate text-sm font-semibold text-foreground">
+                        {conversationTitle(item.id === conversation?.id ? conversation : item)}
+                      </span>
+                    </Button>
+                  </Tooltip>
                   <span className="shrink-0 text-xs text-muted-foreground">
                     {relativeTime(item.createdAt, now)}
                   </span>
@@ -310,9 +320,9 @@ export default function ConversationsPanel({
                     {statusLabel[item.status] || "Open"}
                   </Badge>
                   {item.hasLead && (
-                    <span title="Lead captured"><Badge tone="info" className="gap-1">
+                    <Badge tone="info" className="gap-1">
                       <ContactRound className="size-3" aria-hidden="true" /> Lead
-                    </Badge></span>
+                    </Badge>
                   )}
                   <span className={`ml-auto text-xs ${item.messageUsage?.reached ? "font-medium text-destructive" : "text-muted-foreground"}`}>
                     {item.messageUsage?.reached

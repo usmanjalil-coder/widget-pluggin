@@ -1,7 +1,7 @@
 # Project handoff: Embeddable AI chatbot SaaS (admin dashboard + widget)
 
 ## How to reply
-- I'm a full-stack dev (Laravel/PHP, React/Next.js, Python FastAPI, AWS, Docker, LangChain/RAG), based in Pakistan.
+- I'm a full-stack dev (Laravel/PHP, React/Next.js, Laravel, Next.js, MariaDB, AWS), based in Pakistan.
 - Reply in Roman Urdu mixed with English, concise. Give ready-to-paste code/prompts. Plain JavaScript (.js/.jsx), NOT TypeScript.
 - I build with OpenAI Codex using AGENTS.md (the Next.js block between BEGIN/END markers is auto-generated, never edit it).
 - When I ask for a "document", give it inside a fenced markdown code block (plain-text copy loses formatting).
@@ -10,13 +10,13 @@
 - Embeddable AI chatbot for any business (script tag now, WordPress plugin later), fully configured from a dashboard with live preview.
 - First outreach niche: US dental practices (12 verified owner leads). Parallel idea: website + chatbot bundle.
 - Goal: ~$250/month first (5-6 customers at $39-79/month). Expected initial scale: 10-30 bots.
-- Pricing draft: Free ($0, 50 convs, 1 bot, badge) / Starter ($29, 500 convs) / Pro ($79, 2000 convs, 3 bots, no badge).
-- Brand name still undecided (placeholder in lib/brand.js). Payments: Stripe not available for Pakistan (verify) -> Lemon Squeezy/Paddle.
+- Plan limits and billing features are managed in the admin database; refer to the pricing page for current offerings.
+- Billing is integrated with Creem.
 
 ## Final stack (decided: Laravel-only backend, NO FastAPI for now)
 - Widget: vanilla JS + Shadow DOM, esbuild -> widget.js (already built).
 - Frontend: Next.js (plain JS) + Tailwind + shadcn/ui + lucide + Recharts + sonner, Inter font. Marketing = SSR/SSG for SEO, dashboard = client-side.
-- Backend: Laravel does everything: auth (Sanctum cookie), onboarding, tenants, bots CRUD, bot config, plans/billing webhooks, dashboard APIs, emails, queues, migrations, AND the AI side (embeddings, RAG retrieval, LLM calls, SSE chat streaming, tool calling, usage counting, ingestion jobs).
+- Backend: Laravel does everything: auth (Sanctum bearer tokens), onboarding, user-owned bots CRUD, bot config, plans/billing webhooks, dashboard APIs, emails, queues, migrations, AND the AI side (embeddings, RAG retrieval, LLM calls, SSE chat streaming, tool calling, usage counting, ingestion jobs).
 - Database: ONE MariaDB 11.8 LTS (built-in VECTOR type, VECTOR INDEX, VEC_DISTANCE_COSINE). Plain MySQL Community has no usable vector search, so not used.
 - Infra: one VPS, Docker Compose (caddy, next, laravel php-fpm/octane, mariadb, queue worker, scheduler), Cloudflare/CDN for widget.js, Sentry, daily mariadb-dump to R2/S3.
 - Domains: domain.com (marketing), app. (dashboard), api. (Laravel: API + public chat/config/leads), cdn./widget.js.
@@ -36,8 +36,8 @@
 5. Public endpoints: CORS per bot allowed_domains + Origin check, rate limit per IP + bot + conversation, message size limit, hard monthly cap.
 
 ## Tenancy
-- Separate `tenants` table (do NOT use tenant_id = user_id). Signup auto-creates user -> tenant -> tenant_user(owner) -> default bot + free plan. UI never shows the word "tenant".
-- Schema: users, tenants, tenant_user, plans, subscriptions, bots (tenant_id, allowed_domains JSON, public_id), bot_configs (JSON config + version), documents, conversations, messages, leads, usage_counters (unique bot_id+period), chunks.
+- Records belong directly to users via `user_id`; there are no tenants.
+- Schema: users, plans, subscriptions, bots (user_id, allowed_domains JSON, public_id), bot_configs (JSON config + version), documents, conversations, messages, leads, usage_counters (unique bot_id+period), chunks.
 
 ## chunks table (MariaDB)
 ```sql
@@ -73,7 +73,7 @@ Design system: neutral zinc + indigo accent (#4f46e5), CSS variable tokens in gl
 
 ## Build order
 1. Finish frontend redesign on mock API.
-2. Laravel + MariaDB: schema, auth, tenants, bots CRUD, config, plans (exact mock contract shapes).
+2. Laravel + MariaDB: schema, auth, user-owned bots CRUD, config, plans (exact mock contract shapes).
 3. Laravel chat: config/leads/chat endpoints (no RAG first), SSE, usage limits.
 4. Ingestion + RAG (queue jobs, Chunker/Embedder/Retriever).
 5. Tools + emails.

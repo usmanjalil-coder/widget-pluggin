@@ -75,7 +75,7 @@ export const apiDocs = {
   title: "Chat API Reference",
   subtitle:
     "Stream AI chatbot responses directly from your backend using Server-Sent Events (SSE).",
-  planNote: "API access is available on Starter and Pro.",
+  planNote: "API access depends on your plan. Review current features on the pricing page.",
   endpoint: {
     method: "POST",
     path: "/api/v1/public/chat",
@@ -103,7 +103,7 @@ export const apiDocs = {
   beforeYouStart: [
     {
       label: "Create an API key",
-      text: "Go to Account Settings > API keys to generate a secret key. API access is available on Starter and Pro plans.",
+      text: "Go to Account Settings > API keys to generate a secret key. API access depends on your plan; see pricing for current availability.",
       href: "/dashboard/account#api-keys",
       linkLabel: "Open API keys",
     },
@@ -116,7 +116,7 @@ export const apiDocs = {
   ],
   authentication: [
     "Authenticate every request with a secret API key in the Authorization header using the Bearer scheme.",
-    "API keys use the format tv_live_ followed by 40 random characters (48 characters total). The full key is shown once at creation time in Account Settings > API keys. Up to 5 active keys are allowed per account.",
+    "API keys use the format tv_live_ followed by 40 random characters (48 characters total). The full key is shown once at creation time in Account Settings > API keys. The API currently allows up to 5 active keys per account; this cap is fixed in the API-key service and separate from plan entitlements.",
   ],
   headers: [
     {
@@ -153,7 +153,7 @@ export const apiDocs = {
       type: "string",
       required: "Yes",
       description:
-        "Visitor message text (trimmed, 1 to 500 characters by default).",
+        "Visitor message text, trimmed and subject to the configured message-size limit.",
     },
     {
       name: "conversation_id",
@@ -180,7 +180,7 @@ export const apiDocs = {
       event: "usage",
       payload: "used: number, limit: number, reached: boolean",
       whenSent:
-        "Sent after the turn is saved; reports turns used vs the per-conversation turn limit (default 15 turns / 30 messages).",
+        "Sent after the turn is saved; reports turns used vs the configured per-conversation turn limit.",
     },
     {
       event: "lead_form",
@@ -229,7 +229,7 @@ export const apiDocs = {
     {
       status: "403",
       code: "—",
-      meaning: "Monthly plan quota for conversations, AI messages, or AI tokens is reached.",
+      meaning: "A monthly plan quota is reached; the response includes code plan_limit_reached and affected limit details.",
       action: "Wait for the next billing cycle or upgrade your plan.",
     },
     {
@@ -247,7 +247,7 @@ export const apiDocs = {
     {
       status: "409",
       code: "—",
-      meaning: "Conversation reached the maximum message limit (30 messages by default).",
+      meaning: "Conversation reached the configured message limit.",
       action: "Start a new conversation by omitting conversation_id.",
     },
     {
@@ -277,13 +277,23 @@ export const apiDocs = {
   ],
   rateLimits: [
     {
+      scope: "Widget config requests",
+      limit: "Environment-configured per IP (AI_RATE_LIMIT_IP).",
+      notes: "The same IP limit also applies to widget chat and lead requests.",
+    },
+    {
+      scope: "Widget chat and lead submissions",
+      limit: "Environment-configured per IP and bot (AI_RATE_LIMIT_IP, AI_RATE_LIMIT_BOT).",
+      notes: "Widget chat also applies the configured per-conversation limit when a conversation ID is supplied.",
+    },
+    {
       scope: "Per API key",
-      limit: "60 requests / minute (default)",
+      limit: "Environment-configured per API key (AI_RATE_LIMIT_API_KEY).",
       notes: "Applies across all bots used with that key.",
     },
     {
       scope: "Per conversation",
-      limit: "10 requests / minute (default)",
+      limit: "Environment-configured per conversation (AI_RATE_LIMIT_CONVERSATION).",
       notes: "Applies when conversation_id is supplied.",
     },
     {
@@ -293,7 +303,7 @@ export const apiDocs = {
     },
     {
       scope: "Message & session caps",
-      limit: "500 chars / message, 30 messages / conversation, 24h inactivity expiry",
+      limit: "Configured message-size and per-conversation caps; conversations expire after the configured inactivity period",
       notes: "Each new or expired conversation counts once toward your monthly plan conversation quota.",
     },
   ],
@@ -353,3 +363,4 @@ for line in response.iter_lines(decode_unicode=True):
     "Handle HTTP 429 and 503 responses with bounded exponential backoff rather than tight retry loops.",
   ],
 };
+

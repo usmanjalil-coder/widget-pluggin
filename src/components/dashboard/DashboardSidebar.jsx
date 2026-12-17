@@ -28,7 +28,7 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import BotSwitcher from "@/components/bots/BotSwitcher";
 import Logo from "@/components/brand/Logo";
 import { SheetClose } from "@/components/ui/sheet";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { Tooltip } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import { endAuthSession } from "@/lib/api/auth.api";
 
@@ -51,18 +51,6 @@ const navItems = [
   { label: "Usage & Billing", href: "/dashboard/billing", icon: CreditCard, group: "Manage" },
   { label: "Settings", href: "/dashboard/account", icon: Settings2, group: "Manage" },
 ];
-
-function Hint({ label, children }) {
-  if (!label) return children;
-  return (
-    <Tooltip>
-      <TooltipTrigger asChild>{children}</TooltipTrigger>
-      <TooltipContent side="right" sideOffset={10}>
-        {label}
-      </TooltipContent>
-    </Tooltip>
-  );
-}
 
 function DashboardSidebar({
   collapsed = false,
@@ -111,7 +99,7 @@ function DashboardSidebar({
             />
           )}
           {onToggle ? (
-            <Hint label={toggleLabel}>
+            <Tooltip content={toggleLabel} side="right">
               <Button
                 type="button"
                 size="icon-sm"
@@ -127,7 +115,7 @@ function DashboardSidebar({
                   <PanelLeftClose className="size-4" />
                 )}
               </Button>
-            </Hint>
+            </Tooltip>
           ) : (
             <SheetClose asChild>
               <Button type="button" size="icon-sm" variant="ghost" aria-label="Close navigation">
@@ -164,7 +152,7 @@ function DashboardSidebar({
                 .map(({ icon: Icon, href, label }) => {
                   const active = label === activePage;
                   return (
-                    <Hint key={href} label={collapsed && label}>
+                    <Tooltip key={href} content={collapsed ? label : undefined} side="right">
                       <Link
                         href={href}
                         aria-current={active ? "page" : undefined}
@@ -183,7 +171,7 @@ function DashboardSidebar({
                         />
                         <span className={collapsed ? "sr-only" : "truncate"}>{label}</span>
                       </Link>
-                    </Hint>
+                    </Tooltip>
                   );
                 })}
             </div>
@@ -193,7 +181,7 @@ function DashboardSidebar({
       {/* Leave the bottom-left Next.js dev indicator clear of the account trigger. */}
       <div className="flex shrink-0 justify-center border-t p-2">
         <DropdownMenu>
-          <Hint label={collapsed && name + " · Account menu"}>
+          <Tooltip content={collapsed ? name + " · Account menu" : undefined} side="right">
             <DropdownMenuTrigger asChild>
               <Button
                 size={collapsed ? "icon-sm" : "sm"}
@@ -220,7 +208,7 @@ function DashboardSidebar({
                 )}
               </Button>
             </DropdownMenuTrigger>
-          </Hint>
+          </Tooltip>
           <DropdownMenuContent
             align="start"
             side={collapsed ? "right" : "top"}

@@ -9,6 +9,7 @@ import { Badge, Button, EmptyState } from "@/components/ui";
 import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 import DeleteBotDialog from "../DeleteBotDialog";
+import CreateBotButton, { CREATE_BOT_PATH } from "../CreateBotButton";
 import PageHeader from "@/components/shared/PageHeader";
 import { deleteBot } from "@/lib/api/bots.api";
 import { getErrorMessage } from "@/lib/api-errors";
@@ -88,9 +89,7 @@ export default function BotDetailPage({ botId, routeLoading }) {
           body="Select an existing bot from the sidebar or create a new bot to customize its widget appearance."
           action={
             <div className="flex flex-wrap justify-center gap-2">
-              <Button asChild>
-                <Link href="/dashboard/bots?create=1">Create bot</Link>
-              </Button>
+              <CreateBotButton href={CREATE_BOT_PATH}>Create bot</CreateBotButton>
               <Button asChild variant="secondary">
                 <Link href="/dashboard/bots">View all bots</Link>
               </Button>

@@ -80,7 +80,7 @@ export const widgetOverviewDoc = {
     summary: domainHelp,
     details: [
       "The widget checks the browser Origin header against your bot's Allowed domains list on every config, chat, and lead request.",
-      "List each exact hostname (for example example.com and www.example.com). Requests from unlisted origins return HTTP 403.",
+      "List each exact hostname (for example example.com and www.example.com). Requests from unlisted origins return HTTP 403. The allowed-domain count depends on your current plan; see pricing for plan details.",
     ],
   },
 };

@@ -38,6 +38,7 @@ export const updateBot = async (botId, data, logoFile = null) => {
 export const createBot = async (data) => {
   const response = await request("bot", { method: "POST", data });
   await invalidateBotsCache();
+  await getQueryClient().invalidateQueries({ queryKey: ["billing", "overview"] });
   await getQueryClient().invalidateQueries({ queryKey: ["dashboard", "overview"] });
   return response.data;
 };
@@ -45,6 +46,7 @@ export const deleteBot = async (botId) => {
   const response = await request(`bot/${encodeURIComponent(botId)}`, { method: "DELETE" });
   removeBotCache(botId);
   await invalidateBotsCache();
+  await getQueryClient().invalidateQueries({ queryKey: ["billing", "overview"] });
   await getQueryClient().invalidateQueries({ queryKey: ["dashboard", "overview"] });
   return response;
 };

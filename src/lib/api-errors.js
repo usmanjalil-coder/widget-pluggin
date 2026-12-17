@@ -36,6 +36,10 @@ export function getFieldErrors(error) {
   return result;
 }
 
+export function isPlanLimitError(error) {
+  return error?.code === "plan_limit_reached" || error?.payload?.code === "plan_limit_reached";
+}
+
 export function isGenericMessage(message) {
   return !message || GENERIC_MESSAGES.has(String(message).trim().toLowerCase());
 }
@@ -64,6 +68,7 @@ export function getErrorMessage(error, fallback = "") {
   const firstFieldMessage = Object.values(fieldErrors)[0];
   const rawMessage = typeof error.message === "string" ? error.message.trim() : "";
   const serverMessage = isGenericMessage(rawMessage) ? "" : rawMessage;
+  if (isPlanLimitError(error) && serverMessage) return serverMessage;
 
   if (status === 429) {
     const retry = Number(error.retryAfter);

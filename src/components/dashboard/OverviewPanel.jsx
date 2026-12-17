@@ -1,11 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { Bot, CircleAlert, Code2, MessageSquare, Plus, Users } from "lucide-react";
+import { Bot, CircleAlert, Code2, MessageSquare, Users } from "lucide-react";
 import { Badge, Button } from "@/components/ui";
 import PanelLoading from "@/components/shared/PanelLoading";
 import StatCard from "@/components/shared/StatCard";
 import StatusStrip from "@/components/shared/StatusStrip";
+import CreateBotButton, { CREATE_BOT_PATH, CreateBotGate } from "./CreateBotButton";
 import {
   ActivityCard,
   GetStartedChecklist,
@@ -15,7 +16,6 @@ import {
 import { activityDays, age, planDetails } from "./overview-data";
 
 const billingPath = "/dashboard/billing";
-const createPath = "/dashboard/bots?create=1";
 const format = (value) => value.toLocaleString("en-US");
 
 function WidgetStatus({ widget, href }) {
@@ -24,12 +24,15 @@ function WidgetStatus({ widget, href }) {
   const detail = [widget.domain && "Active on " + widget.domain, ping && "Last ping " + ping]
     .filter(Boolean)
     .join(" · ");
+  const action = widget.installed ? "Verify installation" : "Get snippet";
   return (
     <StatusStrip
       action={
-        <Button asChild variant="link">
-          <Link href={href}>{widget.installed ? "Verify installation" : "Get snippet"}</Link>
-        </Button>
+        href === CREATE_BOT_PATH ? (
+          <CreateBotButton href={href} variant="link">{action}</CreateBotButton>
+        ) : (
+          <Button asChild variant="link"><Link href={href}>{action}</Link></Button>
+        )
       }
     >
       <Badge tone={widget.installed ? "success" : "warning"}>
@@ -79,7 +82,7 @@ function Statistics({ data, plan, bot, capped, pending }) {
           : bot?.status === "active" && bot.name
             ? bot.name + " active"
             : null,
-      href: bots === 0 ? createPath : "/dashboard/bots",
+      href: bots === 0 ? CREATE_BOT_PATH : "/dashboard/bots",
     },
     {
       label: account?.new_leads != null || pending ? "Leads (new)" : "Leads",
@@ -99,13 +102,19 @@ function Statistics({ data, plan, bot, capped, pending }) {
       aria-label="Account statistics"
       className="grid gap-4 empty:hidden md:grid-cols-[repeat(auto-fit,minmax(180px,1fr))]"
     >
-      {cards.map((card) =>
-        Number.isFinite(card.value) ? (
-          <StatCard key={card.label} {...card} />
-        ) : (
-          pending && <StatCard key={card.label} {...card} loading={pending.isPending} onRetry={pending.isError ? pending.refetch : undefined} />
-        ),
-      )}
+      {cards.map((card) => {
+        if (card.href === CREATE_BOT_PATH) {
+          return (
+            <CreateBotGate key={card.label}>
+              {(canCreateBot) => <StatCard {...card} href={canCreateBot ? card.href : undefined} />}
+            </CreateBotGate>
+          );
+        }
+        if (Number.isFinite(card.value)) return <StatCard key={card.label} {...card} />;
+        return pending && (
+          <StatCard key={card.label} {...card} loading={pending.isPending} onRetry={pending.isError ? pending.refetch : undefined} />
+        );
+      })}
     </div>
   );
 }
@@ -120,7 +129,7 @@ export default function OverviewPanel({ firstName, overview, billing, sources, b
       : null;
   const empty = (plan.bots?.used ?? data?.account?.total_bots) === 0;
   const botPath = (tab) =>
-    botId && !empty ? "/dashboard/bots/" + encodeURIComponent(botId) + "?tab=" + tab : createPath;
+    botId && !empty ? "/dashboard/bots/" + encodeURIComponent(botId) + "?tab=" + tab : CREATE_BOT_PATH;
   const install = botPath("install");
   const progress = data?.checklist ?? bot?.checklist;
   const done = [
@@ -171,12 +180,7 @@ export default function OverviewPanel({ firstName, overview, billing, sources, b
         {cap ? (
           upgrade("primary")
         ) : empty ? (
-          <Button asChild>
-            <Link href={createPath}>
-              <Plus />
-              Create bot
-            </Link>
-          </Button>
+          <CreateBotButton href={CREATE_BOT_PATH} />
         ) : (
           !botId && pending?.isPending ? (
             <Button variant="ghost" disabled><Code2 /> Widget snippet</Button>

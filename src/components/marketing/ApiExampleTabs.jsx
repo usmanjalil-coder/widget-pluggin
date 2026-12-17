@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Tooltip } from "@/components/ui/tooltip";
 import { CodeCopyButton } from "./ApiCodeBlock";
 
 export function ApiExampleTabs({ examples }) {
@@ -20,14 +21,14 @@ export function ApiExampleTabs({ examples }) {
           className="min-w-0 shrink overflow-x-auto rounded-md p-0.5 group-data-[orientation=horizontal]/tabs:h-8 [scrollbar-width:none]"
         >
           {examples.map((example) => (
-            <TabsTrigger
-              key={example.id}
-              value={example.id}
-              title={example.label}
-              className="h-7 shrink-0 flex-none rounded-sm px-3 py-0 type-meta font-medium data-[state=active]:bg-card data-[state=active]:text-foreground"
-            >
-              {example.label.split(" (")[0]}
-            </TabsTrigger>
+            <Tooltip key={example.id} content={example.label}>
+              <TabsTrigger
+                value={example.id}
+                className="h-7 shrink-0 flex-none rounded-sm px-3 py-0 type-meta font-medium data-[state=active]:bg-card data-[state=active]:text-foreground"
+              >
+                {example.label.split(" (")[0]}
+              </TabsTrigger>
+            </Tooltip>
           ))}
         </TabsList>
         <CodeCopyButton key={current.id} code={current.code} label={current.label} />
