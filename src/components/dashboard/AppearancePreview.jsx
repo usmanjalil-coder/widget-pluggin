@@ -128,6 +128,7 @@ export default function AppearancePreview({
             defaultOpen: true,
             preview: true,
             previewMessages: initialPreviewMessages.current,
+            mobilePreview: device === "mobile",
           });
           if (!instance) throw new Error("Preview unavailable");
           if (cancelled) instance.destroy();
@@ -149,6 +150,10 @@ export default function AppearancePreview({
       widget.current = null;
     };
   }, [botId, attempt]);
+
+  useEffect(() => {
+    widget.current?.setMobilePreview?.(device === "mobile" || sheetOpen);
+  }, [device, sheetOpen, status]);
 
   useEffect(() => {
     const frame = requestAnimationFrame(() => widget.current?.update(effectiveConfig));
@@ -220,11 +225,12 @@ export default function AppearancePreview({
   );
 
   function stage(slot, mobile = false) {
+    const mobileFrame = mobile || device === "mobile";
     return (
       <div className="relative isolate min-h-0 flex-1 overflow-hidden rounded-lg border bg-muted pt-3">
         <div
           className={`relative mx-auto h-full motion-safe:transition-[max-width] ${
-            mobile ? "max-w-[390px]" : device === "mobile" ? "max-w-[min(300px,92%)]" : styles.desktopFrame
+            mobileFrame ? "max-w-[390px]" : styles.desktopFrame
           }`}
           ref={slot}
         />

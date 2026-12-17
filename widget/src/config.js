@@ -15,7 +15,7 @@ const DEFAULT_CONFIG = {
     inputPlaceholder: "Type your question...",
     launcherLabel: "",
     starterQuestions: [],
-    offlineMessage: "",
+    offlineMessage: "We are offline right now.",
   },
   features: { allowRestartAfterLimit: true, leadCapture: true, dentalNotice: false },
   branding: { showBadge: true, badgeText: "" },
@@ -28,7 +28,7 @@ import { HEX_COLOR, TEXT_LIMITS } from "../../src/lib/limits.js";
 import { getAvatarUrl } from "../../src/lib/avatars.js";
 const FONTS = {
   system:
-    'Inter, var(--font-inter, system-ui), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+    'Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
   sans: "Arial, Helvetica, sans-serif",
   serif: "Georgia, serif",
   mono: "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace",

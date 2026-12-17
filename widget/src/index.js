@@ -27,7 +27,17 @@ function bootstrap() {
       pending = Promise.resolve().then(async () => {
         const apiBase = options.apiBase || script?.dataset.apiBase
           || process.env.NEXT_PUBLIC_API_BASE_URL;
-        const raw = options.config || await loadConfig(apiBase, botId);
+        let failed = false;
+        let raw;
+        if (options.config) raw = options.config;
+        else {
+          try {
+            raw = await loadConfig(apiBase, botId);
+          } catch {
+            failed = true;
+            raw = {};
+          }
+        }
         let config = sanitizeConfig(deepMerge(raw, scriptOverrides(script)), Boolean(options.preview));
         await waitForBody();
         const mounted = mountWidget({
@@ -37,15 +47,20 @@ function bootstrap() {
           brandBadgeIconUrl,
           getAuthToken: options.getAuthToken,
           config,
+          failed,
           defaultOpen: options.open ?? options.defaultOpen ?? false,
           onOpenChange: options.onOpenChange,
           preview: options.preview,
           previewMessages: options.previewMessages,
+          mobilePreview: options.mobilePreview,
         });
         return {
           update(partial) {
             config = sanitizeConfig(deepMerge(deepMerge(config, partial), scriptOverrides(script)), Boolean(options.preview));
             mounted.update(config);
+          },
+          setMobilePreview(value) {
+            mounted.setMobilePreview(value);
           },
           open: () => mounted.open(),
           close: () => mounted.close(),

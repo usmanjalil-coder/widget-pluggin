@@ -4,6 +4,7 @@ import { streamChat } from "./chat.js";
 import { applyTheme } from "./theme.js";
 import { brand } from "../../src/lib/brand.js";
 import { renderChatMessage } from "../../src/lib/render-chat-message.js";
+
 const make = (tag, className, value) => {
   const el = document.createElement(tag);
   if (className) el.className = className;
@@ -46,15 +47,104 @@ const botIcon = () =>
 const xIcon = (className = "cb-icon cb-icon-close") =>
   svg([{ d: "m7 7 10 10M17 7 7 17" }], className);
 const sendIcon = () => svg([{ d: "M12 19V5M6.5 10.5 12 5l5.5 5.5" }]);
-const retryIcon = () => svg([
-  { d: "M3 12a9 9 0 1 0 2.6-6.4L3 8" },
-  { d: "M3 3v5h5" },
-]);
+const retryIcon = () =>
+  svg([
+    { d: "M3 12a9 9 0 1 0 2.6-6.4L3 8" },
+    { d: "M3 3v5h5" },
+  ]);
+const checkIcon = () =>
+  svg(
+    [
+      { tag: "circle", cx: 12, cy: 12, r: 9 },
+      { d: "m8.5 12.5 2.3 2.3 4.7-5.1" },
+    ],
+    "cb-success-icon",
+  );
+const tellviraIcon = () =>
+  svg(
+    [
+      {
+        tag: "path",
+        d: "M4 5.5C4 4.67157 4.67157 4 5.5 4H18.5C19.3284 4 20 4.67157 20 5.5V15.5C20 16.3284 19.3284 17 18.5 17H9L4.8 20.3C4.42 20.6 4 20.33 4 19.85V5.5Z",
+        fill: "#111317",
+      },
+    ],
+    "cb-brand-svg",
+  );
 const time = () =>
   new Intl.DateTimeFormat(void 0, {
     hour: "numeric",
     minute: "2-digit",
   }).format(/* @__PURE__ */ new Date());
+const todayIso = () => {
+  const now = /* @__PURE__ */ new Date();
+  const month = String(now.getMonth() + 1).padStart(2, "0");
+  const day = String(now.getDate()).padStart(2, "0");
+  return `${now.getFullYear()}-${month}-${day}`;
+};
+const formatDate = (value) => {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value || ""));
+  if (!match) return value;
+  const date = /* @__PURE__ */ new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+  if (Number.isNaN(date.getTime())) return value;
+  return new Intl.DateTimeFormat(void 0, {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  }).format(date);
+};
+const DEFAULT_LEAD_FIELDS = [
+  { name: "name", label: "Full name", type: "text", required: true },
+  { name: "phone", label: "Phone", type: "tel", required: true },
+  { name: "preferred_time", label: "Preferred date", type: "date", required: false },
+];
+const normalizeLeadFields = (fields) =>
+  (Array.isArray(fields) ? fields : [])
+    .map((field) => {
+      if (!field || typeof field !== "object") return null;
+      const name = field.name || field.id;
+      if (typeof name !== "string" || !name) return null;
+      const rawType = field.type === "phone" ? "tel" : field.type;
+      const type = ["email", "tel", "date"].includes(rawType) ? rawType : "text";
+      const label = typeof field.label === "string" && field.label ? field.label : name;
+      return {
+        name,
+        label,
+        type,
+        required: field.required !== false,
+        multiline: type === "text" && /message|notes?|comments?|question/i.test(`${name} ${label}`),
+      };
+    })
+    .filter(Boolean);
+const configuredLeadFields = (config) =>
+  normalizeLeadFields(config.settings?.bookingFields).length
+    ? normalizeLeadFields(config.settings?.bookingFields)
+    : DEFAULT_LEAD_FIELDS;
+const placeholderFor = (field) => {
+  const key = `${field.name} ${field.label}`.toLowerCase();
+  if (field.type === "email" || key.includes("email")) return "you@example.com";
+  if (field.type === "tel" || key.includes("phone") || key.includes("mobile")) {
+    return "Enter your phone number";
+  }
+  if (field.type === "date") return "";
+  if (field.multiline) return "How can we help?";
+  if (field.name === "name" || key.includes("name")) return "Enter your full name";
+  return `Enter your ${field.label.toLowerCase()}`;
+};
+const isAppointmentForm = (fields, payload, config) => {
+  if (payload?.kind === "appointment" || payload?.purpose === "appointment") return true;
+  return fields.some((field) => field.name === "preferred_time" || field.type === "date");
+};
+const submitLabelFor = (fields, payload, config) => {
+  if (typeof payload?.submitLabel === "string" && payload.submitLabel) {
+    return payload.submitLabel;
+  }
+  return isAppointmentForm(fields, payload, config)
+    ? "Request appointment"
+    : "Send message";
+};
+const launcherLabelFor = (config) => config.texts.launcherLabel || "Chat with us";
+
 function mountWidget({
   container,
   botId,
@@ -67,10 +157,13 @@ function mountWidget({
   onOpenChange,
   preview = false,
   previewMessages = [],
+  mobilePreview = false,
 }) {
   let config = initialConfig;
+  let offline = Boolean(failed);
   const host = make("div", "cb-host");
   if (container) host.classList.add("cb-embedded-host");
+  if (mobilePreview) host.classList.add("cb-mobile-preview");
   const shadow = host.attachShadow({ mode: "open" });
   const style = make("style");
   let destroyed = false;
@@ -82,14 +175,18 @@ function mountWidget({
     `cb-root ${container ? "cb-embedded" : "cb-fixed"}${preview ? " cb-preview" : ""} cb-${config.theme.position}`,
   );
   const launchArea = make("div", "cb-launch-area");
+  const launcherLabel = make("span", "cb-launch-label", launcherLabelFor(config));
+  const colorScheme = window.matchMedia?.("(prefers-color-scheme: dark)");
+  const syncColorScheme = () => {
+    if (!destroyed && config.theme.mode === "auto") applyTheme(host, config);
+  };
+  colorScheme?.addEventListener?.("change", syncColorScheme);
   const launcher = make("button", "cb-launcher");
   launcher.type = "button";
   launcher.setAttribute("aria-label", `Open ${config.texts.botName} chat`);
   launcher.setAttribute("aria-expanded", "false");
   launcher.append(chatIcon(), xIcon());
-  if (config.texts.launcherLabel)
-    launchArea.append(make("span", "cb-launch-label", config.texts.launcherLabel));
-  launchArea.append(launcher);
+  launchArea.append(launcherLabel, launcher);
   const teaser = make("div", "cb-teaser", config.texts.greetingMessage.slice(0, 140));
   const teaserClose = make("button", "cb-teaser-close", "\xD7");
   teaserClose.type = "button";
@@ -128,12 +225,26 @@ function mountWidget({
     storage.setItem(teaserKey, "seen");
   });
   launcher.addEventListener("click", () => setOpen(!open));
+  // The launcher shows a chat icon while closed and a close icon (no label) while open.
+  const syncLauncherState = (value) => {
+    launcher.classList.toggle("cb-active", value);
+    launchArea.classList.toggle("cb-open-state", value);
+    launcher.setAttribute("aria-expanded", String(value));
+    launcher.setAttribute("aria-label", value
+      ? `Close ${config.texts.botName} chat`
+      : `Open ${config.texts.botName} chat`);
+    launcher.title = value ? "Close chat" : "";
+  };
   if (defaultOpen) setOpen(true);
   return {
     open: () => setOpen(true),
     close: () => setOpen(false),
     resetChat() {
       if (!destroyed) ensurePanel().resetChat();
+    },
+    setMobilePreview(value) {
+      if (destroyed) return;
+      host.classList.toggle("cb-mobile-preview", Boolean(value));
     },
     update(nextConfig) {
       if (destroyed) return;
@@ -143,16 +254,14 @@ function mountWidget({
         applyTheme(host, config);
         root.classList.toggle("cb-left", config.theme.position === "left");
         root.classList.toggle("cb-right", config.theme.position === "right");
-        launcher.setAttribute("aria-label", `Open ${config.texts.botName} chat`);
-        launchArea.querySelector(".cb-launch-label")?.remove();
-        if (config.texts.launcherLabel)
-          launchArea.prepend(make("span", "cb-launch-label", config.texts.launcherLabel));
+        launcherLabel.textContent = launcherLabelFor(config);
         teaser.firstChild.textContent = config.texts.greetingMessage.slice(0, 140);
       }
     },
     destroy() {
       if (destroyed) return;
       destroyed = true;
+      colorScheme?.removeEventListener?.("change", syncColorScheme);
       clearTimeout(teaserTimer);
       panel?.destroy();
       host.remove();
@@ -162,7 +271,7 @@ function mountWidget({
     let config = initialPanelConfig;
     const win = make("section", "cb-window");
     win.setAttribute("role", "dialog");
-    win.setAttribute("aria-label", `${config.texts.botName} chat`);
+    win.setAttribute("aria-label", config.texts.botName);
     win.setAttribute("aria-modal", "true");
     const header = make("header", "cb-header");
     const avatarImage = (source, className = "cb-avatar", variant = "header") => {
@@ -171,7 +280,6 @@ function mountWidget({
         avatar.append(botIcon());
         return avatar;
       }
-
       const image = make("img", className);
       image.src = source;
       image.alt = "";
@@ -182,11 +290,11 @@ function mountWidget({
     let avatar = avatarImage(config.texts.avatarUrl);
     const copy = make("div", "cb-head-copy");
     const title = make("div", "cb-title", config.texts.botName);
-    copy.append(title);
     const presence = make("div", "cb-presence");
-    presence.append(make("span", "cb-online"), document.createTextNode("Online"));
-    copy.append(presence);
-    // copy.append(make("div", "cb-reply-time", "Typically replies instantly"));
+    const presenceDot = make("span", "cb-online");
+    const presenceText = document.createTextNode("Online");
+    presence.append(presenceDot, presenceText);
+    copy.append(title, presence);
     const close = make("button", "cb-close");
     close.type = "button";
     close.setAttribute("aria-label", "Close chat");
@@ -194,13 +302,10 @@ function mountWidget({
     header.append(avatar, copy, close);
     const messages = make("div", "cb-messages");
     messages.setAttribute("aria-live", "polite");
-    const scrollButton = make("button", "cb-scroll-bottom", "\u2193");
+    const scrollButton = make("button", "cb-scroll-bottom", "↓");
     scrollButton.type = "button";
     scrollButton.hidden = true;
     scrollButton.setAttribute("aria-label", "Scroll to latest message");
-    const chips = make("div", "cb-chips");
-    chips.setAttribute("role", "group");
-    chips.setAttribute("aria-label", "Suggested questions");
     const typing = make("div", "cb-typing-row");
     typing.hidden = true;
     const typeDots = make("div", "cb-typing-bubble");
@@ -212,6 +317,9 @@ function mountWidget({
     counter.hidden = true;
     const usage = make("div", "cb-usage");
     usage.hidden = preview;
+    const chips = make("div", "cb-chips");
+    chips.setAttribute("role", "group");
+    chips.setAttribute("aria-label", "Suggested questions");
     const compose = make("form", "cb-compose");
     const input = make("textarea", "cb-input");
     input.rows = 1;
@@ -224,13 +332,20 @@ function mountWidget({
     send.setAttribute("aria-label", "Send message");
     send.append(sendIcon());
     compose.append(input, counter, send);
-    win.append(header, messages, typing, chips, usage, compose);
+    const chatFooter = make("div", "cb-chat-footer");
+    chatFooter.append(chips, usage, compose);
+    win.append(header, messages, typing, chatFooter);
     const footer = make("footer", "cb-footer");
-    const footerIcon = make("img", "cb-brand-icon");
-    footerIcon.src = brandBadgeIconUrl;
-    footerIcon.alt = "";
-    footerIcon.width = 15;
-    footerIcon.height = 15;
+    const footerIcon = make("span", "cb-brand-icon");
+    const badgeImage = make("img");
+    badgeImage.src = brandBadgeIconUrl;
+    badgeImage.alt = "";
+    badgeImage.width = 16;
+    badgeImage.height = 16;
+    badgeImage.addEventListener("error", () => badgeImage.replaceWith(tellviraIcon()), {
+      once: true,
+    });
+    footerIcon.append(badgeImage);
     const brandLink = make("a", "", brand.name);
     brandLink.href = process.env.NEXT_PUBLIC_BASE_URL;
     brandLink.target = "_blank";
@@ -253,6 +368,7 @@ function mountWidget({
     let promptsUsed = 0;
     let promptLimit = config.limits.conversationPrompts;
     let limitReached = false;
+    let leadFieldCounter = 0;
     const stateKey = `cb-state-${botId}`;
     const submittedLeadKey = `cb-submitted-lead-${botId}`;
     const currentConversationId = () => storage.getItem(`cb-conversation-${botId}`);
@@ -272,7 +388,6 @@ function mountWidget({
     };
     const history = [];
     const testHistory = [];
-    const teaserKey = `cb-teaser-${botId}`;
     let scrollFrame = null;
     const scroll = () => {
       if (scrollFrame !== null) return;
@@ -298,13 +413,15 @@ function mountWidget({
         bubble.classList.add("cb-markdown");
         renderChatMessage(bubble, content);
         row.append(botAvatar());
-      } else bubble.textContent = content;
+      } else {
+        bubble.textContent = content;
+      }
       wrap.append(bubble, make("time", "cb-timestamp", stamp));
       row.append(wrap);
       messages.append(row);
-      if (content && !preview) {
+      if (content && !preview && save) {
         history.push({ kind, content, stamp });
-        if (save) persist();
+        persist();
       }
       lastSender = kind;
       lastMinute = stamp;
@@ -360,37 +477,58 @@ function mountWidget({
       messages.append(notice);
       scroll();
     };
+    const setPresence = () => {
+      presenceDot.classList.toggle("cb-offline-dot", offline);
+      presenceText.textContent = offline ? "Offline" : "Online";
+    };
     const setPanelOpen = (value) => {
       if (destroyed || open === value) return;
       open = value;
       win.classList.toggle("cb-open", value);
-      launcher.classList.toggle("cb-active", value);
-      launcher.setAttribute("aria-expanded", String(value));
+      syncLauncherState(value);
       if (value) {
         teaser.classList.remove("cb-visible");
         storage.setItem(teaserKey, "seen");
         if (!preview)
           setTimeout(() => {
-            if (!destroyed && open) input.focus();
+            if (!destroyed && open && !offline && !limitReached) input.focus();
           }, 210);
-      } else launcher.focus();
+      } else if (!preview) {
+        launcher.focus();
+      }
       onOpenChange?.(value);
     };
     const renderChips = () => {
       chips.replaceChildren();
+      if (offline) {
+        chips.hidden = true;
+        return;
+      }
       config.texts.starterQuestions.forEach((question) => {
         const chip = make("button", "cb-chip", question);
         chip.type = "button";
         chip.addEventListener("click", () => sendMessage(question));
         chips.append(chip);
       });
-      chips.hidden = chipsUsed || !config.texts.starterQuestions.length;
+      if (!config.texts.starterQuestions.length) chips.hidden = true;
+      else chips.hidden = chipsUsed;
     };
     const hideChips = () => {
       if (!chipsUsed) {
         chipsUsed = true;
         chips.hidden = true;
       }
+    };
+    const applyChipsVisibility = () => {
+      if (offline) {
+        chips.hidden = true;
+        return;
+      }
+      chips.hidden = chipsUsed || !config.texts.starterQuestions.length;
+    };
+    const showChatFooter = () => {
+      chatFooter.hidden = false;
+      applyChipsVisibility();
     };
     const autoGrow = () => {
       input.style.height = "auto";
@@ -400,48 +538,102 @@ function mountWidget({
       counter.textContent = `${length}/${config.limits.messageCharacters}`;
       counter.classList.toggle("cb-counter-limit", length >= config.limits.messageCharacters);
     };
-    const renderLeadForm = (payload) => {
+    const buildSuccessCard = (text = "Your request has been sent to our front desk team.") => {
+      const card = make("div", "cb-form-success");
+      card.setAttribute("role", "status");
+      card.append(checkIcon());
+      const copyNode = make("div", "cb-success-copy");
+      copyNode.append(
+        make("p", "cb-success-title", "Thanks, we will confirm shortly"),
+        make("p", "cb-success-text", text),
+      );
+      card.append(copyNode);
+      return card;
+    };
+    const summaryFromFields = (fields, values) => {
+      const parts = [];
+      const date = fields.find((field) => field.type === "date");
+      if (date && values[date.name]) parts.push(formatDate(values[date.name]));
+      const nameField = fields.find((field) => field.name === "name");
+      const name = nameField ? values[nameField.name] : "";
+      if (name) parts.push(name);
+      if (!parts.length) {
+        const contact = fields.find((field) => field.type === "email" || field.type === "tel");
+        if (contact && values[contact.name]) parts.push(values[contact.name]);
+      }
+      return parts.join(" — ") || "Details submitted";
+    };
+    const renderLeadForm = (payload = {}, options = {}) => {
+      const offlineForm = Boolean(options.offline);
       const conversationId = currentConversationId();
-      const alreadySubmitted = () => !preview && conversationId && storage.getItem(submittedLeadKey) === conversationId;
-      const submittedNotice = () => make("p", "cb-form-success", "Your request has already been submitted.");
+      const alreadySubmitted = () =>
+        !preview && conversationId && storage.getItem(submittedLeadKey) === conversationId;
       if (alreadySubmitted()) {
-        messages.append(submittedNotice());
+        chatFooter.hidden = true;
+        messages.append(buildSuccessCard("Your request has already been submitted."));
         scroll();
         return;
       }
       if (messages.querySelector("form.cb-form")) return;
+      chatFooter.hidden = true;
+      const fields = normalizeLeadFields(payload.fields).length
+        ? normalizeLeadFields(payload.fields)
+        : configuredLeadFields(config);
       const form = make("form", "cb-form");
       form.noValidate = true;
-      form.append(make("p", "cb-form-title", "Request an appointment"));
+      if (offlineForm) {
+        form.append(make(
+          "p",
+          "cb-form-intro",
+          "Leave your details and we will get back to you.",
+        ));
+      }
+      const formId = `cb-lead-${botId}-${++leadFieldCounter}`;
       const error = make("p", "cb-form-error");
       error.hidden = true;
+      error.setAttribute("role", "alert");
       const controls = new Map();
-      (payload.fields || []).forEach((field) => {
-        const name = field.name || field.id;
-        if (!name) return;
+      fields.forEach((field, index) => {
+        const name = field.name;
+        const fieldId = `${formId}-${index}`;
+        const errorId = `${fieldId}-error`;
+        const fieldWrap = make("div", "cb-field");
         const label = make("label");
-        const labelText = make("span", "cb-form-label", field.label || name);
-        if (field.required !== false) {
-          labelText.append(make("span", "cb-required", " *"));
-        }
-        const control = make("input");
+        label.htmlFor = fieldId;
+        label.append(document.createTextNode(field.label));
+        if (field.required) label.append(make("span", "cb-required", " *"));
+        const control = make(field.multiline ? "textarea" : "input");
+        control.id = fieldId;
         control.name = name;
-        control.required = field.required !== false;
-        control.type = ["email", "date", "tel"].includes(field.type) ? field.type : "text";
-        control.autocomplete = name === "phone" ? "tel" : name === "email" ? "email" : "name";
-        control.maxLength = name === "phone" ? 40 : 255;
+        control.required = field.required;
+        if (field.multiline) {
+          control.rows = 3;
+        } else {
+          control.type = field.type;
+        }
+        if (field.type === "date") control.min = todayIso();
+        control.autocomplete =
+          field.name === "phone" ? "tel" : field.name === "email" ? "email" : "name";
+        control.maxLength = field.name === "phone" ? 40 : 255;
+        const placeholder = placeholderFor(field);
+        if (placeholder) control.placeholder = placeholder;
         const fieldError = make("span", "cb-field-error");
+        fieldError.id = errorId;
         fieldError.hidden = true;
-        control.setAttribute("aria-describedby", `cb-${name}-error`);
-        fieldError.id = `cb-${name}-error`;
+        control.setAttribute("aria-describedby", errorId);
         control.addEventListener("input", () => {
           control.removeAttribute("aria-invalid");
           fieldError.hidden = true;
           error.hidden = true;
         });
-        label.append(labelText, control, fieldError);
-        form.append(label);
-        controls.set(name, { control, error: fieldError, label: field.label || name });
+        fieldWrap.append(label, control, fieldError);
+        form.append(fieldWrap);
+        controls.set(name, {
+          control,
+          error: fieldError,
+          label: field.label,
+          field,
+        });
       });
       const showFieldError = (name, message) => {
         const field = controls.get(name);
@@ -478,26 +670,53 @@ function mountWidget({
         }
         return valid;
       };
-      const submit = make("button", "", "Send request");
+      const submitLabel = submitLabelFor(fields, payload, config);
+      const submit = make("button", "cb-form-submit", submitLabel);
       submit.type = "submit";
       form.append(error, submit);
+      const completeSuccess = (values) => {
+        if (!preview && conversationId && currentConversationId() === conversationId) {
+          storage.setItem(submittedLeadKey, conversationId);
+        }
+        const summary = summaryFromFields(fields, values);
+        form.remove();
+        const stamp = time();
+        const row = make("div", "cb-message-row cb-user-row");
+        const messageWrap = make("div", "cb-message-wrap");
+        messageWrap.append(
+          make("div", "cb-message cb-user", summary),
+          make("time", "cb-timestamp", stamp),
+        );
+        row.append(messageWrap);
+        showChatFooter();
+        messages.append(row, buildSuccessCard());
+        scroll();
+      };
       form.addEventListener("submit", async (event) => {
         event.preventDefault();
         error.hidden = true;
-        if (conversationId !== currentConversationId()) {
+        if (!preview && conversationId !== currentConversationId()) {
           form.remove();
           return;
         }
         if (alreadySubmitted()) {
-          form.replaceWith(submittedNotice());
+          showChatFooter();
+          form.replaceWith(buildSuccessCard("Your request has already been submitted."));
           return;
         }
         if (submit.disabled || !validate()) return;
+        const fields = Object.fromEntries(new FormData(form));
+        if (preview) {
+          completeSuccess(fields);
+          return;
+        }
         submit.disabled = true;
         submit.textContent = "Submitting…";
         form.setAttribute("aria-busy", "true");
         try {
-          const fields = Object.fromEntries(new FormData(form));
+          if (!conversationId) {
+            throw new Error("We could not send your request. Please try again.");
+          }
           const response = await fetch(
             `${apiBase.replace(/\/$/, "")}/api/v1/leads/${encodeURIComponent(botId)}`,
             {
@@ -518,28 +737,80 @@ function mountWidget({
             validationErrors.forEach(([key, messages]) => {
               const name = key.replace(/^fields\./, "");
               const message = Array.isArray(messages) ? messages[0] : messages;
-              if (typeof message === "string") displayed = showFieldError(name, message) || displayed;
+              if (typeof message === "string") {
+                displayed = showFieldError(name, message) || displayed;
+              }
             });
             if (displayed) return;
             throw new Error(body?.message || "We could not send your request. Please try again.");
           }
-          if (!preview && conversationId && currentConversationId() === conversationId)
-            storage.setItem(submittedLeadKey, conversationId);
-          form.replaceWith(make("p", "cb-form-success", "Thanks! We'll contact you soon."));
-          scroll();
+          completeSuccess(fields);
+          return;
         } catch (requestError) {
-          error.textContent = requestError.message || "We could not send your request. Please try again.";
+          error.textContent =
+            requestError.message || "We could not send your request. Please try again.";
           error.hidden = false;
         } finally {
           form.removeAttribute("aria-busy");
-          submit.textContent = "Send request";
-          submit.disabled = false;
+          if (submit.isConnected) {
+            submit.textContent = submitLabel;
+            submit.disabled = false;
+          }
         }
       });
       messages.append(form);
       scroll();
     };
+    let offlineFormRendered = false;
+    let offlineMessageRendered = false;
+    const appendOfflineMessage = () => {
+      if (offlineMessageRendered) return;
+      offlineMessageRendered = true;
+      const offlineMessage = config.texts.offlineMessage
+        || "We are offline right now.";
+      const row = make("div", "cb-message-row cb-bot-row");
+      const wrap = make("div", "cb-message-wrap");
+      const bubble = make("div", "cb-message cb-bot cb-markdown");
+      renderChatMessage(bubble, offlineMessage);
+      wrap.append(bubble, make("time", "cb-timestamp", time()));
+      row.append(botAvatar(), wrap);
+      messages.append(row);
+    };
+    const applyOffline = () => {
+      if (!offline) return;
+      setPresence();
+      typing.hidden = true;
+      chips.hidden = true;
+      usage.hidden = true;
+      compose.classList.add("cb-disabled");
+      send.disabled = true;
+      appendOfflineMessage();
+      if (config.features.leadCapture) {
+        compose.hidden = true;
+        if (!offlineFormRendered) {
+          offlineFormRendered = true;
+          renderLeadForm({ fields: configuredLeadFields(config) }, { offline: true });
+        }
+      } else {
+        compose.hidden = false;
+        input.placeholder = "Chat is currently offline...";
+        input.disabled = true;
+        input.setAttribute("aria-disabled", "true");
+        counter.hidden = true;
+      }
+      scroll();
+    };
+    const goOffline = () => {
+      if (offline) return;
+      offline = true;
+      setPresence();
+      messages.replaceChildren();
+      offlineFormRendered = false;
+      offlineMessageRendered = false;
+      applyOffline();
+    };
     const sendMessage = async (message) => {
+      if (offline) return;
       if (!message.trim() || sending || limitReached) return;
       if (message.length > config.limits.messageCharacters) {
         addError(`Please keep your message within ${config.limits.messageCharacters} characters.`);
@@ -574,6 +845,7 @@ function mountWidget({
               if (id !== currentConversationId()) {
                 storage.removeItem(submittedLeadKey);
                 messages.querySelector("form.cb-form")?.remove();
+                showChatFooter();
               }
               storage.setItem(`cb-conversation-${botId}`, id);
             }
@@ -622,6 +894,10 @@ function mountWidget({
         if (destroyed || requestGeneration !== generation) return;
         typing.hidden = true;
         reply?.row.remove();
+        if (err.code === "bot_inactive" || (err.status === 403 && /unavailable/i.test(err.message || ""))) {
+          goOffline();
+          return;
+        }
         if (!preview && err.status === 409 && /message limit/i.test(err.message || "")) {
           promptsUsed = promptLimit;
           limitReached = true;
@@ -633,22 +909,28 @@ function mountWidget({
         if (destroyed || requestGeneration !== generation) return;
         activeRequest = null;
         sending = false;
-        input.disabled = limitReached;
-        if (!limitReached) input.focus();
-        send.disabled = limitReached || !input.value.trim() || input.value.length > config.limits.messageCharacters;
+        if (!offline) {
+          input.disabled = limitReached;
+          if (!limitReached) input.focus();
+          send.disabled = limitReached || !input.value.trim() || input.value.length > config.limits.messageCharacters;
+          autoGrow();
+        }
         typing.hidden = true;
       }
     };
     let greeting;
     let restored = null;
-    if (!preview) {
+    if (!preview && !offline) {
       try {
         const saved = JSON.parse(storage.getItem(stateKey) || "null");
         if (saved && Date.now() - saved.updatedAt < config.limits.conversationInactivityHours * 3600000 && Array.isArray(saved.messages))
           restored = saved;
       } catch {}
     }
-    if (restored) {
+    if (offline) {
+      setPresence();
+      applyOffline();
+    } else if (restored) {
       if (restored.conversationId)
         storage.setItem(`cb-conversation-${botId}`, restored.conversationId);
       lastActivityAt = restored.updatedAt;
@@ -683,11 +965,11 @@ function mountWidget({
     close.addEventListener("click", () => setOpen(false));
     compose.addEventListener("submit", (event) => {
       event.preventDefault();
-      sendMessage(input.value);
+      if (!offline) sendMessage(input.value);
     });
     input.addEventListener("input", () => {
       autoGrow();
-      send.disabled = sending || !input.value.trim();
+      send.disabled = sending || offline || !input.value.trim();
     });
     input.addEventListener("keydown", (event) => {
       if (event.key === "Enter" && !event.shiftKey) {
@@ -718,6 +1000,8 @@ function mountWidget({
       messageCount = 0;
       promptsUsed = 0;
       limitReached = false;
+      offlineFormRendered = false;
+      offlineMessageRendered = false;
       if (!preview) {
         storage.removeItem(`cb-conversation-${botId}`);
         storage.removeItem(stateKey);
@@ -726,20 +1010,25 @@ function mountWidget({
       history.length = 0;
       testHistory.length = 0;
       messages.replaceChildren();
-      greeting = addMessage(
-        "bot",
-        failed && config.texts.offlineMessage
-          ? config.texts.offlineMessage
-          : config.texts.greetingMessage,
-      );
-      renderChips();
-      renderUsage();
-      input.disabled = false;
-      input.value = "";
-      send.disabled = true;
-      typing.hidden = true;
-      autoGrow();
-      input.focus();
+      showChatFooter();
+      if (offline) {
+        applyOffline();
+      } else {
+        greeting = addMessage(
+          "bot",
+          failed && config.texts.offlineMessage
+            ? config.texts.offlineMessage
+            : config.texts.greetingMessage,
+        );
+        renderChips();
+        renderUsage();
+        input.disabled = false;
+        input.value = "";
+        send.disabled = true;
+        typing.hidden = true;
+        autoGrow();
+        input.focus();
+      }
     }
     const widget = {
       destroy() {
@@ -756,6 +1045,7 @@ function mountWidget({
       update(nextConfig) {
         if (destroyed) return;
         const oldGreeting = config.texts.greetingMessage;
+        const oldOffline = config.texts.offlineMessage;
         const scrollTop = messages.scrollTop;
         config = nextConfig;
         input.maxLength = config.limits.messageCharacters;
@@ -765,30 +1055,54 @@ function mountWidget({
         applyTheme(host, config);
         root.classList.toggle("cb-left", config.theme.position === "left");
         root.classList.toggle("cb-right", config.theme.position === "right");
-        launcher.setAttribute("aria-label", `Open ${config.texts.botName} chat`);
-        win.setAttribute("aria-label", `${config.texts.botName} chat`);
+        launcherLabel.textContent = launcherLabelFor(config);
+        win.setAttribute("aria-label", config.texts.botName);
         title.textContent = config.texts.botName;
         const nextAvatar = avatarImage(config.texts.avatarUrl);
         avatar.replaceWith(nextAvatar);
         avatar = nextAvatar;
         root.querySelectorAll(".cb-message-avatar").forEach((node) => {
+          if (node.parentElement === typing) return;
           node.replaceWith(botAvatar());
         });
-        launchArea.querySelector(".cb-launch-label")?.remove();
-        if (config.texts.launcherLabel)
-          launchArea.prepend(make("span", "cb-launch-label", config.texts.launcherLabel));
+        root.querySelectorAll(".cb-typing-row .cb-message-avatar").forEach((node) => {
+          node.replaceWith(botAvatar());
+        });
         teaser.firstChild.textContent = config.texts.greetingMessage.slice(0, 140);
-        input.placeholder = config.texts.inputPlaceholder;
+        input.placeholder = offline && !config.features.leadCapture
+          ? "Chat is currently offline..."
+          : config.texts.inputPlaceholder;
         autoGrow();
         input.setAttribute("aria-label", config.texts.inputPlaceholder);
         footer.hidden = !config.branding.showBadge;
-        if (messageCount === 1 && oldGreeting !== config.texts.greetingMessage)
+        if (!offline && greeting && messageCount === 1
+          && oldGreeting !== config.texts.greetingMessage) {
           renderChatMessage(
             greeting.bubble,
             failed && config.texts.offlineMessage
               ? config.texts.offlineMessage
               : config.texts.greetingMessage,
           );
+        }
+        if (offline && oldOffline !== config.texts.offlineMessage) {
+          const firstBubble = messages.querySelector(".cb-bot-row .cb-message");
+          if (firstBubble) renderChatMessage(firstBubble, config.texts.offlineMessage);
+        }
+        if (offline) {
+          const hadForm = Boolean(messages.querySelector("form.cb-form"));
+          const needsForm = config.features.leadCapture && !hadForm;
+          const needsInput = !config.features.leadCapture && hadForm;
+          if (needsForm || needsInput) {
+            messages.replaceChildren();
+            offlineFormRendered = false;
+            offlineMessageRendered = false;
+            showChatFooter();
+          }
+          applyOffline();
+        } else if (!config.features.leadCapture && messages.querySelector("form.cb-form")) {
+          messages.querySelector("form.cb-form")?.remove();
+          showChatFooter();
+        }
         if (!chipsUsed) renderChips();
         messages.scrollTop = scrollTop;
       },
