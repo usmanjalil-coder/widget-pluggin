@@ -62,7 +62,6 @@ function mountWidget({
   brandBadgeIconUrl,
   getAuthToken = () => null,
   config: initialConfig,
-  failed,
   defaultOpen,
   onOpenChange,
   preview = false,
@@ -173,8 +172,8 @@ function mountWidget({
     win.setAttribute("role", "dialog");
     win.setAttribute("aria-label", `${config.texts.botName} chat`);
     win.setAttribute("aria-modal", "false");
-    const scheduledOffline = () => !preview && !failed && config.is_online === false;
-    let offline = Boolean(scheduledOffline() || failed || ["paused", "offline"].includes(config.status));
+    const isOffline = () => !preview && config.is_online === false;
+    let offline = isOffline();
     const header = make("header", "cb-header");
     const avatarImage = (source, className = "cb-avatar", variant = "header") => {
       if (!source) {
@@ -263,14 +262,12 @@ function mountWidget({
     let lastActivityAt = Date.now();
     let messageCount = 0;
     let sending = false;
-    let lastMessage = "";
     let lastSender = "";
     let lastMinute = "";
     let chipsUsed = false;
     let promptsUsed = 0;
     let promptLimit = config.limits.conversationPrompts;
     let limitReached = false;
-    let leadFormPayload = null;
     let offlineLeadSubmitted = false;
     const stateKey = `cb-state-${botId}`;
     const submittedLeadKey = `cb-submitted-lead-${botId}`;
@@ -343,10 +340,7 @@ function mountWidget({
         retry.setAttribute("aria-label", "Retry message");
         retry.title = "Retry message";
         retry.append(retryIcon());
-        retry.addEventListener("click", () => {
-          notice.remove();
-          sendMessage(retryMessage);
-        });
+        retry.addEventListener("click", () => sendMessage(retryMessage, notice));
         notice.append(retry);
       }
       messages.append(notice);
@@ -426,7 +420,6 @@ function mountWidget({
     };
     const renderLeadForm = (payload, offlineSubmission = false) => {
       if (!config.features.leadCapture || !Array.isArray(payload.fields) || !payload.fields.length) return;
-      if (!offlineSubmission) leadFormPayload = payload;
       const conversationId = currentConversationId();
       const sameConversation = () => offlineSubmission || conversationId === currentConversationId();
       const alreadySubmitted = () => offlineSubmission
@@ -611,7 +604,7 @@ function mountWidget({
       if (open) form.querySelector(".cb-field input, .cb-field textarea")?.focus();
       scroll();
     };
-    const sendMessage = async (message) => {
+    const sendMessage = async (message, retryNotice) => {
       if (!message.trim() || sending || limitReached || offline) return;
       if (message.length > config.limits.messageCharacters) {
         addError(`Please keep your message within ${config.limits.messageCharacters} characters.`);
@@ -624,9 +617,10 @@ function mountWidget({
       const requestGeneration = generation;
       const requestController = new AbortController();
       activeRequest = requestController;
-      lastMessage = message.trim();
+      const lastMessage = message.trim();
       hideChips();
-      addMessage("user", lastMessage);
+      if (retryNotice) retryNotice.remove();
+      else addMessage("user", lastMessage);
       input.value = "";
       autoGrow();
       sending = true;
@@ -700,12 +694,12 @@ function mountWidget({
           renderUsage();
           persist();
           addLimitNotice();
-        } else if (err.status === 403 || err.status === 503) {
-          offline = true;
-          addMessage("bot", config.texts.offlineMessage || "Chat is currently offline...");
-          renderAvailability();
-          if (leadFormPayload) renderLeadForm(leadFormPayload);
-        } else addError(err.message || "Unable to send message.", lastMessage);
+        } else {
+          const message = !err.status || err.status >= 500
+            ? "Sorry, something went wrong. Please try again."
+            : err.message;
+          addError(message, lastMessage);
+        }
       } finally {
         if (destroyed || requestGeneration !== generation) return;
         activeRequest = null;
@@ -735,8 +729,7 @@ function mountWidget({
         if (!greeting && item.kind === "bot") greeting = entry;
       });
       chipsUsed = restored.messages.some((item) => item.kind === "user");
-      promptsUsed = Number(restored.usage?.used)
-        || restored.messages.filter((item) => item.kind === "user").length;
+      promptsUsed = Number(restored.usage?.used ?? restored.messages.filter((item) => item.kind === "user").length) || 0;
       limitReached = Boolean(restored.usage?.reached) || promptsUsed >= promptLimit;
       input.disabled = limitReached;
     } else {
@@ -761,7 +754,7 @@ function mountWidget({
     function renderAvailability() {
       renderPresence();
       const form = messages.querySelector("form.cb-form");
-      if (offline && scheduledOffline()) {
+      if (offline) {
         if (form && !("offline" in form.dataset)) form.remove();
         if (!offlineLeadSubmitted) renderLeadForm({ fields: config.lead_fields }, true);
       } else if (form && "offline" in form.dataset) {
@@ -810,11 +803,9 @@ function mountWidget({
       chipsUsed = false;
       lastSender = "";
       lastMinute = "";
-      lastMessage = "";
       messageCount = 0;
       promptsUsed = 0;
       limitReached = false;
-      leadFormPayload = null;
       if (!preview) {
         storage.removeItem(`cb-conversation-${botId}`);
         storage.removeItem(stateKey);
@@ -856,12 +847,9 @@ function mountWidget({
         if (destroyed) return;
         const oldGreeting = config.texts.greetingMessage;
         const scrollTop = messages.scrollTop;
-        const wasScheduledOffline = scheduledOffline();
+        const wasOffline = offline;
         config = nextConfig;
-        const isScheduledOffline = scheduledOffline();
-        if (wasScheduledOffline !== isScheduledOffline) {
-          offline = isScheduledOffline || Boolean(failed || ["paused", "offline"].includes(config.status));
-        }
+        offline = isOffline();
         input.maxLength = config.limits.messageCharacters;
         promptLimit = config.limits.conversationPrompts;
         limitReached = promptsUsed >= promptLimit;
@@ -886,7 +874,7 @@ function mountWidget({
         autoGrow();
         input.setAttribute("aria-label", config.texts.inputPlaceholder);
         footer.hidden = !config.branding.showBadge;
-        if (greeting && messageCount === 1 && (oldGreeting !== config.texts.greetingMessage || wasScheduledOffline !== isScheduledOffline))
+        if (greeting && messageCount === 1 && (oldGreeting !== config.texts.greetingMessage || wasOffline !== offline))
           renderChatMessage(
             greeting.bubble,
             offline ? config.texts.offlineMessage || "Chat is currently offline..." : config.texts.greetingMessage,

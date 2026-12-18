@@ -224,7 +224,7 @@ export default function LeadsPanel({
               className="pl-9"
             />
           </div>
-          <div className="flex min-w-0 flex-wrap items-center gap-2">
+          <div className="flex min-w-0 max-w-full flex-wrap items-center gap-2">
             {refreshing && (
               <span
                 role="status"
@@ -237,7 +237,7 @@ export default function LeadsPanel({
             <div
               role="group"
               aria-label="Lead status"
-              className="flex max-w-full gap-1 overflow-x-auto rounded-lg bg-muted ring-1 ring-inset ring-border [scrollbar-width:none]"
+              className="flex max-w-full gap-1 overflow-x-auto rounded-lg bg-muted ring-1 ring-inset ring-border [scrollbar-width:none] max-sm:flex-wrap"
             >
               {statuses.map((item) => (
                 <Button
