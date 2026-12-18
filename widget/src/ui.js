@@ -173,7 +173,8 @@ function mountWidget({
     win.setAttribute("role", "dialog");
     win.setAttribute("aria-label", `${config.texts.botName} chat`);
     win.setAttribute("aria-modal", "false");
-    let offline = Boolean(failed || config.status === "paused" || config.status === "offline");
+    const scheduledOffline = () => !preview && !failed && config.is_online === false;
+    let offline = Boolean(scheduledOffline() || failed || ["paused", "offline"].includes(config.status));
     const header = make("header", "cb-header");
     const avatarImage = (source, className = "cb-avatar", variant = "header") => {
       if (!source) {
@@ -270,6 +271,7 @@ function mountWidget({
     let promptLimit = config.limits.conversationPrompts;
     let limitReached = false;
     let leadFormPayload = null;
+    let offlineLeadSubmitted = false;
     const stateKey = `cb-state-${botId}`;
     const submittedLeadKey = `cb-submitted-lead-${botId}`;
     const currentConversationId = () => storage.getItem(`cb-conversation-${botId}`);
@@ -390,7 +392,10 @@ function mountWidget({
         storage.setItem(teaserKey, "seen");
         if (!preview)
           setTimeout(() => {
-            if (!destroyed && open) (input.disabled ? close : input).focus();
+            if (!destroyed && open) {
+              const leadField = messages.querySelector("form.cb-form .cb-field input, form.cb-form textarea");
+              (leadField || (input.disabled ? close : input)).focus();
+            }
           }, 210);
       } else launcher.focus();
       onOpenChange?.(value);
@@ -419,11 +424,14 @@ function mountWidget({
       counter.textContent = `${length}/${config.limits.messageCharacters}`;
       counter.classList.toggle("cb-counter-limit", length >= config.limits.messageCharacters);
     };
-    const renderLeadForm = (payload) => {
+    const renderLeadForm = (payload, offlineSubmission = false) => {
       if (!config.features.leadCapture || !Array.isArray(payload.fields) || !payload.fields.length) return;
-      leadFormPayload = payload;
+      if (!offlineSubmission) leadFormPayload = payload;
       const conversationId = currentConversationId();
-      const alreadySubmitted = () => !preview && conversationId && storage.getItem(submittedLeadKey) === conversationId;
+      const sameConversation = () => offlineSubmission || conversationId === currentConversationId();
+      const alreadySubmitted = () => offlineSubmission
+        ? offlineLeadSubmitted
+        : !preview && conversationId && storage.getItem(submittedLeadKey) === conversationId;
       const submittedNotice = () => make("p", "cb-form-success", "Your request has already been submitted.");
       if (alreadySubmitted()) {
         messages.append(submittedNotice());
@@ -432,6 +440,15 @@ function mountWidget({
       }
       if (messages.querySelector("form.cb-form")) return;
       const form = make("form", "cb-form");
+      const honeypot = offlineSubmission ? make("input") : null;
+      if (honeypot) {
+        form.dataset.offline = "";
+        honeypot.type = "text";
+        honeypot.autocomplete = "off";
+        honeypot.tabIndex = -1;
+        honeypot.hidden = true;
+        form.append(honeypot);
+      }
       form.noValidate = true;
       const booking = !offline && payload.fields.some((field) => field.type === "date" || (field.name || field.id) === "preferred_time");
       const submitLabel = payload.submitLabel || (booking ? "Request appointment" : "Send message");
@@ -519,7 +536,7 @@ function mountWidget({
       form.addEventListener("submit", async (event) => {
         event.preventDefault();
         error.hidden = true;
-        if (conversationId !== currentConversationId()) {
+        if (!sameConversation()) {
           form.remove();
           return;
         }
@@ -537,15 +554,13 @@ function mountWidget({
         form.setAttribute("aria-busy", "true");
         try {
           const fields = Object.fromEntries(new FormData(form));
+          const leadPath = offlineSubmission ? "leads/offline" : "leads";
           const response = await fetch(
-            `${apiBase.replace(/\/$/, "")}/api/v1/leads/${encodeURIComponent(botId)}`,
+            `${apiBase.replace(/\/$/, "")}/api/v1/${leadPath}/${encodeURIComponent(botId)}`,
             {
               method: "POST",
               headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                conversationId,
-                fields,
-              }),
+              body: JSON.stringify(offlineSubmission ? { fields, website: honeypot.value } : { conversationId, fields }),
             },
           );
           if (!response.ok) {
@@ -562,9 +577,10 @@ function mountWidget({
             if (displayed) return;
             throw new Error(body?.message || "We could not send your request. Please try again.");
           }
-          if (!preview && conversationId && currentConversationId() === conversationId)
+          if (offlineSubmission) offlineLeadSubmitted = true;
+          else if (!preview && conversationId && sameConversation())
             storage.setItem(submittedLeadKey, conversationId);
-          if (destroyed || !form.isConnected || conversationId !== currentConversationId()) return;
+          if (destroyed || !form.isConnected || !sameConversation()) return;
           form.remove();
           const summary = [...controls.values()]
             .filter(({ control }) => control.value.trim())
@@ -579,7 +595,7 @@ function mountWidget({
           success.setAttribute("role", "status");
           success.append(svg([{ d: "M20 6 9 17l-5-5" }], "cb-success-icon"), make("p", "cb-success-title", "Thanks! We'll contact you soon."));
           messages.append(summaryRow, success);
-          chatFooter.hidden = false;
+          chatFooter.hidden = offline;
           scroll();
         } catch (requestError) {
           error.textContent = requestError.message || "We could not send your request. Please try again.";
@@ -592,7 +608,7 @@ function mountWidget({
       });
       messages.append(form);
       chatFooter.hidden = true;
-      form.querySelector("input, textarea")?.focus();
+      if (open) form.querySelector(".cb-field input, .cb-field textarea")?.focus();
       scroll();
     };
     const sendMessage = async (message) => {
@@ -744,6 +760,14 @@ function mountWidget({
     renderChips();
     function renderAvailability() {
       renderPresence();
+      const form = messages.querySelector("form.cb-form");
+      if (offline && scheduledOffline()) {
+        if (form && !("offline" in form.dataset)) form.remove();
+        if (!offlineLeadSubmitted) renderLeadForm({ fields: config.lead_fields }, true);
+      } else if (form && "offline" in form.dataset) {
+        form.remove();
+      }
+      chatFooter.hidden = offline || Boolean(messages.querySelector("form.cb-form"));
       input.disabled = offline || limitReached;
       input.setAttribute("aria-disabled", String(input.disabled));
       input.placeholder = offline ? "Chat is currently offline..." : config.texts.inputPlaceholder;
@@ -807,7 +831,7 @@ function mountWidget({
       );
       renderChips();
       renderUsage();
-      input.disabled = false;
+      input.disabled = offline;
       chatFooter.hidden = false;
       input.value = "";
       send.disabled = true;
@@ -832,7 +856,12 @@ function mountWidget({
         if (destroyed) return;
         const oldGreeting = config.texts.greetingMessage;
         const scrollTop = messages.scrollTop;
+        const wasScheduledOffline = scheduledOffline();
         config = nextConfig;
+        const isScheduledOffline = scheduledOffline();
+        if (wasScheduledOffline !== isScheduledOffline) {
+          offline = isScheduledOffline || Boolean(failed || ["paused", "offline"].includes(config.status));
+        }
         input.maxLength = config.limits.messageCharacters;
         promptLimit = config.limits.conversationPrompts;
         limitReached = promptsUsed >= promptLimit;
@@ -857,12 +886,10 @@ function mountWidget({
         autoGrow();
         input.setAttribute("aria-label", config.texts.inputPlaceholder);
         footer.hidden = !config.branding.showBadge;
-        if (messageCount === 1 && oldGreeting !== config.texts.greetingMessage)
+        if (greeting && messageCount === 1 && (oldGreeting !== config.texts.greetingMessage || wasScheduledOffline !== isScheduledOffline))
           renderChatMessage(
             greeting.bubble,
-            failed && config.texts.offlineMessage
-              ? config.texts.offlineMessage
-              : config.texts.greetingMessage,
+            offline ? config.texts.offlineMessage || "Chat is currently offline..." : config.texts.greetingMessage,
           );
         if (!chipsUsed) renderChips();
         renderAvailability();

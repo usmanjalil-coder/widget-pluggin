@@ -785,7 +785,7 @@ input:focus-visible, textarea:not(.cb-input):focus-visible, a:focus-visible { ou
 }
 @media (max-width: 480px) {
   .cb-fixed .cb-launch-label { display: none; }
-  .cb-fixed .cb-window { position: fixed; left: 8px; right: 8px; top: max(8px, env(safe-area-inset-top)); bottom: auto; width: auto; height: calc(100dvh - 16px - env(safe-area-inset-top)); max-height: 640px; border-radius: 16px; }
+  .cb-fixed .cb-window { position: fixed; left: 8px; right: 8px; top: max(8px, env(safe-area-inset-top)); bottom: auto; width: auto; height: calc(100dvh - 16px - env(safe-area-inset-top)); max-height: 640px; }
   .cb-fixed .cb-close { width: 44px; height: 44px; }
   .cb-form input, .cb-form textarea { min-height: 44px; font-size: 16px; }
   .cb-form button { min-height: 44px; }

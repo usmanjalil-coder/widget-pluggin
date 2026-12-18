@@ -86,7 +86,9 @@ function sanitizeConfig(raw, preview = false) {
     : [];
   config.features.leadCapture = Boolean(config.features.leadCapture);
   config.features.dentalNotice = Boolean(config.features.dentalNotice);
-  config.branding.showBadge = Boolean(config.branding.showBadge);
+  config.branding.showBadge = !preview && typeof raw?.show_branding === "boolean"
+    ? raw.show_branding
+    : Boolean(config.branding.showBadge);
   config.branding.badgeText = text(config.branding.badgeText, "", 80);
   config.limits.conversationPrompts = Math.max(
     1,
@@ -115,18 +117,13 @@ async function loadConfig(apiBase, botId) {
     ...config,
     texts: { ...config.texts, avatarUrl: getAvatarUrl(config.texts?.avatarUrl, apiBase) },
   });
-  const key = `cb-config-${botId}`;
-  try {
-    const cached = JSON.parse(sessionStorage.getItem(key) || "null");
-    if (cached && cached.expires > Date.now()) return resolveLogo(cached.config);
-  } catch {}
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 5000);
   let config;
   try {
     const response = await fetch(
       `${apiBase.replace(/\/$/, "")}/api/v1/widget/config/${encodeURIComponent(botId)}`,
-      { headers: { Accept: "application/json" }, signal: controller.signal },
+      { cache: "no-cache", headers: { Accept: "application/json" }, signal: controller.signal },
     );
     if (!response.ok) throw new Error("Configuration unavailable");
     const payload = await response.json();
@@ -134,9 +131,6 @@ async function loadConfig(apiBase, botId) {
   } finally {
     clearTimeout(timeout);
   }
-  try {
-    sessionStorage.setItem(key, JSON.stringify({ config, expires: Date.now() + 60000 }));
-  } catch {}
   return resolveLogo(config);
 }
 export { DEFAULT_CONFIG, deepMerge, loadConfig, sanitizeConfig, scriptOverrides };

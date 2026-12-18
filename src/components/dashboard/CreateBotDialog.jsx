@@ -19,6 +19,7 @@ import { TEXT_LIMITS } from "@/lib/limits";
 import { createBot } from "@/lib/api/bots.api";
 import { getErrorMessage, getFieldErrors, isPlanLimitError } from "@/lib/api-errors";
 import usePlanLimits from "./usePlanLimits";
+import { Tooltip } from "@/components/ui/tooltip";
 import { PlanUpgradeHint } from "./PlanGate";
 
 export default function CreateBotDialog({ createDialogOpen, setCreateDialogOpen, onCreated }) {
@@ -104,7 +105,7 @@ export default function CreateBotDialog({ createDialogOpen, setCreateDialogOpen,
           />
           <BotPurposeField value={purpose} onChange={setPurpose} disabled={creatingBot} />
           {createError && <p role="alert" className="text-xs text-destructive">{createError}</p>}
-          {limitMessage && <PlanUpgradeHint message={limitMessage} role={limitError ? "alert" : "status"} />}
+          {limitMessage && <PlanUpgradeHint id="create-bot-limit" message={limitMessage} role={limitError ? "alert" : "status"} />}
           <DialogFooter className="flex-row justify-end">
             <Button
               type="button"
@@ -115,16 +116,18 @@ export default function CreateBotDialog({ createDialogOpen, setCreateDialogOpen,
             >
               Cancel
             </Button>
-            <Button
-              size="md"
-              variant="primary"
-              loadingLabel="Creating…"
-              loading={creatingBot}
-              type="submit"
-              disabled={blocked}
-            >
-              Create bot
-            </Button>
+            <Tooltip content={limitMessage} disabled={blocked} describedBy="create-bot-limit">
+              <Button
+                size="md"
+                variant="primary"
+                loadingLabel="Creating…"
+                loading={creatingBot}
+                type="submit"
+                disabled={blocked}
+              >
+                Create bot
+              </Button>
+            </Tooltip>
           </DialogFooter>
         </form>
       </DialogContent>

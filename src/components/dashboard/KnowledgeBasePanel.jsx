@@ -60,8 +60,6 @@ const typeDetails = {
   text: { label: "Text", icon: Type },
 };
 
-const DEFAULT_MAX_FILE_MB = 10;
-const BYTES_PER_MB = 1024 * 1024;
 const sourceLink = (item) => {
   if (item.type !== "url") return null;
   try {
@@ -133,15 +131,23 @@ export default function KnowledgeBasePanel({
   const [saving, setSaving] = useState(false);
   const [urlError, setUrlError] = useState("");
   const [fileError, setFileError] = useState("");
-  const [filePlanLimit, setFilePlanLimit] = useState(false);
+  const [planLimitedField, setPlanLimitedField] = useState("");
   const [deleteError, setDeleteError] = useState("");
-  const maxFileMb = planLimits?.maxFileSizeMb ?? DEFAULT_MAX_FILE_MB;
-  const maxFileBytes = maxFileMb * BYTES_PER_MB;
+  const maxFileMb = planLimits?.maxFileSizeMb;
   const crawlingOn = planLimits?.websiteCrawling ?? false;
   const crawlPages = planLimits?.crawlMaxPages ?? null;
   const uploadQuota = planLimits?.fileUploads ?? null;
+  const showSourceError = (field, error) => {
+    const fallback = field === "file" ? "Could not upload this file." : "Could not import this URL.";
+    const message = getFieldErrors(error)[field] || getErrorMessage(error, fallback);
+    setPlanLimitedField(isPlanLimitError(error) ? field : "");
+    if (field === "file") setFileError(message);
+    else setUrlError(message);
+  };
+
   const add = async (payload) => {
     if (saving) return;
+    setPlanLimitedField("");
     if (payload.type === "url") {
       try {
         const parsed = new URL(payload.url);
@@ -163,17 +169,7 @@ export default function KnowledgeBasePanel({
       setFiles([]);
       toast.success("Source accepted. Check its status in Knowledge Base.");
     } catch (nextError) {
-      const fields = getFieldErrors(nextError);
-      // "file" errors leave the upload dialog open with an inline message.
-      if (fields.file) {
-        setFileError(fields.file);
-        setFilePlanLimit(isPlanLimitError(nextError));
-      } else {
-        if (payload.type === "url") {
-          setUrlError(fields.url || getErrorMessage(nextError, "Could not import this URL."));
-        }
-        toast.error(getErrorMessage(nextError, "Could not add this source."));
-      }
+      showSourceError("url", nextError);
     } finally {
       setSaving(false);
     }
@@ -484,7 +480,9 @@ export default function KnowledgeBasePanel({
                 ? crawlingOn
                   ? "Choose a single page or discover pages across this website. Processing runs in the background."
                   : "Import a single page from this website. Processing runs in the background."
-                : `Upload PDF, DOCX, or UTF-8 TXT files, up to ${maxFileMb} MB each.`}
+                : maxFileMb == null
+                  ? "Upload PDF, DOCX, or UTF-8 TXT files."
+                  : `Upload PDF, DOCX, or UTF-8 TXT files, up to ${maxFileMb} MB each.`}
             </DialogDescription>
           </DialogHeader>
           {dialog === "url" && (
@@ -562,7 +560,7 @@ export default function KnowledgeBasePanel({
               />
               {urlError && (
                 <p id="knowledge-url-error" role="alert" className="text-sm text-destructive">
-                  {urlError}
+                  {urlError} {planLimitedField === "url" && <Link href="/dashboard/billing" className="underline">Upgrade</Link>}
                 </p>
               )}
             </form>
@@ -586,11 +584,13 @@ export default function KnowledgeBasePanel({
                 <FileUp className="size-6 text-primary" />
                 <span className="mt-3 text-sm font-medium">Drop files here or choose files</span>
                 <span className="mt-1 text-xs text-muted-foreground">
-                  PDF, DOCX, TXT · max {maxFileMb} MB each
+                  PDF, DOCX, TXT{maxFileMb != null && ` · max ${maxFileMb} MB each`}
                 </span>
                 <input
                   className="sr-only"
                   type="file"
+                  aria-invalid={Boolean(fileError)}
+                  aria-describedby={fileError ? "knowledge-file-error" : undefined}
                   multiple
                   accept=".pdf,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain"
                   onChange={(event) => {
@@ -600,6 +600,11 @@ export default function KnowledgeBasePanel({
                   }}
                 />
               </label>
+              {fileError && (
+                <div id="knowledge-file-error" role="alert" className="text-sm text-destructive">
+                  {fileError} {planLimitedField === "file" && <Link href="/dashboard/billing" className="underline">Upgrade</Link>}
+                </div>
+              )}
               {uploadQuota && (
                 <p className="text-xs text-muted-foreground">
                   {uploadQuota.used} of {uploadQuota.limit} uploads used this billing cycle
@@ -624,11 +629,6 @@ export default function KnowledgeBasePanel({
                   </Button>
                 </div>
               ))}
-              {fileError && (
-                <div role="alert" className="text-sm text-destructive">
-                  {fileError} {filePlanLimit && <Link href="/dashboard/billing" className="underline">Upgrade</Link>}
-                </div>
-              )}
             </div>
           )}
           <DialogFooter>
@@ -655,14 +655,15 @@ export default function KnowledgeBasePanel({
                 dialog === "file"
                   ? async () => {
                       if (!files.length) return;
+                      setFileError("");
+                      setPlanLimitedField("");
                       for (const file of files) {
                         if (
                           !/\.(pdf|docx|txt)$/i.test(file.name) ||
-                          file.size > maxFileBytes ||
                           file.size === 0
                         ) {
                           setFileError(
-                            `${file.name}: choose a PDF, DOCX, or TXT file under ${maxFileMb} MB.`,
+                            `${file.name}: choose a non-empty PDF, DOCX, or TXT file.`,
                           );
                           return;
                         }
@@ -684,10 +685,7 @@ export default function KnowledgeBasePanel({
                         setDialog("");
                         toast.success("Files accepted for processing.");
                       } catch (error) {
-                        setFileError(
-                          getFieldErrors(error).file ||
-                            getErrorMessage(error, "Could not upload this file."),
-                        );
+                        showSourceError("file", error);
                       } finally {
                         setSaving(false);
                       }
