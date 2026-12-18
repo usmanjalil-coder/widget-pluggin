@@ -44,6 +44,14 @@ function pricingMap(plan) {
   return map;
 }
 
+function featureValue(key, features, pricing) {
+  const pricingFeature = pricing.get(key);
+  if (pricingFeature && Object.prototype.hasOwnProperty.call(pricingFeature, "value")) {
+    return pricingFeature.value;
+  }
+  return features.get(key)?.value;
+}
+
 function toCount(value) {
   return typeof value === "number" && Number.isFinite(value) ? value : null;
 }
@@ -73,15 +81,16 @@ function parseStorage(value) {
   return count === null ? null : formatBytes(count);
 }
 
-function lineFor(key, features, pricingEntry) {
+function lineFor(key, features, pricing) {
+  const pricingEntry = pricing.get(key);
   switch (key) {
     case "bots": {
-      const count = toCount(features.get("bots")?.value);
+      const count = toCount(featureValue("bots", features, pricing));
       if (count === null) return { key, text: "Unlimited bots", enabled: true };
       return { key, text: `${count} ${plural(count, "bot", "bots")}`, enabled: true };
     }
     case "conversations": {
-      const count = toCount(features.get("conversations")?.value);
+      const count = toCount(featureValue("conversations", features, pricing));
       if (count === null) return { key, text: "Unlimited conversations / month", enabled: true };
       return {
         key,
@@ -90,7 +99,7 @@ function lineFor(key, features, pricingEntry) {
       };
     }
     case "messages_per_conversation": {
-      const count = toCount(features.get("messages_per_conversation")?.value);
+      const count = toCount(featureValue("messages_per_conversation", features, pricing));
       if (count === null) {
         return { key, text: "Unlimited messages / conversation", enabled: true };
       }
@@ -101,7 +110,7 @@ function lineFor(key, features, pricingEntry) {
       };
     }
     case "domains": {
-      const count = toCount(features.get("domains")?.value);
+      const count = toCount(featureValue("domains", features, pricing));
       if (count === null) return { key, text: "Unlimited allowed domains", enabled: true };
       return {
         key,
@@ -110,7 +119,7 @@ function lineFor(key, features, pricingEntry) {
       };
     }
     case "knowledge_sources": {
-      const count = toCount(features.get("knowledge_sources")?.value);
+      const count = toCount(featureValue("knowledge_sources", features, pricing));
       if (count === null) return { key, text: "Unlimited knowledge sources", enabled: true };
       return {
         key,
@@ -119,8 +128,8 @@ function lineFor(key, features, pricingEntry) {
       };
     }
     case "file_uploads": {
-      const count = toCount(features.get("file_uploads")?.value);
-      const size = toCount(features.get("max_file_size_mb")?.value);
+      const count = toCount(featureValue("file_uploads", features, pricing));
+      const size = toCount(featureValue("max_file_size_mb", features, pricing));
       const base =
         count === null
           ? "Unlimited file uploads"
@@ -132,11 +141,14 @@ function lineFor(key, features, pricingEntry) {
       };
     }
     case "website_crawling": {
-      const feature = features.get("website_crawling");
-      if (feature?.value !== true) {
+      if (featureValue("website_crawling", features, pricing) !== true) {
         return { key, text: "Website crawling", enabled: false };
       }
-      const pages = toCount(features.get("crawl_max_pages")?.value);
+      const pageLimit = featureValue("crawl_max_pages", features, pricing);
+      if (pageLimit === null) {
+        return { key, text: "Unlimited crawl pages", enabled: true };
+      }
+      const pages = toCount(pageLimit);
       return {
         key,
         text:
@@ -147,7 +159,7 @@ function lineFor(key, features, pricingEntry) {
       };
     }
     case "remove_branding": {
-      const removed = features.get("remove_branding")?.value === true;
+      const removed = featureValue("remove_branding", features, pricing) === true;
       return {
         key,
         text: removed ? "Powered-by badge removed" : "Powered-by badge shown",
@@ -163,13 +175,13 @@ function lineFor(key, features, pricingEntry) {
       // "Unlimited storage" row on every card).
       const label = typeof pricingEntry?.label === "string" ? pricingEntry.label.trim() : "";
       if (label) return { key, text: label, enabled: true };
-      const rawValue = pricingEntry?.value ?? features.get("storage_bytes")?.value;
+      const rawValue = featureValue("storage_bytes", features, pricing);
       const storage = parseStorage(rawValue);
       if (storage === null || rawValue === null || rawValue === undefined) return null;
       return { key, text: `Total storage: up to ${storage}`, enabled: true };
     }
     case "api_access": {
-      const allowed = features.get("api_access")?.value === true;
+      const allowed = featureValue("api_access", features, pricing) === true;
       return { key, text: "API access", enabled: allowed };
     }
     default: {
@@ -178,7 +190,9 @@ function lineFor(key, features, pricingEntry) {
       const label = typeof pricingEntry?.label === "string" ? pricingEntry.label.trim() : "";
       if (!label) return null;
       const feature = features.get(key);
-      const enabled = feature?.type === "boolean" ? feature.value === true : true;
+      const enabled = feature?.type === "boolean"
+        ? featureValue(key, features, pricing) === true
+        : true;
       return { key, text: label, enabled };
     }
   }
@@ -204,7 +218,7 @@ export function planLineItems(plan) {
   const features = featureMap(plan);
   const pricing = pricingMap(plan);
   return orderedKeys(plan)
-    .map((key) => lineFor(key, features, pricing.get(key)))
+    .map((key) => lineFor(key, features, pricing))
     .filter(Boolean);
 }
 

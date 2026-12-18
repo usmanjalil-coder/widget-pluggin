@@ -16,10 +16,12 @@ export default function StatCard({
   danger = false,
   loading = false,
   onRetry,
+  "aria-describedby": describedBy,
 }) {
   const card = (
     <Card
       aria-busy={loading}
+      aria-describedby={describedBy}
       className={`flex h-full min-h-28 min-w-0 justify-between gap-1 p-4 transition-colors group-hover:border-primary/40 ${danger ? "border-destructive/30 bg-destructive-bg text-destructive" : ""}`}
     >
       <h2 className={`flex items-center justify-between gap-2 text-[13px] font-medium ${danger ? "" : "text-muted-foreground"}`}>

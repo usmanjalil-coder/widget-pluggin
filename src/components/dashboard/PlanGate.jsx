@@ -1,8 +1,7 @@
 "use client";
 
-import { useId } from "react";
+import { cloneElement, isValidElement, useId } from "react";
 import Link from "next/link";
-import { Tooltip } from "@/components/ui/tooltip";
 
 export function PlanUpgradeHint({ id, message, role }) {
   return (
@@ -24,11 +23,15 @@ export function PlanUpgradeHint({ id, message, role }) {
 export default function PlanGate({ blocked, message, children }) {
   const id = useId();
   if (!blocked) return children;
+  const describedChildren = isValidElement(children)
+    ? cloneElement(children, {
+        "aria-describedby": [children.props["aria-describedby"], id].filter(Boolean).join(" "),
+      })
+    : children;
+
   return (
     <span className="inline-flex max-w-full min-w-0 flex-col gap-1">
-      <Tooltip content={message} side="bottom" disabled describedBy={id}>
-        {children}
-      </Tooltip>
+      {describedChildren}
       <PlanUpgradeHint id={id} message={message} role="status" />
     </span>
   );

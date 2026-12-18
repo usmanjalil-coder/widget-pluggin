@@ -19,7 +19,6 @@ import { TEXT_LIMITS } from "@/lib/limits";
 import { createBot } from "@/lib/api/bots.api";
 import { getErrorMessage, getFieldErrors, isPlanLimitError } from "@/lib/api-errors";
 import usePlanLimits from "./usePlanLimits";
-import { Tooltip } from "@/components/ui/tooltip";
 import { PlanUpgradeHint } from "./PlanGate";
 
 export default function CreateBotDialog({ createDialogOpen, setCreateDialogOpen, onCreated }) {
@@ -116,18 +115,17 @@ export default function CreateBotDialog({ createDialogOpen, setCreateDialogOpen,
             >
               Cancel
             </Button>
-            <Tooltip content={limitMessage} disabled={blocked} describedBy="create-bot-limit">
-              <Button
-                size="md"
-                variant="primary"
-                loadingLabel="Creating…"
-                loading={creatingBot}
-                type="submit"
-                disabled={blocked}
-              >
-                Create bot
-              </Button>
-            </Tooltip>
+            <Button
+              size="md"
+              variant="primary"
+              loadingLabel="Creating…"
+              loading={creatingBot}
+              type="submit"
+              disabled={blocked}
+              aria-describedby={blocked && limitMessage ? "create-bot-limit" : undefined}
+            >
+              Create bot
+            </Button>
           </DialogFooter>
         </form>
       </DialogContent>
