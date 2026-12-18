@@ -688,7 +688,9 @@ function mountWidget({
         if (destroyed || requestGeneration !== generation) return;
         typing.hidden = true;
         reply?.row.remove();
-        if (!preview && err.status === 409 && /message limit/i.test(err.message || "")) {
+        if (err.code === "plan_limit_reached") {
+          addError("This chat is temporarily unavailable. Please contact the business directly.");
+        } else if (!preview && err.status === 409 && /message limit/i.test(err.message || "")) {
           promptsUsed = promptLimit;
           limitReached = true;
           renderUsage();

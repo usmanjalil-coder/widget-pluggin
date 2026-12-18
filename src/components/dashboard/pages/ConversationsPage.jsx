@@ -13,6 +13,7 @@ import { toast } from "sonner";
 import ConversationsPanel from "../ConversationsPanel";
 import PageHeader from "@/components/shared/PageHeader";
 import { getConversation, listConversations, updateConversationStatus } from "@/lib/api/bots.api";
+import { getDashboard } from "@/lib/api/dashboard.api";
 import { getErrorMessage } from "@/lib/api-errors";
 import { useDashboard } from "../dashboard-context";
 
@@ -26,6 +27,13 @@ function BotConversations({ botId, botsLoading, linkedConversationId }) {
   const [range, setRange] = useState("all");
   const [page, setPage] = useState(1);
   const [selectedId, setSelectedId] = useState(linkedConversationId);
+  const { data: overview } = useQuery({
+    queryKey: ["dashboard", "overview"],
+    queryFn: ({ signal }) => getDashboard(signal),
+    retry: false,
+  });
+  const monthlyUsage = overview?.usage?.conversations;
+  const monthlyLimitReached = Number.isFinite(monthlyUsage?.limit) && monthlyUsage.used >= monthlyUsage.limit;
 
   useEffect(() => {
     const timer = setTimeout(() => setSearch(query.trim()), 300);
@@ -100,6 +108,11 @@ function BotConversations({ botId, botsLoading, linkedConversationId }) {
     <div className={`${styles.surface} ${styles.collection} md:flex md:h-full md:min-h-0 md:flex-col md:pt-3 md:pb-4`}>
       <div className="mb-4 shrink-0">
         <PageHeader title="Conversations" description="Review chats and follow up with visitors." />
+        {monthlyLimitReached && (
+          <p role="status" className="mt-2 text-sm font-medium text-destructive">
+            Limit reached · {monthlyUsage.used} of {monthlyUsage.limit} conversations this billing cycle
+          </p>
+        )}
       </div>
       <ConversationsPanel
         conversations={conversations}

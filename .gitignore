@@ -44,4 +44,5 @@ next-env.d.ts
 /docs/screenshots/
 /.screenshots/
 new_data
-design-reference/public/widget.js
+design-reference
+public/widget.js

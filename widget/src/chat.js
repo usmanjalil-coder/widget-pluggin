@@ -35,6 +35,7 @@ async function streamChat({
         : "Chat is temporarily unavailable.");
     const error = new Error(message);
     error.status = response.status;
+    error.code = payload?.code;
     throw error;
   }
   if (!response.body) throw new Error("Chat is temporarily unavailable.");
