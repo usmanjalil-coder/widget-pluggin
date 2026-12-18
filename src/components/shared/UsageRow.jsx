@@ -39,11 +39,10 @@ export default function UsageRow({
       </div>
     );
   }
-  // A zero allowance is shown as full on billing cards with their own summary.
   if (
     !Number.isFinite(used) ||
     used < 0 ||
-    (limit !== null && (!Number.isFinite(limit) || limit < 0 || (limit === 0 && !children)))
+    (limit !== null && (!Number.isFinite(limit) || limit < 0))
   )
     return null;
   const percent = limit === null ? null : limit === 0 ? 100 : Math.min(100, (used / limit) * 100);

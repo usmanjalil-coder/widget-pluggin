@@ -512,6 +512,7 @@ export default function AccountSettingsPanel({
                   <DeleteAccountDialog
                     open={deleteOpen}
                     email={account?.email || ""}
+                    hasPassword={account?.has_password !== false}
                     onOpenChange={setDeleteOpen}
                     onDelete={onDeleteAccount}
                   />

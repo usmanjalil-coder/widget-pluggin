@@ -26,8 +26,8 @@ export default function AccountPage() {
     },
     [setData],
   );
-  const onDeleteAccount = useCallback(async (password) => {
-    await deleteAccount({ password });
+  const onDeleteAccount = useCallback(async (confirmation) => {
+    await deleteAccount(confirmation);
     clearQueryCache();
     removeAuthToken();
     window.location.replace("/login?deleted=1");

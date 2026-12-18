@@ -3,21 +3,17 @@
 import { useId } from "react";
 import Link from "next/link";
 import { Tooltip } from "@/components/ui/tooltip";
-import { cn } from "@/lib/utils";
 
-export function PlanUpgradeHint({ id, message, role, touchOnly = false }) {
+export function PlanUpgradeHint({ id, message, role }) {
   return (
     <span
       role={role}
-      className={cn(
-        "block max-w-sm text-xs font-normal text-muted-foreground",
-        touchOnly && "sr-only [@media(hover:none)]:not-sr-only",
-      )}
+      className="block max-w-sm text-xs font-normal text-muted-foreground"
     >
       <span id={id}>{message}</span>{" "}
       <Link
         href="/dashboard/billing"
-        className={cn("underline underline-offset-2", touchOnly && "hidden [@media(hover:none)]:inline")}
+        className="underline underline-offset-2"
       >
         Upgrade
       </Link>
@@ -33,7 +29,7 @@ export default function PlanGate({ blocked, message, children }) {
       <Tooltip content={message} side="bottom" disabled describedBy={id}>
         {children}
       </Tooltip>
-      <PlanUpgradeHint id={id} message={message} touchOnly />
+      <PlanUpgradeHint id={id} message={message} role="status" />
     </span>
   );
 }

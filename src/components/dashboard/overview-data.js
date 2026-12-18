@@ -35,7 +35,7 @@ export function planDetails(data, billing) {
     const used = metric?.used;
     const limit = source ? metric?.limit : feature?.value;
     if (disabled(metric) || !Number.isFinite(used) || used < 0) continue;
-    if (limit !== null && (!Number.isFinite(limit) || limit <= 0)) continue;
+    if (limit !== null && (!Number.isFinite(limit) || limit < 0)) continue;
     const scale = (source ?? key) === "storage_bytes" ? 1024 ** 2 : 1;
     rows.push({ ...props, key, used: used / scale, limit: limit === null ? null : limit / scale });
   }

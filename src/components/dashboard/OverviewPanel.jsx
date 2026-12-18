@@ -58,17 +58,22 @@ function Statistics({ data, plan, bot, capped, pending }) {
     helper =
       cycle.limit === null
         ? "Unlimited"
-        : Math.floor((100 * cycle.used) / cycle.limit) +
-          "% of " +
-          format(cycle.limit) +
-          " monthly limit";
+        : cycle.limit === 0
+          ? `${format(cycle.used)} of 0 monthly limit`
+          : Math.floor((100 * cycle.used) / cycle.limit) +
+            "% of " +
+            format(cycle.limit) +
+            " monthly limit";
   }
   const cards = [
     {
       label: cycle || pending ? "Conversations (this cycle)" : "Conversations",
       value: conversations,
       icon: capped ? CircleAlert : MessageSquare,
-      helper: conversations === 0 ? "No conversations yet" : helper,
+      helper:
+        conversations === 0 && cycle?.limit !== 0
+          ? "No conversations yet"
+          : helper,
       href: "/dashboard/conversations",
       danger: capped,
     },
@@ -124,7 +129,7 @@ export default function OverviewPanel({ firstName, overview, billing, sources, b
   const plan = planDetails(data, billing.data);
   const cycle = plan.conversations;
   const cap =
-    cycle?.limit && cycle.used >= cycle.limit
+    cycle && cycle.limit !== null && cycle.used >= cycle.limit
       ? format(cycle.used) + " / " + format(cycle.limit)
       : null;
   const empty = (plan.bots?.used ?? data?.account?.total_bots) === 0;

@@ -17,7 +17,13 @@ import { getErrorMessage, getFieldErrors } from "@/lib/api-errors";
 const NOTICE =
   "Your subscription will be cancelled immediately, you will not be refunded for the remaining period, and your data will be permanently deleted within 30 days. Invoices are retained where required by law.";
 
-export default function DeleteAccountDialog({ open, email, onOpenChange, onDelete }) {
+export default function DeleteAccountDialog({
+  open,
+  email,
+  hasPassword = true,
+  onOpenChange,
+  onDelete,
+}) {
   const [password, setPassword] = useState("");
   const [confirmation, setConfirmation] = useState("");
   const [error, setError] = useState("");
@@ -25,8 +31,8 @@ export default function DeleteAccountDialog({ open, email, onOpenChange, onDelet
 
   const emailMatches =
     Boolean(email) &&
-    confirmation.trim().toLowerCase() === email.trim().toLowerCase();
-  const canSubmit = Boolean(password) && emailMatches && !deleting;
+    confirmation.toLowerCase() === email.toLowerCase();
+  const canSubmit = (!hasPassword || Boolean(password)) && emailMatches && !deleting;
 
   const close = () => {
     if (deleting) return;
@@ -42,10 +48,12 @@ export default function DeleteAccountDialog({ open, email, onOpenChange, onDelet
     setDeleting(true);
     setError("");
     try {
-      await onDelete(password);
+      await onDelete(hasPassword ? { password } : { confirmEmail: confirmation });
     } catch (requestError) {
+      const fields = getFieldErrors(requestError);
       setError(
-        getFieldErrors(requestError).current_password ||
+        fields.current_password ||
+          fields.confirm_email ||
           getErrorMessage(requestError, "Could not delete your account. Please try again."),
       );
       setDeleting(false);
@@ -65,23 +73,27 @@ export default function DeleteAccountDialog({ open, email, onOpenChange, onDelet
           <DialogDescription>{NOTICE}</DialogDescription>
         </DialogHeader>
         <form className="space-y-4" onSubmit={submit}>
+          {hasPassword && (
+            <div className="space-y-1.5">
+              <Label htmlFor="delete-account-password">Current password</Label>
+              <PasswordInput
+                id="delete-account-password"
+                autoComplete="current-password"
+                value={password}
+                disabled={deleting}
+                aria-invalid={Boolean(error)}
+                aria-describedby={error ? "delete-account-error" : undefined}
+                onChange={(event) => {
+                  setPassword(event.target.value);
+                  setError("");
+                }}
+              />
+            </div>
+          )}
           <div className="space-y-1.5">
-            <Label htmlFor="delete-account-password">Current password</Label>
-            <PasswordInput
-              id="delete-account-password"
-              autoComplete="current-password"
-              value={password}
-              disabled={deleting}
-              aria-invalid={Boolean(error)}
-              aria-describedby={error ? "delete-account-error" : undefined}
-              onChange={(event) => {
-                setPassword(event.target.value);
-                setError("");
-              }}
-            />
-          </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="delete-account-confirm">Type {email} to confirm</Label>
+            <Label htmlFor="delete-account-confirm">
+              {hasPassword ? `Type ${email} to confirm` : "Type your email to confirm"}
+            </Label>
             <Input
               id="delete-account-confirm"
               type="email"

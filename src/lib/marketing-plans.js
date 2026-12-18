@@ -11,7 +11,7 @@ const getCatalog = createPlanCatalog({
     const response = await fetch(`${base}/api/v1/plans`, {
       headers: { Accept: "application/json" },
       cache: "force-cache",
-      next: { revalidate: 300 },
+      next: { revalidate: 60 },
       signal: AbortSignal.timeout(5000),
     });
     if (!response.ok) throw new Error("Public plan request failed.");

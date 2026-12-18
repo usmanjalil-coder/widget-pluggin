@@ -19,7 +19,9 @@ function count(value) {
 }
 
 function botCountLabel(limit) {
-  return limit === null ? "unlimited bots" : `${limit} ${limit === 1 ? "bot" : "bots"}`;
+  return limit === null
+    ? "unlimited chatbots"
+    : `${limit} ${limit === 1 ? "chatbot" : "chatbots"}`;
 }
 
 /**
@@ -49,14 +51,7 @@ export default function usePlanLimits() {
     : ready ? "" : "Your plan limits couldn’t be loaded.";
 
   if (botsReached) {
-    const upgrade = plans.find((item) => {
-      const limit = feature(item, "bots")?.value;
-      return item.key !== plan.key && (limit === null || (count(limit) !== null && limit > botsUsed));
-    });
     botCreationMessage = `Your ${plan.name} plan includes ${botCountLabel(botsAllowed)}.`;
-    if (upgrade) {
-      botCreationMessage += ` Upgrade to ${upgrade.name} for ${botCountLabel(feature(upgrade, "bots").value)}.`;
-    }
   }
   const sizeFeature = feature(plan, "max_file_size_mb");
   const uploadsFeature = feature(plan, "file_uploads");
