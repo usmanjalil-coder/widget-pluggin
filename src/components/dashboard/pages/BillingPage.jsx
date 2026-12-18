@@ -27,7 +27,6 @@ import {
   getBillingInvoices,
   getBillingOverview,
   getBillingPortalUrl,
-  getInvoicePdfUrl,
   resumeBillingPlan,
 } from "@/lib/api/billing.api";
 import { getErrorMessage } from "@/lib/api-errors";
@@ -550,9 +549,7 @@ export default function BillingPage() {
                           setPendingAction(`invoice-${invoice.id}`);
                           try {
                             window.location.assign(
-                              invoice.provider === "paddle"
-                                ? await getInvoicePdfUrl(invoice.id)
-                                : invoice.downloadUrl,
+                              invoice.downloadUrl,
                             );
                           } catch (error) {
                             toast.error(getErrorMessage(error, "Could not open invoice PDF."));

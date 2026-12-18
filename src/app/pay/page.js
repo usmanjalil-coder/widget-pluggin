@@ -1,4 +1,4 @@
-import PaddleCheckoutPage from "./paddle-checkout-page";
+import CheckoutRedirectPage from "./checkout-redirect-page";
 
 export const metadata = {
   title: "Secure checkout",
@@ -6,5 +6,5 @@ export const metadata = {
 };
 
 export default function PayPage() {
-  return <PaddleCheckoutPage />;
+  return <CheckoutRedirectPage />;
 }

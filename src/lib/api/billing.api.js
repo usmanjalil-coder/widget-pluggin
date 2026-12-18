@@ -42,7 +42,3 @@ export const getPaymentMethodUrl = async () =>
 
 export const getBillingPortalUrl = async () =>
   (await callApi({ url: "billing/portal", method: "POST", data: {}, toastr: false })).data.url;
-
-export const getInvoicePdfUrl = async (invoiceId) =>
-  (await callApi({ url: `billing/invoices/${invoiceId}/pdf`, cache: "no-store", toastr: false })).data.url;
-

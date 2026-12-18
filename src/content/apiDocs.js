@@ -66,7 +66,7 @@ for await (const chunk of res.body) {
     const data = JSON.parse(rawData);
     if (event === "token") process.stdout.write(data.token);
     else if (event === "error") console.error("\\n[error]", data.message);
-    else if (event === "done") console.log("\\n[done]");
+    else if (event === "done") process.stdout.write("\\n[done]");
   }
 }`;
 }
@@ -116,7 +116,7 @@ export const apiDocs = {
   ],
   authentication: [
     "Authenticate every request with a secret API key in the Authorization header using the Bearer scheme.",
-    "API keys use the format tv_live_ followed by 40 random characters (48 characters total). The full key is shown once at creation time in Account Settings > API keys. The API currently allows up to 5 active keys per account; this cap is fixed in the API-key service and separate from plan entitlements.",
+    "API keys use the format tv_live_ followed by 40 random characters (48 characters total). The full key is shown once at creation time in Account Settings > API keys. The API currently allows up to 5 active keys per account; Reaching this cap returns HTTP 422 with code max_api_keys_reached, limit api_keys, current, and allowed.",
   ],
   headers: [
     {
@@ -218,7 +218,7 @@ export const apiDocs = {
       status: "403",
       code: "plan_not_allowed",
       meaning: "The owner's current plan does not include API access.",
-      action: "Upgrade to Starter or Pro in Billing.",
+      action: "Review plans that include API access in Billing.",
     },
     {
       status: "403",
@@ -228,8 +228,8 @@ export const apiDocs = {
     },
     {
       status: "403",
-      code: "—",
-      meaning: "A monthly plan quota is reached; the response includes code plan_limit_reached and affected limit details.",
+      code: "plan_limit_reached",
+      meaning: "A plan quota is reached. The response includes limit, current, and allowed.",
       action: "Wait for the next billing cycle or upgrade your plan.",
     },
     {
