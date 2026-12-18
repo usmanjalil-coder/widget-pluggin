@@ -304,19 +304,12 @@ export default function KnowledgeBasePanel({
                               Processing
                             </Badge>
                           ) : item.status === "failed" ? (
-                            <span className="flex items-center gap-2">
+                            <div className="flex min-w-32 max-w-64 flex-col items-start gap-1 whitespace-normal">
                               <Badge tone="danger">Failed</Badge>
-                              <Tooltip content={item.error || "We could not read this source."}>
-                                <Button
-                                  aria-label="Source processing error"
-                                  size="icon-sm"
-                                  variant="ghost"
-                                  type="button"
-                                >
-                                  <AlertCircle className="size-4" />
-                                </Button>
-                              </Tooltip>
-                            </span>
+                              <p className="text-xs text-muted-foreground">
+                                {item.error || "We could not read this source."}
+                              </p>
+                            </div>
                           ) : (
                             <StatusBadge status="ready" />
                           )}
@@ -407,6 +400,11 @@ export default function KnowledgeBasePanel({
                         </Button>
                       </div>
                     </div>
+                    {item.status === "failed" && (
+                      <p className="text-xs text-muted-foreground">
+                        {item.error || "We could not read this source."}
+                      </p>
+                    )}
                   </Card>
                 );
               })}
