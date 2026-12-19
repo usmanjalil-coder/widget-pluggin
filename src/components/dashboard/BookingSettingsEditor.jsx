@@ -220,6 +220,9 @@ export default function BookingSettingsEditor({ settings, updateDraftField, capt
           )}
         </div>
       )}
+      <p className="text-sm text-muted-foreground">
+        Working hours are shared with visitors when they ask about your timings.
+      </p>
       <details ref={scheduleRef}>
         <summary>
           <span>{scheduleSummary(hours)}</span>
