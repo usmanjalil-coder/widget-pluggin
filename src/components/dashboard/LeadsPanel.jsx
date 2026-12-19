@@ -2,7 +2,7 @@
 
 import styles from "@/components/dashboard/PanelStyles.module.css";
 import PanelLoading, { LoadingValue } from "@/components/shared/PanelLoading";
-import { useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 import Link from "next/link";
 import { toast } from "sonner";
 import {
@@ -16,7 +16,7 @@ import {
   Phone,
   Search,
 } from "lucide-react";
-import { Button, Card, EmptyState, Input } from "@/components/ui";
+import { Button, Card, EmptyState, Input, Textarea } from "@/components/ui";
 import { getErrorMessage } from "@/lib/api-errors";
 import {
   Table,
@@ -44,6 +44,68 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import { Tooltip } from "@/components/ui/tooltip";
+
+function LeadNotes({ lead, onSave }) {
+  const fieldId = useId();
+  const [draft, setDraft] = useState(lead.notes ?? "");
+  const [saving, setSaving] = useState(false);
+  const [saved, setSaved] = useState(false);
+  const [error, setError] = useState("");
+  const length = Array.from(draft).length;
+  const limit = 1000;
+
+  const save = async () => {
+    setSaving(true);
+    setSaved(false);
+    setError("");
+    try {
+      const notes = await onSave(lead.id, draft.trim() || null);
+      setDraft(notes ?? "");
+      setSaved(true);
+    } catch (failure) {
+      setError(getErrorMessage(failure, "Could not save notes. Try again."));
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <div className="space-y-2">
+      <label htmlFor={fieldId} className="text-xs font-medium text-muted-foreground">Notes</label>
+      <Textarea
+        id={fieldId}
+        value={draft}
+        rows={4}
+        maxLength={limit * 2}
+        className="text-base md:text-sm"
+        readOnly={saving}
+        aria-invalid={Boolean(error)}
+        aria-describedby={error || length >= 900 ? fieldId + "-feedback" : undefined}
+        onChange={(event) => {
+          setDraft(Array.from(event.target.value).slice(0, limit).join(""));
+          setSaved(false);
+          setError("");
+        }}
+      />
+      <div id={fieldId + "-feedback"}>
+        {length >= 900 && <p className="text-xs text-muted-foreground">{length} / {limit}</p>}
+        {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+      </div>
+      <div className="flex items-center gap-2">
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          disabled={saving || draft.trim() === (lead.notes ?? "")}
+          onClick={save}
+        >
+          {saving ? "Saving…" : "Save"}
+        </Button>
+        <span role="status" className="text-xs text-muted-foreground">{saved ? "Saved" : ""}</span>
+      </div>
+    </div>
+  );
+}
 
 const statuses = ["all", "new", "confirmed", "done"];
 const relativeTime = (value, now) => {
@@ -143,6 +205,7 @@ export default function LeadsPanel({
   detailError,
   onDetailRetry,
   onStatusChange,
+  onSaveNotes,
   onExport,
 }) {
   const [now] = useState(() => Date.now());
@@ -473,7 +536,6 @@ export default function LeadsPanel({
                 ["Interest", selected.interest || "General inquiry"],
                 ["Source", sourceLabel(selected.source)],
                 [appointment.label, appointment.value],
-                ["Notes", selected.notes || "No notes yet."],
               ].map(([label, value]) => (
                 <div key={label} className="py-2.5">
                   <dt className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">{label}</dt>
@@ -481,6 +543,9 @@ export default function LeadsPanel({
                 </div>
               ))}
               </dl>
+              {Object.hasOwn(selected, "notes") && (
+                <LeadNotes key={selected.id} lead={selected} onSave={onSaveNotes} />
+              )}
               <div>
                 <p className="mb-1 text-[11px] uppercase tracking-wide text-muted-foreground">Status</p>
                 <StatusSelect

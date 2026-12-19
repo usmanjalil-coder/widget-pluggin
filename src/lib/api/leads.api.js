@@ -11,8 +11,8 @@ export const getLead = async (botId, leadId, signal) =>
     cache: "no-store",
     signal,
   })).data;
-export const updateLeadStatus = async (botId, leadId, status) =>
+export const updateLead = async (botId, leadId, changes) =>
   (await request(`${leadsPath(botId)}/${encodeURIComponent(leadId)}`, {
     method: "PATCH",
-    data: { status },
+    data: changes,
   })).data;

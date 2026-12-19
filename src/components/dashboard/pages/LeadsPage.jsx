@@ -16,7 +16,7 @@ import { getBot } from "@/lib/api/bots.api";
 import { botQueryKey } from "@/lib/query-client";
 import LeadsPanel from "../LeadsPanel";
 import PageHeader from "@/components/shared/PageHeader";
-import { getLead, listLeads, updateLeadStatus } from "@/lib/api/leads.api";
+import { getLead, listLeads, updateLead } from "@/lib/api/leads.api";
 import { getErrorMessage } from "@/lib/api-errors";
 import { useDashboard } from "../dashboard-context";
 
@@ -63,7 +63,7 @@ function BotLeads({ botId, botsLoading }) {
     retry: false,
   });
   const updateMutation = useMutation({
-    mutationFn: ({ leadId, value }) => updateLeadStatus(botId, leadId, value),
+    mutationFn: ({ leadId, value }) => updateLead(botId, leadId, { status: value }),
     onSuccess: async (updated) => {
       client.setQueryData(["lead", botId, updated.id], (current) =>
         current ? { ...current, status: updated.status } : current,
@@ -79,6 +79,16 @@ function BotLeads({ botId, botsLoading }) {
     } catch (error) {
       toast.error(getErrorMessage(error, "Could not update lead."));
     }
+  };
+  const onSaveNotes = async (leadId, notes) => {
+    const updated = await updateLead(botId, leadId, { notes });
+    const queryKey = ["lead", botId, leadId];
+    await client.cancelQueries({ queryKey, exact: true });
+    client.setQueryData(queryKey, (current) =>
+      current ? { ...current, notes: updated.notes } : current,
+    );
+    void client.invalidateQueries({ queryKey: ["leads", botId] });
+    return updated.notes;
   };
   const onExport = async () => {
     const rows = [];
@@ -155,6 +165,7 @@ function BotLeads({ botId, botsLoading }) {
         }
         onDetailRetry={detailQuery.refetch}
         onStatusChange={onStatusChange}
+        onSaveNotes={onSaveNotes}
         onExport={onExport}
       />
     </div>
