@@ -20,30 +20,28 @@ function applyTheme(host, config) {
     const offset = Number.isInteger(value) ? Math.min(64, Math.max(0, value)) : 0;
     host.style.setProperty(`--cb-offset-${axis}`, `${offset}px`);
   }
+  const messageSize = config.font_size === "sm" ? 13 : config.font_size === "lg" ? 16 : 14;
+  host.style.setProperty("--cb-message-size", messageSize + "px");
   host.style.setProperty("--cb-primary", config.theme.primaryColor);
-  // Black text needs a gentler gradient near the contrast threshold.
-  const foreground = onPrimary(config.theme.primaryColor);
-  const hex = config.theme.primaryColor;
-  const fullHex = hex.length === 4 ? `#${hex[1]}${hex[1]}${hex[2]}${hex[2]}${hex[3]}${hex[3]}` : hex;
-  let shade = 14;
-  if (foreground !== "#ffffff") {
-    for (; shade > 0; shade -= 1) {
-      const darker = "#" + [1, 3, 5].map((start) =>
-        Math.floor(parseInt(fullHex.slice(start, start + 2), 16) * (1 - shade / 100)).toString(16).padStart(2, "0"),
-      ).join("");
-      if ((luminance(darker) + 0.05) / (luminance(foreground) + 0.05) >= 4.5) break;
-    }
-  }
-  host.style.setProperty("--cb-primary-shade", `color-mix(in srgb, var(--cb-primary) ${100 - shade}%, black)`);
-  host.style.setProperty("--cb-primary-tint", "color-mix(in srgb, var(--cb-primary) 10%, var(--cb-bg))");
-  host.style.setProperty("--cb-outline", dark ? "#343b46" : "#cbd5e1");
+  host.style.setProperty("--cb-primary-tint", dark
+    ? "color-mix(in srgb, var(--cb-primary) 14%, var(--cb-bg))"
+    : "hsl(from var(--cb-primary) calc(h - 6) s 96.7%)");
+  host.style.setProperty("--cb-bubble", dark
+    ? "color-mix(in srgb, var(--cb-primary) 12%, var(--cb-surface))"
+    : "var(--cb-primary-tint)");
+  host.style.setProperty("--cb-accent-ink", dark
+    ? "color-mix(in srgb, var(--cb-primary) 42%, white)"
+    : luminance(config.theme.primaryColor) <= 0.16
+      ? "var(--cb-primary)"
+      : "color-mix(in srgb, var(--cb-primary) 46%, black)");
+  host.style.setProperty("--cb-outline", dark ? "#24323f" : "#e8ecef");
   host.style.setProperty("--cb-success-tint", dark ? "#0b241b" : "#ecfdf5");
   host.style.colorScheme = dark ? "dark" : "light";
   host.style.setProperty("--cb-on-primary", onPrimary(config.theme.primaryColor));
-  host.style.setProperty("--cb-bg", dark ? "#15181c" : "#ffffff");
-  host.style.setProperty("--cb-surface", dark ? "#0e1013" : "#f8fafc");
-  host.style.setProperty("--cb-text", dark ? "#f4f4f5" : "#0f172a");
-  host.style.setProperty("--cb-muted", dark ? "#a1a1aa" : "#475569");
+  host.style.setProperty("--cb-bg", dark ? "#121a21" : "#ffffff");
+  host.style.setProperty("--cb-surface", dark ? "#18222b" : "#f8fafc");
+  host.style.setProperty("--cb-text", dark ? "#f1f5f9" : "#18232d");
+  host.style.setProperty("--cb-muted", dark ? "#94a3b8" : "#64748b");
   host.style.setProperty("--cb-success", dark ? "#6ee7b7" : "#047857");
   host.style.setProperty("--cb-danger", dark ? "#fca5a5" : "#dc2626");
   host.style.setProperty("--cb-radius", `${config.theme.borderRadius}px`);

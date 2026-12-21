@@ -6,8 +6,8 @@ import { Button } from "@/components/ui";
 import { Tooltip } from "@/components/ui/tooltip";
 import { dashboardAvatarUrl } from "@/lib/avatars";
 import { getToken } from "@/lib/api";
-import { WIDGET_VERSION } from "../../../widget/src/version.js";
-import { getWidgetScriptUrl } from "@/lib/widget-script-url";
+import { sanitizeConfig } from "../../../widget/src/config.js";
+import { brand } from "@/lib/brand";
 import PanelLoading from "@/components/shared/PanelLoading";
 import panel from "./PanelStyles.module.css";
 import styles from "./Appearance.module.css";
@@ -19,21 +19,6 @@ import {
   SheetTitle,
   SheetDescription,
 } from "@/components/ui/sheet";
-
-let widgetScriptPromise;
-function loadWidget() {
-  if (window.ChatbotWidget?.version === WIDGET_VERSION) return Promise.resolve();
-  if (!widgetScriptPromise)
-    widgetScriptPromise = new Promise((resolve, reject) => {
-      const script = document.createElement("script");
-      script.src = getWidgetScriptUrl(WIDGET_VERSION);
-      script.defer = true;
-      script.onload = resolve;
-      script.onerror = reject;
-      document.head.append(script);
-    });
-  return widgetScriptPromise;
-}
 
 export default function AppearancePreview({
   botId,
@@ -131,20 +116,24 @@ export default function AppearancePreview({
   useEffect(() => {
     let cancelled = false;
     const timer = setTimeout(() => {
-      void loadWidget()
-        .then(async () => {
+      void import("../../../widget/src/ui.js")
+        .then(({ mountWidget }) => {
           if (cancelled || !host.current) return;
-          const instance = await window.ChatbotWidget.init({
+          const mounted = mountWidget({
             botId,
             apiBase: process.env.NEXT_PUBLIC_API_BASE_URL,
             getAuthToken: getToken,
             container: host.current,
-            config: latestConfig.current,
+            config: sanitizeConfig(latestConfig.current, true),
+            brandBadgeIconUrl: brand.widgetBadgeIconPath,
             defaultOpen: true,
             preview: true,
             previewMessages: initialPreviewMessages.current,
           });
-          if (!instance) throw new Error("Preview unavailable");
+          const instance = {
+            ...mounted,
+            update: (next) => mounted.update(sanitizeConfig(next, true)),
+          };
           if (cancelled) instance.destroy();
           else {
             widget.current = instance;
@@ -153,7 +142,6 @@ export default function AppearancePreview({
           }
         })
         .catch(() => {
-          widgetScriptPromise = undefined;
           if (!cancelled) setStatus("error");
         });
     }, 0);

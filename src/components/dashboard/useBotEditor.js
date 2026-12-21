@@ -25,6 +25,8 @@ function appearancePayload(draft, canRemoveBranding) {
   const theme = draft.theme || {};
 
   return {
+    launcher_icon: draft.launcher_icon ?? "brand",
+    font_size: draft.font_size ?? "md",
     theme: {
       primaryColor: textValue(theme.primaryColor),
       mode: textValue(theme.mode) || "light",
@@ -154,11 +156,15 @@ export default function useBotEditor({
         draft &&
         (logoFile ||
           JSON.stringify({
+            launcher_icon: draft.launcher_icon ?? "brand",
+            font_size: draft.font_size ?? "md",
             theme: draft.theme,
             texts: draft.texts,
             branding: compareBranding ? draft.branding : undefined,
           }) !==
             JSON.stringify({
+              launcher_icon: bot.launcher_icon ?? "brand",
+              font_size: bot.font_size ?? "md",
               theme: bot.theme,
               texts: bot.texts,
               branding: compareBranding ? bot.branding : undefined,

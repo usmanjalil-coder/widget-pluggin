@@ -1,3 +1,4 @@
+import { launcherIcons, normalizeLauncherIcon } from "./launcher-icons.js";
 import { storage } from "./storage.js";
 import { styles } from "./styles.js";
 import { streamChat } from "./chat.js";
@@ -24,28 +25,19 @@ const svg = (paths, className = "") => {
   });
   return el;
 };
-const chatIcon = () =>
-  svg(
-    [
-      {
-        d: "M20 11.5a7.5 7.5 0 0 1-7.8 7.49 8.7 8.7 0 0 1-3.12-.58L4 20l1.5-4.2A7.25 7.25 0 0 1 4 11.5 7.5 7.5 0 0 1 11.75 4 7.5 7.5 0 0 1 20 11.5Z",
-      },
-      { d: "M8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01" },
-    ],
-    "cb-icon cb-icon-chat",
-  );
-const botIcon = () =>
-  svg(
-    [
-      { tag: "rect", x: 3, y: 7, width: 18, height: 14, rx: 4 },
-      { d: "M12 7V4M10 3h4" },
-      { d: "M8 13h.01M16 13h.01M9 17h6" },
-    ],
-    "cb-bot-icon",
-  );
+function presetIcon(preset, className) {
+  const name = normalizeLauncherIcon(preset);
+  const path = { d: launcherIcons[name] };
+  if (name === "brand") Object.assign(path, { fill: "currentColor", stroke: "none", "fill-rule": "evenodd" });
+  return svg([path], className);
+}
+function launcherIcon(config) {
+  return presetIcon(config.launcher_icon, "cb-icon cb-icon-chat");
+}
+const botIcon = () => presetIcon("brand", "cb-bot-icon");
 const xIcon = (className = "cb-icon cb-icon-close") =>
   svg([{ d: "m7 7 10 10M17 7 7 17" }], className);
-const sendIcon = () => svg([{ d: "M12 19V5M6.5 10.5 12 5l5.5 5.5" }]);
+const sendIcon = () => svg([{ d: "M22 2L11 13M22 2L15 22L11 13L2 9L22 2Z" }]);
 const retryIcon = () => svg([
   { d: "M3 12a9 9 0 1 0 2.6-6.4L3 8" },
   { d: "M3 3v5h5" },
@@ -90,7 +82,7 @@ function mountWidget({
   launcher.type = "button";
   launcher.setAttribute("aria-label", `Open ${config.texts.botName} chat`);
   launcher.setAttribute("aria-expanded", "false");
-  launcher.append(chatIcon(), xIcon());
+  launcher.append(launcherIcon(config), xIcon());
   if (config.texts.launcherLabel)
     launchArea.append(make("span", "cb-launch-label", config.texts.launcherLabel));
   launchArea.append(launcher);
@@ -144,6 +136,9 @@ function mountWidget({
     },
     update(nextConfig) {
       if (destroyed) return;
+      if (nextConfig.launcher_icon !== config.launcher_icon) {
+        launcher.firstElementChild.replaceWith(launcherIcon(nextConfig));
+      }
       config = nextConfig;
       if (panel) panel.update(nextConfig);
       else {
@@ -185,7 +180,7 @@ function mountWidget({
       const image = make("img", className);
       image.src = source;
       image.alt = "";
-      image.width = variant === "header" ? 36 : 28;
+      image.width = variant === "header" ? 36 : 24;
       image.height = image.width;
       return image;
     };
@@ -239,9 +234,10 @@ function mountWidget({
     send.append(sendIcon());
     compose.append(input, counter, send);
     const chatFooter = make("div", "cb-chat-footer");
-    chatFooter.append(chips, usage, compose);
+    chatFooter.append(chips, compose);
     win.append(header, messages, typing, chatFooter);
-    const footer = make("footer", "cb-footer");
+    const meta = make("footer", "cb-meta");
+    const footer = make("span", "cb-footer");
     const footerIcon = make("img", "cb-brand-icon");
     footerIcon.src = brandBadgeIconUrl;
     footerIcon.alt = "";
@@ -255,7 +251,8 @@ function mountWidget({
     credit.append("Powered by ", brandLink);
     footer.append(footerIcon, credit);
     footer.hidden = !config.branding.showBadge;
-    win.append(footer);
+    meta.append(footer, usage);
+    win.append(meta);
     root.append(win);
     let generation = 0;
     let activeRequest = null;

@@ -1,5 +1,8 @@
 import { brandColors } from "../../src/config/brand.js";
+import { normalizeLauncherIcon } from "./launcher-icons.js";
 const DEFAULT_CONFIG = {
+  launcher_icon: "brand",
+  font_size: "md",
   theme: {
     primaryColor: brandColors.lightPrimary,
     mode: "light",
@@ -49,6 +52,8 @@ export function normalizeWindowSize(value) {
 }
 function sanitizeConfig(raw, preview = false) {
   const config = deepMerge(DEFAULT_CONFIG, raw || {});
+  config.launcher_icon = normalizeLauncherIcon(config.launcher_icon);
+  if (!["sm", "lg"].includes(config.font_size)) config.font_size = "md";
   config.theme.primaryColor = HEX_COLOR.test(config.theme.primaryColor)
     ? config.theme.primaryColor
     : DEFAULT_CONFIG.theme.primaryColor;

@@ -15,6 +15,7 @@ import BotSaveBar from "./BotSaveBar";
 import { PlanUpgradeHint } from "./PlanGate";
 import { HEX_COLOR, TEXT_LIMITS } from "@/lib/limits";
 import { DEFAULT_CONFIG } from "../../../widget/src/config.js";
+import { launcherIcons, normalizeLauncherIcon } from "../../../widget/src/launcher-icons.js";
 import { onPrimary } from "../../../widget/src/theme.js";
 import styles from "./Appearance.module.css";
 
@@ -125,10 +126,10 @@ function Colors({ theme, errors, update }) {
   );
 }
 
-function AdvancedLayout({ theme, update, reset, errors }) {
+function AdvancedLayout({ theme, launcherIcon, fontSize, choose, update, reset, errors }) {
   const [expanded, setExpanded] = useState(false);
   const invalid = Object.keys(errors).some((key) =>
-    /^theme\.(position|fontFamily|offsetX|offsetY|borderRadius|windowSize)$/.test(key),
+    ["launcher_icon", "font_size"].includes(key) || /^theme\.(position|fontFamily|offsetX|offsetY|borderRadius|windowSize)$/.test(key),
   );
   const [dismissedErrors, setDismissedErrors] = useState(null);
   const open = expanded || (invalid && dismissedErrors !== errors);
@@ -207,6 +208,41 @@ function AdvancedLayout({ theme, update, reset, errors }) {
             <FieldError id="window-size-error" message={errors["theme.windowSize"]} />
           </div>
         </div>
+        <fieldset className="mt-4 space-y-2">
+          <legend className="text-sm font-medium">Launcher icon</legend>
+          <div className="grid grid-cols-5 gap-1.5">
+            {Object.entries(launcherIcons).map(([name, path]) => (
+              <Button
+                key={name}
+                type="button"
+                variant={normalizeLauncherIcon(launcherIcon) === name ? "primary" : "secondary"}
+                aria-pressed={normalizeLauncherIcon(launcherIcon) === name}
+                aria-label={name + " launcher icon"}
+                title={name}
+                onClick={() => choose("launcher_icon", name)}
+              >
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill={name === "brand" ? "currentColor" : "none"}
+                  stroke={name === "brand" ? "none" : "currentColor"} strokeWidth="2"
+                  strokeLinecap="round" strokeLinejoin="round">
+                  <path d={path} fillRule="evenodd" />
+                </svg>
+              </Button>
+            ))}
+          </div>
+          <FieldError message={errors.launcher_icon} />
+        </fieldset>
+        <fieldset className="mt-4 space-y-2">
+          <legend className="text-sm font-medium">Message font size</legend>
+          <div className="grid grid-cols-3 rounded-lg border bg-muted p-0.5">
+            {[["sm", "Small"], ["md", "Medium"], ["lg", "Large"]].map(([size, label]) => (
+              <Button key={size} type="button" variant={fontSize === size ? "primary" : "ghost"}
+                aria-pressed={fontSize === size} onClick={() => choose("font_size", size)}>
+                {label}
+              </Button>
+            ))}
+          </div>
+          <FieldError message={errors.font_size} />
+        </fieldset>
         <Button type="button" variant="secondary" className="mt-3" onClick={reset}>
           Reset to defaults
         </Button>
@@ -469,12 +505,17 @@ export default function AppearancePanel({
 
         <AdvancedLayout
           theme={draft.theme}
+          launcherIcon={draft.launcher_icon}
+          fontSize={draft.font_size ?? "md"}
+          choose={(field, value) => setDraft((current) => ({ ...current, [field]: value }))}
           update={updateDraftField}
           errors={appearanceErrors}
           reset={() => {
             setLogoFile(null);
             setDraft((current) => ({
               ...current,
+              launcher_icon: DEFAULT_CONFIG.launcher_icon,
+              font_size: DEFAULT_CONFIG.font_size,
               theme: { ...current.theme, ...DEFAULT_CONFIG.theme, offsetX: 0, offsetY: 0 },
               texts: { ...current.texts, ...DEFAULT_CONFIG.texts },
             }));
