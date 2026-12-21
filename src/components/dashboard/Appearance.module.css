@@ -124,3 +124,33 @@
     position: static;
   }
 }
+
+.pagePreview {
+  position: fixed;
+  z-index: 40;
+  right: 12px;
+  bottom: calc(var(--preview-save-bar, 0px) + 8px);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: min(432px, calc(100vw - 24px));
+  height: min(718px, calc(100dvh - var(--preview-save-bar, 0px) - 20px));
+  pointer-events: none;
+}
+
+.pagePreview[data-device="mobile"] {
+  width: min(406px, calc(100vw - 24px));
+}
+
+@media (max-width: 480px) {
+  .pagePreview,
+  .pagePreview[data-device="mobile"] {
+    inset: max(8px, env(safe-area-inset-top)) 0 calc(var(--preview-save-bar, 0px) + 4px);
+    width: auto;
+    height: auto;
+  }
+
+  .pagePreview > button {
+    margin-right: 8px;
+  }
+}

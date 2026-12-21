@@ -15,6 +15,7 @@ export default function BotSaveBar({
 
   return (
     <div
+      data-bot-save-bar
       className={cn(
         "fixed inset-x-0 bottom-0 z-30 flex items-center justify-between gap-2 border-t border-border bg-card p-3 shadow-sm",
         "motion-safe:transition-[left] motion-safe:duration-150 md:left-[var(--dashboard-sidebar-width,0px)]",

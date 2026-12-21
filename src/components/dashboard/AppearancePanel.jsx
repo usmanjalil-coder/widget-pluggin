@@ -109,7 +109,7 @@ function Colors({ theme, errors, update }) {
                 onClick={() => update("theme", "mode", mode)}
                 className="capitalize"
               >
-                {mode === "dark" ? "Dark" : "Light"}
+                {{ light: "Light", dark: "Dark", auto: "Auto" }[mode]}
               </Button>
             ))}
           </div>

@@ -816,7 +816,7 @@ input:focus-visible, textarea:not(.cb-input):focus-visible, a:focus-visible { ou
 }
 @container cb-mobile (max-width: 480px) {
   .cb-preview .cb-launch-label { display: none; }
-  .cb-preview .cb-window { left: 8px; right: 8px; top: 8px; width: auto; height: calc(100% - 16px); max-height: 640px; }
+  .cb-preview:is(.cb-left, .cb-right) .cb-window { left: 8px; right: 8px; top: 8px; width: auto; height: calc(100% - 16px); max-height: 640px; }
   .cb-form input, .cb-form textarea { min-height: 44px; font-size: 16px; }
   .cb-form button { min-height: 44px; }
   .cb-chips { flex-wrap: nowrap; overflow-x: auto; }

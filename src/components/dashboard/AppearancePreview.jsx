@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { Moon, RotateCcw, Sun, X } from "lucide-react";
 import { Button } from "@/components/ui";
 import { Tooltip } from "@/components/ui/tooltip";
@@ -33,6 +34,9 @@ export default function AppearancePreview({
   const desktopSlot = useRef(null);
   const mobileSlot = useRef(null);
   const host = useRef(null);
+  const pageSlot = useRef(null);
+  const exitButton = useRef(null);
+  const returnFocus = useRef(null);
   const widget = useRef(null);
   const latestConfig = useRef(config);
   const initialPreviewMessages = useRef(previewMessages);
@@ -40,6 +44,8 @@ export default function AppearancePreview({
     mobileSlot.current = node;
     if (node && host.current) node.appendChild(host.current);
   }, []);
+  const [onPage, setOnPage] = useState(false);
+  const [saveBarHeight, setSaveBarHeight] = useState(0);
   const [sheetOpen, setSheetOpen] = useState(false);
   const [previewMode, setPreviewMode] = useState(null);
   const [systemDark, setSystemDark] = useState(false);
@@ -94,8 +100,8 @@ export default function AppearancePreview({
   }, [effectiveConfig]);
 
   useEffect(() => {
-    widget.current?.setPreviewDevice(sheetOpen || device === "mobile" ? "mobile" : "desktop");
-  }, [device, sheetOpen, status]);
+    widget.current?.setPreviewDevice(sheetOpen || device === "mobile" || (onPage && window.innerWidth <= 480) ? "mobile" : "desktop");
+  }, [device, sheetOpen, onPage, status]);
 
   useEffect(() => {
     if (!host.current) {
@@ -109,9 +115,9 @@ export default function AppearancePreview({
   }, []);
 
   useEffect(() => {
-    const slot = sheetOpen ? mobileSlot.current : desktopSlot.current;
+    const slot = onPage ? pageSlot.current : sheetOpen ? mobileSlot.current : desktopSlot.current;
     if (slot && host.current) slot.appendChild(host.current);
-  }, [sheetOpen]);
+  }, [onPage, sheetOpen]);
 
   useEffect(() => {
     let cancelled = false;
@@ -157,6 +163,42 @@ export default function AppearancePreview({
     const frame = requestAnimationFrame(() => widget.current?.update(effectiveConfig));
     return () => cancelAnimationFrame(frame);
   }, [effectiveConfig]);
+
+  const exitPage = useCallback(() => {
+    setOnPage(false);
+    if (returnFocus.current?.isConnected) returnFocus.current.focus();
+  }, []);
+
+  useEffect(() => {
+    if (!onPage) return;
+    const bar = document.querySelector("[data-bot-save-bar]");
+    const measure = () => {
+      setSaveBarHeight(bar?.getBoundingClientRect().height ?? 0);
+      widget.current?.setPreviewDevice(device === "mobile" || window.innerWidth <= 480 ? "mobile" : "desktop");
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    if (bar) observer.observe(bar);
+    window.addEventListener("resize", measure);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", measure);
+    };
+  }, [onPage, device]);
+
+  useEffect(() => {
+    if (!onPage) return;
+    widget.current?.open();
+    exitButton.current?.focus();
+    const escape = (event) => {
+      if (event.key !== "Escape" || document.querySelector('[role="dialog"][data-state="open"]')) return;
+      event.preventDefault();
+      event.stopPropagation();
+      exitPage();
+    };
+    document.addEventListener("keydown", escape, true);
+    return () => document.removeEventListener("keydown", escape, true);
+  }, [onPage, exitPage]);
 
   const inlineToolbar = (
     <div className="space-y-1.5">
@@ -224,6 +266,37 @@ export default function AppearancePreview({
     </div>
   );
 
+  const placementControls = (
+    <>
+      <div role="group" aria-label="Preview device" className="inline-flex rounded-lg bg-muted ring-1 ring-inset ring-border">
+        {["desktop", "mobile"].map((value) => (
+          <Button
+            variant="ghost"
+            type="button"
+            key={value}
+            aria-label={value === "desktop" ? "Desktop preview" : "Mobile preview"}
+            aria-pressed={device === value}
+            className="capitalize"
+            onClick={() => setDevice(value)}
+          >
+            {value}
+          </Button>
+        ))}
+      </div>
+      <div role="group" aria-label="Preview placement" className="inline-flex rounded-lg bg-muted ring-1 ring-inset ring-border">
+        <Button type="button" size="sm" variant="ghost" aria-pressed={!onPage} onClick={onPage ? exitPage : undefined}>In box</Button>
+        <Button type="button" size="sm" variant="ghost" aria-pressed={onPage} onClick={(event) => {
+          if (onPage) return;
+          returnFocus.current = sheetOpen
+            ? document.querySelector('[data-bot-save-bar] [data-slot="sheet-trigger"]')
+            : event.currentTarget;
+          setSheetOpen(false);
+          setOnPage(true);
+        }}>On page</Button>
+      </div>
+    </>
+  );
+
   function stage(slot, mobile = false) {
     return (
       <div className="relative isolate min-h-0 flex-1 overflow-hidden rounded-lg border bg-muted pt-3">
@@ -233,7 +306,10 @@ export default function AppearancePreview({
           }`}
           ref={slot}
         />
-        {status === "loading" && (
+        {onPage && (
+          <p className="absolute inset-0 grid place-items-center p-4 text-center text-sm text-muted-foreground">Preview is shown on the page</p>
+        )}
+        {status === "loading" && !onPage && (
           <PanelLoading inline label="Updating widget preview" className="absolute inset-0 bg-muted" />
         )}
         {status === "error" && (
@@ -265,27 +341,20 @@ export default function AppearancePreview({
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <div role="group" aria-label="Preview device" className="inline-flex rounded-lg bg-muted ring-1 ring-inset ring-border">
-              {["desktop", "mobile"].map((value) => (
-                <Button
-                  variant="ghost"
-                  type="button"
-                  key={value}
-                  aria-label={value === "desktop" ? "Desktop preview" : "Mobile preview"}
-                  aria-pressed={device === value}
-                  className="capitalize"
-                  onClick={() => setDevice(value)}
-                >
-                  {value}
-                </Button>
-              ))}
-            </div>
+            {placementControls}
             {controls}
           </div>
         </div>
         {stage(desktopSlot)}
       </aside>
       {children}
+      {onPage && createPortal(
+        <div className={styles.pagePreview} data-device={device} style={{ "--preview-save-bar": saveBarHeight + "px" }}>
+          <Button ref={exitButton} type="button" size="sm" variant="secondary" className="pointer-events-auto ml-auto" onClick={exitPage}>Exit preview</Button>
+          <div ref={pageSlot} className="pointer-events-auto relative min-h-0 flex-1" />
+        </div>,
+        document.body,
+      )}
       <SheetContent
         side="bottom"
         className={`${panel.surface} h-[90dvh] gap-4 overflow-auto rounded-t-xl bg-card p-4`}
@@ -296,7 +365,8 @@ export default function AppearancePreview({
             <SheetTitle>Live preview</SheetTitle>
             <SheetDescription>{dark ? "Dark" : "Light"} widget theme</SheetDescription>
           </SheetHeader>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
+            {placementControls}
             {controls}
             <SheetClose asChild>
               <Button type="button" variant="ghost" size="icon-sm" aria-label="Close preview">
