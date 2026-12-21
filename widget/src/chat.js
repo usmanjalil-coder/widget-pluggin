@@ -9,7 +9,7 @@ function parseEvent(block) {
 }
 async function streamChat({
   apiBase, botId, conversationId, message, onToken, onLeadForm, onUsage,
-  signal, onConversation,
+  signal, onConversation, onReplace,
   test = false, history = [], authToken = null, assistantRules, botName,
 }) {
   const response = await fetch(
@@ -45,26 +45,38 @@ async function streamChat({
   let nextConversationId = null;
   let pendingLeadForm = null;
   let completed = false;
-  while (true) {
-    const { done, value } = await reader.read();
-    signal?.throwIfAborted();
-    if (done) break;
-    buffer += decoder.decode(value, { stream: true });
-    const blocks = buffer.split(/\n\n/);
-    buffer = blocks.pop();
-    blocks.forEach((block) => {
-      const item = parseEvent(block);
-      if (item.event === "token") onToken(item.data.token || "");
-      if (item.event === "lead_form") pendingLeadForm = item.data;
-      if (item.event === "usage") onUsage?.(item.data);
-      if (item.event === "conversation") nextConversationId = item.data.conversationId;
-      if (item.event === "done") {
-        completed = true;
-        if (!test && nextConversationId) onConversation?.(nextConversationId);
-        if (!test && pendingLeadForm) onLeadForm(pendingLeadForm);
+  try {
+    while (!completed) {
+      const { done, value } = await reader.read();
+      signal?.throwIfAborted();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+      const blocks = buffer.split(/\r?\n\r?\n/);
+      buffer = blocks.pop();
+      for (const block of blocks) {
+        const item = parseEvent(block);
+        if (item.event === "token") onToken(item.data.token || "");
+        if (item.event === "lead_form") pendingLeadForm = item.data;
+        if (item.event === "usage") onUsage?.(item.data);
+        if (item.event === "conversation") nextConversationId = item.data.conversationId;
+        if (item.event === "replace") {
+          onReplace?.(item.data.text ?? "");
+          completed = true;
+          if (!test && nextConversationId) onConversation?.(nextConversationId);
+          break;
+        }
+        if (item.event === "done") {
+          completed = true;
+          if (!test && nextConversationId) onConversation?.(nextConversationId);
+          if (!test && pendingLeadForm) onLeadForm(pendingLeadForm);
+          break;
+        }
+        if (item.event === "error") throw new Error(item.data.message || "Chat is temporarily unavailable.");
       }
-      if (item.event === "error") throw new Error(item.data.message || "Chat is temporarily unavailable.");
-    });
+    }
+  } finally {
+    void reader.cancel().catch(() => {});
+    reader.releaseLock();
   }
   if (!completed) throw new Error("Chat connection ended before the reply was saved.");
 }

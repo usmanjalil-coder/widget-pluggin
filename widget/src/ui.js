@@ -654,12 +654,22 @@ function mountWidget({
           onToken: (token) => {
             if (destroyed || requestGeneration !== generation) return;
             if (!token) return;
+            const shouldScroll = nearBottom() || scrollFrame !== null;
             answer += token;
             if (!answer.trim()) return;
             typing.hidden = true;
             reply ??= addMessage("bot", "");
             renderChatMessage(reply.bubble, answer);
-            if (nearBottom()) scroll();
+            if (shouldScroll) scroll();
+          },
+          onReplace: (text) => {
+            if (destroyed || requestGeneration !== generation) return;
+            const shouldScroll = nearBottom() || scrollFrame !== null;
+            answer = text;
+            typing.hidden = true;
+            reply ??= addMessage("bot", "");
+            renderChatMessage(reply.bubble, answer);
+            if (shouldScroll) scroll();
           },
           onLeadForm: (payload) => {
             if (!destroyed && requestGeneration === generation) renderLeadForm(payload);
