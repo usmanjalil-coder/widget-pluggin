@@ -1,12 +1,12 @@
 "use client";
 
-import Script from "next/script";
+import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 import { WIDGET_SCRIPT_URL } from "@/lib/widget-url";
 
 const DEMO_BOT_ID = (process.env.NEXT_PUBLIC_DEMO_BOT_ID || "").trim();
 
-const NO_DEMO_PREFIXES = ["/docs", "/blog", "/privacy", "/terms", "/refunds"];
+const NO_DEMO_PREFIXES = ["/dashboard", "/auth", "/login", "/signup","/docs", "/blog", "/privacy", "/terms", "/refunds"];
 
 function showsDemo(pathname) {
   return !NO_DEMO_PREFIXES.some(
@@ -14,19 +14,40 @@ function showsDemo(pathname) {
   );
 }
 
+let lifecycle = Promise.resolve();
+
 export default function DemoWidgetScript() {
   const pathname = usePathname();
-
-  if (!DEMO_BOT_ID || !showsDemo(pathname || "/")) {
-    return null;
-  }
-
-  return (
-    <Script
-      src={WIDGET_SCRIPT_URL}
-      strategy="afterInteractive"
-      defer
-      data-bot-id={DEMO_BOT_ID}
-    />
-  );
+  useEffect(() => {
+    if (!DEMO_BOT_ID || !showsDemo(pathname || "/")) return;
+    let cancelled = false;
+    let instance;
+    let release;
+    const ended = new Promise((resolve) => { release = resolve; });
+    lifecycle = lifecycle.catch(() => {}).then(async () => {
+      if (cancelled) return;
+      if (!window.ChatbotWidget?.init) {
+        await new Promise((resolve, reject) => {
+          const script = document.createElement("script");
+          script.src = WIDGET_SCRIPT_URL;
+          script.onload = () => { script.remove(); resolve(); };
+          script.onerror = () => { script.remove(); reject(new Error("Widget unavailable")); };
+          document.head.append(script);
+        });
+      }
+      if (cancelled) return;
+      instance = await window.ChatbotWidget.init({ botId: DEMO_BOT_ID });
+      if (cancelled) instance?.destroy();
+      else {
+        await ended;
+        instance?.destroy();
+      }
+    }).catch(() => {});
+    return () => {
+      cancelled = true;
+      instance?.destroy();
+      release();
+    };
+  }, [pathname]);
+  return null;
 }

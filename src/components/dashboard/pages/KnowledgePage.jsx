@@ -56,8 +56,10 @@ function BotKnowledge({ botId, embedded, waitingForBot }) {
         await updateDocument(botId, documentId, action);
         await invalidate();
         toast.success(action === "retry" ? "Source retry started." : "Source re-sync started.");
+        return true;
       } catch (error) {
         toast.error(getErrorMessage(error, "Could not update this source."));
+        return false;
       }
     },
     [botId, invalidate],

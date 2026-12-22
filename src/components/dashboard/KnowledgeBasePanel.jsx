@@ -130,6 +130,7 @@ export default function KnowledgeBasePanel({
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [saving, setSaving] = useState(false);
   const [urlError, setUrlError] = useState("");
+  const [duplicateSource, setDuplicateSource] = useState(null);
   const [fileError, setFileError] = useState("");
   const [planLimitedField, setPlanLimitedField] = useState("");
   const [deleteError, setDeleteError] = useState("");
@@ -170,6 +171,8 @@ export default function KnowledgeBasePanel({
       toast.success("Source accepted. Check its status in Knowledge Base.");
     } catch (nextError) {
       showSourceError("url", nextError);
+      const body = nextError.payload || nextError.response?.data || nextError.data;
+      if (body?.responseCode === 409 && body.status === "ready") setDuplicateSource(body.source_id);
     } finally {
       setSaving(false);
     }
@@ -547,6 +550,7 @@ export default function KnowledgeBasePanel({
                 onChange={(event) => {
                   setUrl(event.target.value);
                   setUrlError("");
+                  setDuplicateSource(null);
                 }}
                 placeholder="https://example.com/about"
                 type="url"
@@ -557,9 +561,37 @@ export default function KnowledgeBasePanel({
                 aria-describedby={urlError ? "knowledge-url-error" : undefined}
               />
               {urlError && (
-                <p id="knowledge-url-error" role="alert" className="text-sm text-destructive">
-                  {urlError} {planLimitedField === "url" && <Link href="/dashboard/billing" className="underline">Upgrade</Link>}
-                </p>
+                <div className="flex items-center justify-between gap-3">
+                  <p id="knowledge-url-error" role="alert" className="min-w-0 text-sm text-destructive">
+                    {urlError} {planLimitedField === "url" && <Link href="/dashboard/billing" className="underline">Upgrade</Link>}
+                  </p>
+                  {duplicateSource && (
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      className="shrink-0"
+                      disabled={saving}
+                      onClick={async () => {
+                        if (saving) return;
+                        setSaving(true);
+                        try {
+                          const succeeded = await onUpdate(duplicateSource, "resync");
+                          if (succeeded) {
+                            setDialog("");
+                            setUrl("");
+                            setUrlScope("page");
+                            setUrlError("");
+                            setDuplicateSource(null);
+                          }
+                        } finally {
+                          setSaving(false);
+                        }
+                      }}
+                    >
+                      {saving ? "Re-crawling…" : "Re-crawl"}
+                    </Button>
+                  )}
+                </div>
               )}
             </form>
           )}
