@@ -121,7 +121,7 @@ export default function DeleteAccountDialog({
               {error}
             </p>
           )}
-          <DialogFooter>
+          <DialogFooter equalActions>
             <Button type="button" variant="secondary" disabled={deleting} onClick={close}>
               Cancel
             </Button>

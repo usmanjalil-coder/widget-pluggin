@@ -331,7 +331,7 @@ export default function ApiKeysSection({ planKey, planLoading }) {
                   </p>
                 )}
               </div>
-              <DialogFooter>
+              <DialogFooter equalActions>
                 <Button
                   type="button"
                   variant="secondary"
@@ -365,7 +365,7 @@ export default function ApiKeysSection({ planKey, planLoading }) {
               server or script using this key will immediately lose access.
             </DialogDescription>
           </DialogHeader>
-          <DialogFooter>
+          <DialogFooter equalActions>
             <Button
               type="button"
               variant="secondary"

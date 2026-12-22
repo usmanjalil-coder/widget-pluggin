@@ -22,10 +22,17 @@ const wideColumns = new Set([
   "Notes",
 ]);
 
-function DocTable({ columns, rows }) {
+function DocTable({ columns, rows, errorTable = false }) {
   return (
-    <div className="mt-4 overflow-x-auto rounded-xl border border-border bg-card">
-      <table className="w-full min-w-[480px] border-collapse text-left type-body-sm">
+    <div
+      className="mt-4 max-w-full overflow-x-auto rounded-xl border border-border bg-card"
+      tabIndex={errorTable ? 0 : undefined}
+      role={errorTable ? "region" : undefined}
+      aria-labelledby={errorTable ? "errors" : undefined}
+    >
+      <table className={`w-full border-collapse text-left type-body-sm ${
+        errorTable ? "min-w-[680px]" : "min-w-[480px]"
+      }`}>
         <thead>
           <tr className="border-b border-border bg-muted/50">
             {columns.map((column) => (
@@ -33,7 +40,11 @@ function DocTable({ columns, rows }) {
                 key={column}
                 scope="col"
                 className={`px-4 py-3 type-eyebrow text-muted-foreground${
-                  wideColumns.has(column) ? " w-[40%]" : ""
+                  errorTable && column === "HTTP status"
+                    ? " w-28 whitespace-nowrap"
+                    : errorTable && column === "code"
+                      ? " w-52 whitespace-nowrap"
+                      : wideColumns.has(column) ? " w-[40%]" : ""
                 }`}
               >
                 {column}
@@ -45,7 +56,12 @@ function DocTable({ columns, rows }) {
           {rows.map((cells, rowIndex) => (
             <tr key={rowIndex} className="align-top transition-colors hover:bg-muted/30">
               {cells.map((cell, cellIndex) => (
-                <td key={cellIndex} className="px-4 py-3 text-muted-foreground">
+                <td
+                  key={cellIndex}
+                  className={`px-4 py-3 text-muted-foreground${
+                    errorTable && cellIndex < 2 ? " whitespace-nowrap" : ""
+                  }`}
+                >
                   {cell}
                 </td>
               ))}
@@ -245,14 +261,15 @@ export default function ApiDocsPage() {
                 <code>errors</code>, and an optional machine-readable <code>code</code>.
               </p>
               <DocTable
+                errorTable
                 columns={["HTTP status", "code", "Meaning", "What to do"]}
                 rows={apiDocs.errors.map((err) => [
                   <code key="status" className="font-medium text-foreground">
                     {err.status}
                   </code>,
-                  err.code === "—" ? (
+                  err.code === null ? (
                     <span key="code" className="text-muted-foreground">
-                      —
+                      No code
                     </span>
                   ) : (
                     <code key="code" className="type-body-sm text-foreground">

@@ -77,11 +77,17 @@ function DialogHeader({ className, ...props }) {
   );
 }
 
-function DialogFooter({ className, showCloseButton = false, children, ...props }) {
+function DialogFooter({ className, equalActions = false, showCloseButton = false, children, ...props }) {
   return (
     <div
       data-slot="dialog-footer"
-      className={cn("flex flex-col-reverse gap-2 sm:flex-row sm:justify-end", className)}
+      data-equal-actions={equalActions ? "" : undefined}
+      className={cn(
+        equalActions
+          ? "grid auto-rows-fr grid-cols-1 gap-2 text-center sm:grid-cols-2"
+          : "flex flex-col-reverse gap-2 sm:flex-row sm:justify-end",
+        className,
+      )}
       {...props}
     >
       {children}

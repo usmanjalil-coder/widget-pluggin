@@ -203,7 +203,7 @@ export default function PlanChangeDialog({
           )}
         </div>
 
-        <DialogFooter>
+        <DialogFooter equalActions>
           <Button type="button" variant="secondary" onClick={onClose}>
             Go back
           </Button>

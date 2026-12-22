@@ -51,7 +51,7 @@ export default function DeleteBotDialog({ bot, deletingBot, onClose, onDelete, r
               onChange={(event) => setName(event.target.value)} />
           </div>
         )}
-        <DialogFooter>
+        <DialogFooter equalActions>
           <Button type="button" variant="secondary" disabled={deletingBot} onClick={onClose}>
             Cancel
           </Button>

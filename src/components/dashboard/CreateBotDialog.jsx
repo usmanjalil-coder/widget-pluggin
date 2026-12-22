@@ -105,7 +105,7 @@ export default function CreateBotDialog({ createDialogOpen, setCreateDialogOpen,
           <BotPurposeField value={purpose} onChange={setPurpose} disabled={creatingBot} />
           {createError && <p role="alert" className="text-xs text-destructive">{createError}</p>}
           {limitMessage && <PlanUpgradeHint id="create-bot-limit" message={limitMessage} role={limitError ? "alert" : "status"} />}
-          <DialogFooter className="flex-row justify-end">
+          <DialogFooter equalActions>
             <Button
               type="button"
               variant="secondary"

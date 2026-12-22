@@ -33,7 +33,7 @@ export default function UsageRow({
       <div aria-busy="true" className="space-y-1 text-[13px] leading-[18px]">
         <div className="flex flex-wrap justify-between gap-x-2">
           <span>{label}</span>
-          <LoadingValue>-- / --</LoadingValue>
+          <LoadingValue />
         </div>
         <UsageBar percent={0} aria-hidden="true" />
       </div>

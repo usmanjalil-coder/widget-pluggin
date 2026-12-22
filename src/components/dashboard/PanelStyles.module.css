@@ -19,6 +19,13 @@
   font-size: 0.8125rem;
 }
 
+:is(.controls, .surface) [data-equal-actions] > [data-variant][data-size] {
+  align-self: stretch;
+  height: auto;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
 :is(.controls, .surface) [data-variant][data-size] svg {
   width: 1rem;
   height: 1rem;
@@ -134,12 +141,12 @@
   line-height: 1.5rem;
 }
 
-.surface [data-slot="dialog-footer"] {
+.surface [data-slot="dialog-footer"]:not([data-equal-actions]) {
   flex-wrap: wrap;
 }
 
 @media (width >= 40rem) {
-  .surface [data-slot="dialog-footer"] {
+  .surface [data-slot="dialog-footer"]:not([data-equal-actions]) {
     align-items: center;
   }
 }

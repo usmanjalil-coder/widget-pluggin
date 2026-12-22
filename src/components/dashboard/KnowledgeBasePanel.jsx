@@ -661,7 +661,7 @@ export default function KnowledgeBasePanel({
               ))}
             </div>
           )}
-          <DialogFooter>
+          <DialogFooter equalActions>
             <Button
               type="button"
               variant="secondary"
@@ -753,7 +753,7 @@ export default function KnowledgeBasePanel({
               {deleteError}
             </p>
           )}
-          <DialogFooter>
+          <DialogFooter equalActions>
             <Button variant="secondary" onClick={() => setDeleteTarget(null)}>
               Cancel
             </Button>

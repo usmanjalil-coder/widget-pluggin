@@ -5,10 +5,10 @@ import DelayedLoadingIndicator from "@/components/dashboard/DelayedLoadingIndica
 import useDelayedLoading from "@/components/dashboard/useDelayedLoading";
 import { cn } from "@/lib/utils";
 
-export function LoadingValue({ children = "--" }) {
+export function LoadingValue() {
   return (
     <span className="text-muted-foreground">
-      <span aria-hidden="true">{children}</span>
+      <span aria-hidden="true" className="whitespace-nowrap tracking-[-0.08em]">--</span>
       <span className="sr-only">Loading</span>
     </span>
   );

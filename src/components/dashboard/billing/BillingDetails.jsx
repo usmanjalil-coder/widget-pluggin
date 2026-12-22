@@ -122,7 +122,7 @@ export function ConfirmCancellation({ confirmation, plan, onClose, onConfirm }) 
             then.
           </DialogDescription>
         </DialogHeader>
-        <DialogFooter>
+        <DialogFooter equalActions>
           <Button variant="secondary" onClick={onClose}>Keep subscription</Button>
           <Button size="md" variant="destructive" onClick={onConfirm}>
             {downgrade ? "Switch at period end" : "Confirm cancellation"}

@@ -237,8 +237,8 @@ export const apiDocs = {
     {
       status: "403",
       code: "plan_limit_reached",
-      meaning: "A plan quota is reached. The response includes limit, current, and allowed.",
-      action: "Wait for the next billing cycle or upgrade your plan.",
+      meaning: "A plan limit would be exceeded, including the plan’s messages-per-conversation cap or a monthly usage quota. The response includes limit, current, and allowed.",
+      action: "For messages_per_conversation, start a new conversation. For monthly quotas, wait for the next billing cycle or upgrade your plan.",
     },
     {
       status: "404",
@@ -254,13 +254,13 @@ export const apiDocs = {
     },
     {
       status: "409",
-      code: "—",
-      meaning: "Conversation reached the configured message limit.",
+      code: null,
+      meaning: "The next turn would exceed the global messages-per-conversation cap after the applicable plan checks pass. If both conversation caps would be exceeded, the plan-cap response is 403.",
       action: "Start a new conversation by omitting conversation_id.",
     },
     {
       status: "422",
-      code: "—",
+      code: null,
       meaning: "Request body validation failed (field details are returned in errors).",
       action: "Fix the invalid or missing fields listed in the errors object.",
     },
@@ -272,13 +272,13 @@ export const apiDocs = {
     },
     {
       status: "429",
-      code: "—",
+      code: null,
       meaning: "Another message is currently streaming for the same conversation_id.",
       action: "Wait for the in-flight stream to finish before sending the next turn.",
     },
     {
       status: "503",
-      code: "—",
+      code: null,
       meaning: "Chat is temporarily unavailable before streaming begins.",
       action: "Retry with exponential backoff.",
     },
