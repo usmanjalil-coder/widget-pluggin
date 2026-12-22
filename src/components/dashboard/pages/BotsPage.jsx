@@ -13,11 +13,9 @@ import useBotsQuery from "../useBotsQuery";
 import usePlanLimits from "../usePlanLimits";
 
 const EMPTY_BOTS = [];
-const toBotOptions = (bots) =>
-  bots.map(({ public_id, id, name, status }) => ({ id: public_id ?? id, name, status }));
 
 export default function BotsPage() {
-  const { selectedBotId, selectBot, setBots: setDashboardBots, setSelectedBotId } = useDashboard();
+  const { selectedBotId, selectBot, setSelectedBotId } = useDashboard();
   const botsResource = useBotsQuery();
   const {
     data: botsData,
@@ -94,7 +92,7 @@ export default function BotsPage() {
       try {
         const result = await toggleBotStatus(bot.public_id ?? bot.id);
         const nextStatus = result?.status;
-        const nextBots = setBots((current) =>
+        setBots((current) =>
           (current ?? EMPTY_BOTS).map((item) =>
             String(item.public_id ?? item.id) === String(bot.public_id ?? bot.id)
               ? { ...item, status: nextStatus }
@@ -102,13 +100,12 @@ export default function BotsPage() {
           ),
         );
 
-        setDashboardBots(toBotOptions(nextBots));
         toast.success(nextStatus === "active" ? "Bot resumed." : "Bot paused.");
       } catch (error) {
         toast.error(getErrorMessage(error, "Bot status could not be updated."));
       }
     },
-    [setBots, setDashboardBots],
+    [setBots],
   );
   return (
     <>

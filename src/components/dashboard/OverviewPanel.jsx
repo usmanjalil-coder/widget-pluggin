@@ -17,6 +17,10 @@ import { activityDays, age, planDetails } from "./overview-data";
 
 const billingPath = "/dashboard/billing";
 const format = (value) => value.toLocaleString("en-US");
+const usagePct = (used, limit) => {
+  const percent = (100 * used) / limit;
+  return percent > 0 && percent < 1 ? "<1%" : `${Math.floor(percent)}%`;
+};
 
 function WidgetStatus({ widget, href }) {
   if (typeof widget?.installed !== "boolean") return null;
@@ -60,10 +64,7 @@ function Statistics({ data, plan, bot, capped, pending }) {
         ? "Unlimited"
         : cycle.limit === 0
           ? `${format(cycle.used)} of 0 monthly limit`
-          : Math.floor((100 * cycle.used) / cycle.limit) +
-            "% of " +
-            format(cycle.limit) +
-            " monthly limit";
+          : `${usagePct(cycle.used, cycle.limit)} of ${format(cycle.limit)} monthly limit`;
   }
   const cards = [
     {
