@@ -195,7 +195,6 @@ function mountWidget({
     );
     renderPresence();
     copy.append(presence);
-    // copy.append(make("div", "cb-reply-time", "Typically replies instantly"));
     const close = make("button", "cb-close");
     close.type = "button";
     close.setAttribute("aria-label", "Close chat");

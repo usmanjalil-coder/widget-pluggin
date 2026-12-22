@@ -68,7 +68,7 @@ for await (const chunk of res.body) {
     if (event === "token") reply += data.token;
     else if (event === "replace") reply = data.text;
     else if (event === "error") throw new Error(data.message);
-    else if (event === "done") console.log(reply);
+    else if (event === "done") process.stdout.write(reply + "\\n");
   }
 }`;
 }

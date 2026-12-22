@@ -23,5 +23,5 @@ const sizes = routes.map((route) => {
   };
 });
 
-console.log("Initial external JavaScript from the existing build; excludes deferred chunks and inline RSC data.");
+process.stdout.write("Initial external JavaScript from the existing build; excludes deferred chunks and inline RSC data.\n");
 console.table(sizes);

@@ -173,7 +173,7 @@ async function main() {
         assert(text(document.querySelector("main")).includes(`${mailbox}@tellvira.com`));
       }
     }
-    console.log(`PASS ${route} (${title.length} title / ${description.length} description)`);
+    process.stdout.write(`PASS ${route} (${title.length} title / ${description.length} description)\n`);
   }
 
   const robots = await (await request("/robots.txt")).text();
@@ -236,8 +236,8 @@ async function main() {
       assert.equal(response.location, `${canonical("/pricing")}?source=check`);
     }
   }
-  console.log(
-    `SEO verification passed: ${routes.length} static marketing routes; ${production ? "production" : "non-production"} indexing.`,
+  process.stdout.write(
+    `SEO verification passed: ${routes.length} static marketing routes; ${production ? "production" : "non-production"} indexing.\n`,
   );
 }
 

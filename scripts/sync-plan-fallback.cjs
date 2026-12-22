@@ -11,7 +11,7 @@ const target = path.resolve("src/content/plan-fallback.json");
 function sync() {
 if (!source) {
   if (!fs.existsSync(target)) throw new Error("Generate the plan fallback from config/plans.php first.");
-  console.log("[plans] Using committed fallback; set TELLVIRA_PLANS_CONFIG to sync from Laravel.");
+  process.stdout.write("[plans] Using committed fallback; set TELLVIRA_PLANS_CONFIG to sync from Laravel.\n");
 } else {
   // Evaluate only the supplied local config, without booting Laravel or reading its .env.
   const php = 'function env($key, $default = null) { return $default; } echo json_encode(require $argv[1], JSON_THROW_ON_ERROR);';
@@ -42,10 +42,10 @@ if (!source) {
     if (!fs.existsSync(target) || fs.readFileSync(target, "utf8").replace(/\r\n/g, "\n") !== output) {
       throw new Error("Plan fallback is out of sync. Run npm run sync:plans with the config path.");
     }
-    console.log("[plans] Fallback matches Laravel config.");
+    process.stdout.write("[plans] Fallback matches Laravel config.\n");
   } else {
     fs.writeFileSync(target, output);
-    console.log("[plans] Fallback synchronized from Laravel config.");
+    process.stdout.write("[plans] Fallback synchronized from Laravel config.\n");
   }
 }
 
