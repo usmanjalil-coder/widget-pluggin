@@ -48,6 +48,7 @@ if (!res.ok) {
 
 const decoder = new TextDecoder();
 let buffer = "";
+let reply = "";
 
 for await (const chunk of res.body) {
   buffer += decoder.decode(chunk, { stream: true });
@@ -64,9 +65,10 @@ for await (const chunk of res.body) {
     if (!event || !rawData) continue;
 
     const data = JSON.parse(rawData);
-    if (event === "token") process.stdout.write(data.token);
-    else if (event === "error") console.error("\\n[error]", data.message);
-    else if (event === "done") process.stdout.write("\\n[done]");
+    if (event === "token") reply += data.token;
+    else if (event === "replace") reply = data.text;
+    else if (event === "error") throw new Error(data.message);
+    else if (event === "done") console.log(reply);
   }
 }`;
 }
@@ -177,6 +179,12 @@ export const apiDocs = {
         "Sent zero or more times as the assistant generates text chunks.",
     },
     {
+      event: "replace",
+      payload: "text: string",
+      whenSent:
+        "Replace the entire reply with text. Continue reading for done before saving the conversation ID.",
+    },
+    {
       event: "usage",
       payload: "used: number, limit: number, reached: boolean",
       whenSent:
@@ -271,29 +279,29 @@ export const apiDocs = {
     {
       status: "503",
       code: "—",
-      meaning: "Upstream AI provider or knowledge search is temporarily unavailable.",
+      meaning: "Chat is temporarily unavailable before streaming begins.",
       action: "Retry with exponential backoff.",
     },
   ],
   rateLimits: [
     {
       scope: "Widget config requests",
-      limit: "Environment-configured per IP (AI_RATE_LIMIT_IP).",
+      limit: "Requests are limited per IP.",
       notes: "The same IP limit also applies to widget chat and lead requests.",
     },
     {
       scope: "Widget chat and lead submissions",
-      limit: "Environment-configured per IP and bot (AI_RATE_LIMIT_IP, AI_RATE_LIMIT_BOT).",
+      limit: "Requests are limited per IP and bot.",
       notes: "Widget chat also applies the configured per-conversation limit when a conversation ID is supplied.",
     },
     {
       scope: "Per API key",
-      limit: "Environment-configured per API key (AI_RATE_LIMIT_API_KEY).",
+      limit: "Requests are limited per API key.",
       notes: "Applies across all bots used with that key.",
     },
     {
       scope: "Per conversation",
-      limit: "Environment-configured per conversation (AI_RATE_LIMIT_CONVERSATION).",
+      limit: "Requests are limited per conversation.",
       notes: "Applies when conversation_id is supplied.",
     },
     {
@@ -342,6 +350,7 @@ response = requests.post(
 response.raise_for_status()
 
 event_name = None
+reply = ""
 for line in response.iter_lines(decode_unicode=True):
     if not line:
         continue
@@ -350,15 +359,17 @@ for line in response.iter_lines(decode_unicode=True):
     elif line.startswith("data:"):
         payload = json.loads(line.split(":", 1)[1].strip())
         if event_name == "token":
-            print(payload["token"], end="", flush=True)
+            reply += payload["token"]
+        elif event_name == "replace":
+            reply = payload["text"]
         elif event_name == "done":
-            print("\\n[done]")`,
+            print(reply)`,
     },
   ],
   bestPractices: [
     "Keep API keys on your server only—never ship tv_live_ keys in browser JavaScript, mobile app bundles, or public repositories.",
     "Save the conversationId from the conversation event only after you receive the done event, because messages and usage are committed when streaming completes.",
-    "Disable client-side response buffering (for example pass -N in cURL) so tokens render incrementally.",
+    "Disable client-side response buffering (for example pass -N in cURL) so tokens render incrementally. If replace arrives, overwrite the text displayed so far.",
     "Use separate API keys per environment or integration so you can revoke one key without affecting others.",
     "Handle HTTP 429 and 503 responses with bounded exponential backoff rather than tight retry loops.",
   ],

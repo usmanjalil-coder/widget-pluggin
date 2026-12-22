@@ -82,7 +82,8 @@ export const widgetOverviewDoc = {
       "The widget checks the browser Origin header against your bot's Allowed domains list on every config, chat, and lead request.",
       "List each exact hostname (for example example.com and www.example.com). Requests from unlisted origins return HTTP 403. The allowed-domain count depends on your current plan; see pricing for plan details.",
       "Auto theme follows the visitor’s color preference. Branding stays visible on plans without branding removal.",
-      "The widget revalidates its configuration using an ETag. When the bot is offline and lead capture is enabled, visitors can leave their details without starting a chat. Eligible leads appear in the owner’s queued digest.",
+      "Working hours help the bot answer timing questions. The schedule does not turn off the widget.",
+      "Use Appearance to choose a launcher icon independently of your bot logo. Message font size applies to messages and the input field. Choose Small (13 px), Medium (14 px), or Large (16 px).",
     ],
   },
 };

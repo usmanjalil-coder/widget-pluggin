@@ -58,10 +58,13 @@ CREATE TABLE chunks (
 Index is used only if ORDER BY uses the distance function directly with the same metric + LIMIT. Dimension depends on the embedding model (confirm). Index optional at small scale. Vector column needs raw SQL in Laravel migrations.
 
 ## Key flows
-- Widget load: GET api./widget/config/:botId (ETag, max-age 60); merge script attrs > dashboard config > defaults.
+- Widget embed: `<script src="https://cdn.tellvira.com/widget.js" defer data-bot-id="YOUR_BOT_ID"></script>`. Config loads from `/api/v1/widget/config/{bot_public_id}` with ETag revalidation.
+- Working hours inform timing answers without changing widget availability. Each lead has one editable notes field. Widget config includes `launcher_icon` (launcher-only, independent of the bot logo) and `font_size` (message and input text, 13/14/16 px).
 - Ingestion: upload/URL -> documents row (queued) -> queue job: extract, chunk (500-800 tokens, 10-15% overlap), hash dedupe, batch embed, insert -> status ready/failed; dashboard polls status.
 - Chat: checks (bot active, origin, rate limit, plan limit) -> embed query (skip for greetings) -> top 3-4 chunks -> prompt (rules + chunks + last 5-6 msgs) -> LLM stream -> tools capture_lead/request_appointment -> async save + usage increment (INSERT ... ON DUPLICATE KEY UPDATE) + owner email job.
-- Billing: provider webhook -> signature + idempotency -> plan update -> Cache::forget.
+- URL and file duplicates are checked per bot before limits or ingestion. Active duplicates return 409 with the existing source ID and status. Re-adding a failed source retries the same record. URL comparison lowercases scheme and host, strips the fragment and trailing path slash, and preserves path case and query. File comparison uses SHA-256 of the original bytes, with existing originals backfilled where available.
+- Chat streams incremental SSE tokens and uses `replace` to replace the full reply. Recognized refusals before output receive a safe reply with HTTP 200. Unhandled preparation errors return 503. A content filter or failure after text was sent replaces the partial response with the safe reply.
+- Billing uses signed, idempotent Creem webhooks and API reconciliation. Billing queues **Your plan changed** when the effective plan changes, including a first paid upgrade, an applied downgrade, and a return to Free after paid access ends. Scheduling a downgrade, renewing the same plan, and keeping a subscription do not trigger it. **Your cancellation is scheduled** is queued when an app, sync, or portal/webhook cancellation first schedules a future end date. It includes the current plan, access end date, and how to keep the subscription. **Payment needs attention** is queued when a billing webhook first moves the subscription into past-due status.
 - Safety (dental): no medical advice, emergency message ("call the office or 911"), don't collect health details, widget notice, legal review before real clinics.
 
 ## Frontend redesign status (Codex, all on MOCK backend)
@@ -82,7 +85,7 @@ Design system: neutral zinc + indigo accent (#4f46e5), CSS variable tokens in gl
 8. Later: WordPress plugin, WhatsApp, hosted chat page, calendar sync, optional Python ingestion service.
 
 ## Open items to verify
-LLM provider/model + prices (Grok vs others), embedding model + dimension, payment provider availability, MariaDB vector query from Laravel (VEC_FromText param passing), AI package choice (Prism / Laravel AI SDK / plain Http), legal text (Privacy/Terms/HIPAA).
+LLM provider/model + prices (Grok vs others), embedding model + dimension, MariaDB vector query from Laravel (VEC_FromText param passing), AI package choice (Prism / Laravel AI SDK / plain Http), legal text (Privacy/Terms/HIPAA).
 
 ## What I want next
 Continue step by step: first check the status of the Bots list + Appearance work (I'll share screenshots), then Overview page prompt, then the remaining pages; after the frontend, the first Laravel Codex prompt (MariaDB schema + auth + bots CRUD).
