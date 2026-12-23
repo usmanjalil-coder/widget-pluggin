@@ -1,3 +1,5 @@
+import { dashboardNumber } from "./plan-display.js";
+
 // Single source for the pricing-card limit lines used by the homepage,
 // /pricing and the dashboard billing cards. The public plans API exposes a
 // `pricingFeatures` list containing every feature the admin marked "show on
@@ -60,7 +62,7 @@ function plural(count, singular, many) {
   return count === 1 ? singular : many;
 }
 
-function formatBytes(bytes) {
+function formatBytes(bytes, formatCount) {
   const units = [
     ["GB", 1024 * 1024 * 1024],
     ["MB", 1024 * 1024],
@@ -69,32 +71,33 @@ function formatBytes(bytes) {
   for (const [unit, size] of units) {
     if (bytes >= size) {
       const value = Math.round((bytes / size) * 10) / 10;
-      return `${value} ${unit}`;
+      return `${formatCount(value)} ${unit}`;
     }
   }
-  return `${bytes} B`;
+  return `${formatCount(bytes)} B`;
 }
 
-function parseStorage(value) {
+function parseStorage(value, formatCount) {
   if (value === null || value === undefined) return "Unlimited";
   const count = toCount(value);
-  return count === null ? null : formatBytes(count);
+  return count === null ? null : formatBytes(count, formatCount);
 }
 
-function lineFor(key, features, pricing) {
+function lineFor(key, features, pricing, marketing) {
+  const formatCount = marketing ? (value) => dashboardNumber.format(value) : String;
   const pricingEntry = pricing.get(key);
   switch (key) {
     case "bots": {
       const count = toCount(featureValue("bots", features, pricing));
       if (count === null) return { key, text: "Unlimited bots", enabled: true };
-      return { key, text: `${count} ${plural(count, "bot", "bots")}`, enabled: true };
+      return { key, text: `${formatCount(count)} ${plural(count, "bot", "bots")}`, enabled: true };
     }
     case "conversations": {
       const count = toCount(featureValue("conversations", features, pricing));
       if (count === null) return { key, text: "Unlimited conversations / month", enabled: true };
       return {
         key,
-        text: `${count} ${plural(count, "conversation", "conversations")} / month`,
+        text: `${formatCount(count)} ${plural(count, "conversation", "conversations")} / month`,
         enabled: true,
       };
     }
@@ -105,7 +108,7 @@ function lineFor(key, features, pricing) {
       }
       return {
         key,
-        text: `${count} ${plural(count, "message", "messages")} / conversation`,
+        text: `${formatCount(count)} ${plural(count, "message", "messages")} / conversation`,
         enabled: true,
       };
     }
@@ -114,7 +117,7 @@ function lineFor(key, features, pricing) {
       if (count === null) return { key, text: "Unlimited allowed domains", enabled: true };
       return {
         key,
-        text: `${count} allowed ${plural(count, "domain", "domains")}`,
+        text: `${formatCount(count)} allowed ${plural(count, "domain", "domains")}`,
         enabled: true,
       };
     }
@@ -123,7 +126,7 @@ function lineFor(key, features, pricing) {
       if (count === null) return { key, text: "Unlimited knowledge sources", enabled: true };
       return {
         key,
-        text: `${count} knowledge ${plural(count, "source", "sources")}`,
+        text: `${formatCount(count)} knowledge ${plural(count, "source", "sources")}`,
         enabled: true,
       };
     }
@@ -133,10 +136,10 @@ function lineFor(key, features, pricing) {
       const base =
         count === null
           ? "Unlimited file uploads"
-          : `${count} file ${plural(count, "upload", "uploads")}`;
+          : `${formatCount(count)} file ${plural(count, "upload", "uploads")}${marketing ? " / month" : ""}`;
       return {
         key,
-        text: size !== null ? `${base} (up to ${size} MB each)` : base,
+        text: size !== null ? `${base} (up to ${formatCount(size)} MB each)` : base,
         enabled: true,
       };
     }
@@ -153,7 +156,7 @@ function lineFor(key, features, pricing) {
         key,
         text:
           pages !== null
-            ? `Up to ${pages} ${plural(pages, "page", "pages")}`
+            ? `${marketing ? "Website crawl up to" : "Up to"} ${formatCount(pages)} ${plural(pages, "page", "pages")}`
             : "Website crawling",
         enabled: true,
       };
@@ -176,7 +179,7 @@ function lineFor(key, features, pricing) {
       const label = typeof pricingEntry?.label === "string" ? pricingEntry.label.trim() : "";
       if (label) return { key, text: label, enabled: true };
       const rawValue = featureValue("storage_bytes", features, pricing);
-      const storage = parseStorage(rawValue);
+      const storage = parseStorage(rawValue, formatCount);
       if (storage === null || rawValue === null || rawValue === undefined) return null;
       return { key, text: `Total storage: up to ${storage}`, enabled: true };
     }
@@ -214,11 +217,11 @@ function orderedKeys(plan) {
 }
 
 /** Full, ordered list of visible limit lines for one plan. */
-export function planLineItems(plan) {
+export function planLineItems(plan, { marketing = false } = {}) {
   const features = featureMap(plan);
   const pricing = pricingMap(plan);
   return orderedKeys(plan)
-    .map((key) => lineFor(key, features, pricing))
+    .map((key) => lineFor(key, features, pricing, marketing))
     .filter(Boolean);
 }
 
@@ -226,6 +229,6 @@ export function planLineItems(plan) {
  * Lines to render on a card. Every plan shows its full list in the same order
  * so cards are directly comparable row by row.
  */
-export function planCardLines(plan) {
-  return planLineItems(plan);
+export function planCardLines(plan, options) {
+  return planLineItems(plan, options);
 }

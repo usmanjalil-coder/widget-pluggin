@@ -1,12 +1,20 @@
 import { MarketingAuthCta } from "./MarketingAuth";
+import PlanDescription from "./PlanDescription";
 import { Check, Minus } from "lucide-react";
 import { dashboardPrice, dashboardNumber } from "@/lib/plan-display";
 import { planCardLines } from "@/lib/pricing-lines";
 import PricingLine from "@/components/shared/PricingLine";
 import { CONTACT_EMAIL } from "@/config/constants";
 
+const defaultDescriptions = {
+  free: "Try Tellvira on one website and see how it answers questions from your business content.",
+  starter: "Use Tellvira for everyday customer questions and lead capture as your website traffic grows.",
+  pro: "Manage chatbots across more sites and handle higher conversation volumes with Tellvira.",
+};
+
 function PlanCard({ plan, highlight, home }) {
-  const lines = planCardLines(plan).filter(({ key, text }) =>
+  const description = plan.description?.trim() || defaultDescriptions[plan.key];
+  const lines = planCardLines(plan, { marketing: true }).filter(({ key, text }) =>
     !home || !/storage|messages?|tokens?/i.test(key + " " + text),
   );
   const price = dashboardPrice(plan);
@@ -19,13 +27,17 @@ function PlanCard({ plan, highlight, home }) {
         highlight ? "border-[var(--button-orange)]" : "border-border hover:border-primary/50"
       }`}
     >
-      <div className="flex items-center justify-between gap-3">
-        <h3 className="type-card-title text-foreground">{plan.name}</h3>
-        {plan.key === "starter" && <span className="rounded-full bg-accent px-2 py-1 type-meta font-medium text-accent-foreground">Most popular</span>}
+      <div className="flex min-h-8 items-center justify-between gap-3">
+        <div className="flex min-w-0 items-center gap-1">
+          <h3 className="type-card-title text-foreground">{plan.name}</h3>
+          {description && <PlanDescription name={plan.name} description={description} />}
+        </div>
+        {plan.key === "starter" && (
+          <span className="shrink-0 rounded-full bg-accent px-2 py-1 type-meta font-medium text-accent-foreground">
+            Most popular
+          </span>
+        )}
       </div>
-      {plan.description && (
-        <p className="type-body mt-3 text-muted-foreground">{plan.description}</p>
-      )}
       <div className="mt-5 flex flex-wrap items-end gap-2">
         {price && <span className="type-price text-foreground">{price}</span>}
         {plan.billingInterval && (
