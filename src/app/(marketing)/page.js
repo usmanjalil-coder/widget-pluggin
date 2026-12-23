@@ -203,7 +203,10 @@ export default async function MarketingHome() {
 
       {/* How it works */}
       <Section id="how-it-works">
-        <SectionHeader title="How it works" description={homeDescriptions.steps} />
+        <SectionHeader
+          title="How to add an AI chatbot to your website"
+          description={homeDescriptions.steps}
+        />
         <div className={styles.steps}>
           {steps.map((step, index) => (
             <article key={step.title}>
@@ -225,7 +228,7 @@ export default async function MarketingHome() {
 
       {/* Features */}
       <Section id="features">
-        <SectionHeader title="Features" description={homeDescriptions.features} />
+        <SectionHeader title="AI chatbot features" description={homeDescriptions.features} />
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {features.map(({ title, description, icon: Icon }) => (
             <article
