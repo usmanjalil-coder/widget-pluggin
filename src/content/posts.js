@@ -144,11 +144,12 @@ export const posts = [
   {
     ...dated,
     slug: "how-to-answer-patient-questions-after-hours",
+    updatedAt: "2026-12-23",
     title: "How to answer patient questions after hours",
     highlight: "patient questions",
-    metaTitle: "Answer Dental Patient Questions After Hours | Tellvira",
+    metaTitle: "How to Answer Dental Patient Questions After Hours | Tellvira",
     metaDescription:
-      "Answer dental office questions after hours, collect appointment requests, and keep clinical decisions with your practice team. A practical website guide.",
+      "Learn how dental offices can answer routine website questions and collect requests outside office hours.",
     excerpt:
       "Build a useful after-hours front desk for office questions while keeping health details and appointment confirmation with your team.",
     category: "Dental practices",
@@ -188,9 +189,9 @@ export const posts = [
         "Start with administrative questions",
         "Collect the questions your front desk answers repeatedly without opening a patient record. Examples include office hours, location, parking, new-patient steps, general service descriptions, and how appointment requests work. Write each answer as a short statement with one clear next action. A vague answer such as 'call us for more information' wastes an opportunity to explain what is already on your website.",
         [
-          "A practical starting point is the ",
-          link("/solutions/dental-practices", "dental practice solution"),
-          ". It describes how approved pages and FAQs become the source for answers. Give each office location separate hours and directions. If a public insurance page lists plans, the assistant may explain that list while reminding the visitor that staff confirm individual coverage.",
+          "An ",
+          link("/solutions/dental-practices", "AI chatbot for dental practices"),
+          " can answer these questions using your approved website pages and FAQs. Give each office location separate hours and directions. If a public insurance page lists plans, the assistant may explain that list while reminding the visitor that staff confirm individual coverage.",
         ],
         [
           list([

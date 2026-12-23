@@ -1,0 +1,554 @@
+TELLVIRA SEO COMPETITOR RESEARCH
+US dental practices | English | https://tellvira.com
+==========================================================================
+
+RECOMMENDATION
+
+Start with dental website chatbots, after-hours inquiries and appointment
+requests. These topics match what Tellvira can do today and give a new
+domain a focused way to reach dental office owners.
+
+Tellvira answers from a business's website, PDFs and text. It captures leads
+and booking requests for staff to confirm. Plans are Free, Starter at $29
+per month and Pro at $79 per month.
+
+RESEARCH SCOPE
+
+This document preserves the findings of the earlier live search audit.
+The review covered US-focused English searches, competitor websites,
+Tellvira's live HTML, its sitemap and the frontend repository.
+
+Search volume and numerical keyword difficulty are unknown for every term.
+Competition ratings reflect judgment based on the observed search results.
+Exact US-localized Google positions were not independently verified.
+The buyer phrases are hypotheses, not measured search demand.
+
+
+1. DENTAL PRACTICE BUYERS
+==========================================================================
+
+Business problem                         Possible Google search
+
+Lost inquiries after closing             How to capture dental leads after hours
+Repetitive front desk questions          Automate dental patient FAQs
+Visitors leave without contacting        How to convert dental website visitors into patients
+Missed appointment inquiries             Dental appointment request chatbot
+Cost of additional staff                 Affordable AI assistant for dental office
+Repeated insurance questions             Dental chatbot for insurance questions
+Low website conversions                  Dental website lead generation tools
+Constantly busy front desk               How to reduce dental front desk workload
+Visitors expect instant answers          24/7 dental website chat
+Complicated software integrations        Dental chatbot without practice management integration
+Limited marketing budget                 Free chatbot for dental website
+Existing WordPress website               How to add chatbot to dentist website
+
+The strongest commercial opportunities are website inquiries, routine
+administrative FAQs, lead capture and appointment requests.
+
+
+2. FIVE SOFTWARE VENDORS FOUND IN SEARCH
+==========================================================================
+
+Directories and review articles were excluded. This is a selection of
+vendors that surfaced in the results, not a fixed ranking.
+
+DentistDome appeared frequently for dental website chatbots, new patient
+inquiries and after-hours capture.
+https://dentistdome.com/domechat
+
+DentzAI appeared for dental chatbot pricing and patient FAQs.
+https://dentzai.com/
+https://dentzai.com/features
+
+Chatref appeared for after-hours appointment requests and dental FAQs.
+https://www.chatref.ai/industries/healthcare/dental-practices
+https://chatref.ai/industries/healthcare/dental-practices/dental-after-hours-appointment-booking
+
+Noform AI appeared for dental website chatbots, FAQ training and new
+patient inquiries.
+https://noform.ai/dental-ai-chatbot/
+
+LiveChat appeared for dental website chat, insurance questions and
+chatbot comparisons.
+https://www.livechat.com/solutions/dental-clinics/
+
+
+3. COMPETITOR SEO AUDIT
+==========================================================================
+
+Titles and H1s came from the retrieved HTML. Some search snippets used
+older wording. Main keywords are inferred from the pages. The gaps identify
+dedicated pages missing from Tellvira's public site at the time of review.
+
+3.1 DentistDome
+---------------
+
+Homepage    https://dentistdome.com/
+Title       Dental Marketing Company: Practice Websites | DentistDome
+H1          Give your practice the online presence it deserves.
+
+Pricing     https://dentistdome.com/pricing
+Title       Dental Website Cost and Marketing Plans | DentistDome
+H1          Find the right plan for your practice.
+
+DomeChat    https://dentistdome.com/domechat
+Title       DomeChat, AI Chat for Dental Websites | DentistDome
+H1          Capture leads through conversation.
+
+Main keywords
+AI chat for dental websites, dental website marketing, dental lead generation.
+
+Page gaps
+- Dental lead management    https://dentistdome.com/lead-management
+- Pediatric dentistry       https://dentistdome.com/pediatric-dentistry
+- Cosmetic dentistry        https://dentistdome.com/cosmetic-dentistry
+
+3.2 DentzAI
+-----------
+
+Homepage    https://dentzai.com/
+Title       AI Agent for Dental Practices | DentzAI
+H1          Your website has patients. They're just not calling.
+
+Pricing     https://dentzai.com/pricing
+Title       Pricing — $49/mo Dental AI Chatbot | DentzAI
+H1          Simple, transparent pricing
+
+Features    https://dentzai.com/features
+Title       Features — AI Chatbot for Dental Practices | DentzAI
+H1          Everything your dental practice needs to capture more patients online
+
+Main keywords
+Dental AI chatbot, AI agent for dental practices, dental patient acquisition.
+
+Page gaps
+- Dedicated dental chatbot features    https://dentzai.com/features
+- Dental chatbot setup                 https://dentzai.com/how-it-works
+- Dental-specific pricing              https://dentzai.com/pricing
+
+3.3 Chatref
+-----------
+
+Homepage    https://chatref.ai/
+Title       Chatref – AI customer support, grounded in your knowledge
+H1          Answer every customer in seconds.
+
+Pricing     https://chatref.ai/pricing
+Title       Pricing – Pay only when Chatref answers a customer
+H1          Pay only when Chatref answers a customer.
+
+Dental      https://www.chatref.ai/industries/healthcare/dental-practices
+Title       AI Chat for Dental Practices – Chatref
+H1          Answer patient questions so your front desk stays chair-side.
+
+Main keywords
+Dental AI chat, automated patient FAQs, after-hours appointment requests.
+
+Page gaps
+- After-hours appointment requests
+  https://www.chatref.ai/industries/healthcare/dental-practices/dental-after-hours-appointment-booking
+- Dental front desk workload reduction
+  https://www.chatref.ai/industries/healthcare/dental-practices/dental-front-desk-call-volume-reduction
+- Insurance FAQs
+  https://www.chatref.ai/industries/healthcare/dental-practices/dental-insurance-verification-faq-automation
+- Lead capture feature
+  https://www.chatref.ai/features/lead-capture
+- Knowledge base feature
+  https://www.chatref.ai/features/knowledge-base
+
+Chatref offers the most useful structure for Tellvira to study. Its dental
+section gives individual buyer problems their own pages. Keep Tellvira's
+claims within its actual website chat capabilities.
+
+3.4 Noform AI
+-------------
+
+Homepage    https://noform.ai/
+Title       Capture & Qualify Leads 24/7 with AI Sales Assistant - Noform
+H1          Capture & Qualify Leads 24/7 with AI Sales Assistant
+
+Pricing     https://noform.ai/pricing/
+Title       NoForm AI Pricing - Noform
+H1          Automate, simplify, and scale your business
+
+Dental      https://noform.ai/dental-ai-chatbot/
+Title       AI Chatbot for Dental Office: Automate Your Practice and Capture More Patients - Noform
+H1          AI Chatbot for Dental Offices
+
+Main keywords
+AI chatbot for dental office, AI lead qualification, dental lead generation.
+
+Page gaps
+- ROI calculator           https://noform.ai/roi-calculator/
+- Customer case studies    https://noform.ai/case-studies/
+
+3.5 LiveChat
+------------
+
+Homepage    https://www.livechat.com/
+Title       Live Chat Software with AI by Text | LiveChat.com
+H1          Live chat software that grows sales
+
+Pricing     https://www.livechat.com/pricing/
+Title       Text Live Chat Pricing: Plans from $19/User | LiveChat.com
+H1          Live chat pricing with AI Agents included
+
+Dental      https://www.livechat.com/solutions/dental-clinics/
+Title       Live Chat for Dentists: Help New Patients Book a First Visit | LiveChat.com
+H1          Live chat for dentists and dental clinics
+
+Main keywords
+Live chat for dentists, dental website chat, patient inquiries.
+
+Page gaps
+- Lead generation              https://www.livechat.com/lead-generation/
+- Dedicated features overview  https://www.livechat.com/features/
+- Customer service automation  https://www.livechat.com/customer-service-automation-software/
+
+
+4. TELLVIRA CURRENT SEO AUDIT
+==========================================================================
+
+The main titles and headings matched the live website and frontend source.
+
+Homepage    https://tellvira.com/
+Title       AI Chatbot for Your Website – Capture Leads | Tellvira
+H1          AI chatbot for your website
+
+Pricing     https://tellvira.com/pricing
+Title       Pricing – Free AI Chatbot Plan for Your Website | Tellvira
+H1          Choose a plan that fits your traffic
+
+Solutions   https://tellvira.com/solutions
+Title       AI Chatbot Solutions for Business by Industry | Tellvira
+H1          AI chatbot solutions by industry
+
+Dental      https://tellvira.com/solutions/dental-practices
+Title       AI Receptionist for Dental Practices | Tellvira
+H1          AI receptionist for dental practices
+
+Real estate https://tellvira.com/solutions/real-estate
+Title       Real Estate Chatbot for Agents and Brokers | Tellvira
+H1          Real estate chatbot for agents and brokers
+
+Restaurants https://tellvira.com/solutions/restaurants
+Title       Restaurant Chatbot for Reservations and FAQs | Tellvira
+H1          Restaurant chatbot for your website
+
+WordPress   https://tellvira.com/wordpress-chatbot
+Title       WordPress Chatbot – Add AI Chat Without a Plugin | Tellvira
+H1          Add an AI chatbot to WordPress
+
+Dental blog https://tellvira.com/blog/how-to-answer-patient-questions-after-hours
+Title       Answer Dental Patient Questions After Hours | Tellvira
+H1          How to answer patient questions after hours
+
+Content inventory
+-----------------
+Published solutions       Dental practices, real estate, restaurants
+Written but unpublished   Salons, online stores
+Platform landing pages    WordPress, Shopify, Wix, Squarespace, Webflow
+Blog articles             6 published, including 1 dental-specific article
+Missing                   Dedicated feature pages, dental chatbot templates,
+                          dental comparisons and customer case studies
+
+Sources
+https://tellvira.com/sitemap.xml
+src/content/niches.js
+src/content/posts.js
+src/app/(marketing)/solutions/[slug]/page.js
+
+Top priority for the dental page
+--------------------------------
+"AI receptionist for dental practices" can attract buyers expecting phone
+answering, voice agents and automatic scheduling. Keep the existing URL
+and lead with the website chatbot use case.
+
+URL         /solutions/dental-practices
+Primary     AI chatbot for dental practices
+Secondary   Dental website chatbot, AI chatbot for dentists
+Title       AI Chatbot for Dental Practices – 24/7 Website Chat | Tellvira
+H1          AI chatbot for dental practice websites
+Meta        Answer routine patient questions, capture new patient inquiries
+            and collect appointment requests from your dental website 24/7.
+            Start free with Tellvira.
+
+Use "dental AI receptionist" as a secondary term qualified with website chat.
+
+5. KEYWORD MAP
+==========================================================================
+
+Titles and meta descriptions below are suggestions. When multiple terms
+share a target, use one title and description for the page. The shorter
+dental title below is an alternative to the full version in section 4.
+
+A. Dental commercial keywords
+-----------------------------
+
+01. AI chatbot for dental practices
+    Intent       Commercial     Competition     High
+    Target       Existing /solutions/dental-practices
+    Title        AI Chatbot for Dental Practices – Tellvira
+    Meta         Answer office FAQs and collect appointment requests from your dental
+                 website 24/7.
+
+02. Dental website chatbot
+    Intent       Commercial     Competition     High
+    Target       Existing /solutions/dental-practices
+    Title        Use the primary dental page title
+    Meta         Use the primary dental description and include this secondary keyword
+                 naturally in the page.
+
+03. After-hours dental chatbot
+    Intent       Commercial     Competition     Medium
+    Target       New /solutions/dental-practices/after-hours
+    Title        After-Hours Dental Website Chatbot
+    Meta         Help visitors find office information and request appointments while
+                 your front desk is closed.
+
+04. Dental appointment request chatbot
+    Intent       Commercial     Competition     Medium
+    Target       New /solutions/dental-practices/appointment-requests
+    Title        Dental Appointment Request Chatbot
+    Meta         Collect appointment requests and email them to your dental team for
+                 confirmation.
+
+05. Dental FAQ chatbot
+    Intent       Commercial     Competition     Medium
+    Target       New /solutions/dental-practices/faq-chatbot
+    Title        Dental FAQ Chatbot for Practice Websites
+    Meta         Answer questions about hours, directions, services and general
+                 insurance information from approved content.
+
+06. Dental website lead capture
+    Intent       Commercial     Competition     Medium
+    Target       New /solutions/dental-practices/lead-capture
+    Title        Capture More Dental Website Inquiries
+    Meta         Turn website conversations into new patient inquiries your front desk
+                 can follow up on.
+
+07. Free chatbot for dental website
+    Intent       Transactional     Competition     Medium
+    Target       Existing /solutions/dental-practices, free-plan section
+    Title        Use the primary dental page title
+    Meta         Try Tellvira free with 50 monthly conversations. No credit card
+                 required.
+
+
+B. Dental informational and comparison keywords
+-----------------------------------------------
+
+08. How to answer patient questions after hours
+    Intent       Informational     Competition     Medium
+    Target       Existing /blog/how-to-answer-patient-questions-after-hours
+    Title        How to Answer Dental Patient Questions After Hours
+    Meta         Learn how dental offices can answer routine website questions and
+                 collect requests outside office hours.
+
+09. Dental chatbot FAQ template
+    Intent       Informational     Competition     Medium
+    Target       New /blog/dental-chatbot-faq-template
+    Title        Dental Chatbot FAQ Template for Your Website
+    Meta         Copy practical chatbot FAQs covering office hours, parking, services
+                 and new patient inquiries.
+
+10. Dental chatbot cost
+    Intent       Commercial     Competition     Medium
+    Target       New /blog/dental-chatbot-cost
+    Title        How Much Does a Dental Website Chatbot Cost?
+    Meta         Compare free and paid dental website chatbot plans, conversation
+                 limits and features.
+
+11. Dental chatbot vs live chat
+    Intent       Commercial     Competition     Medium
+    Target       New /blog/dental-chatbot-vs-live-chat
+    Title        Dental Chatbot vs Live Chat for Your Practice
+    Meta         Compare automated website answers and human live chat for dental
+                 office inquiries.
+
+12. How to add chatbot to dental website
+    Intent       Informational     Competition     Medium
+    Target       New /blog/add-chatbot-to-dental-website
+    Title        How to Add an AI Chatbot to a Dental Website
+    Meta         Set up a website chatbot using approved practice information and a
+                 simple embed snippet.
+
+13. Dental chatbot without PMS integration
+    Intent       Commercial     Competition     Low
+    Target       New /blog/dental-chatbot-without-pms-integration
+    Title        Dental Website Chatbot Without PMS Integration
+    Meta         Answer administrative questions and collect appointment requests
+                 without connecting patient records.
+
+14. Dental chatbot insurance FAQ examples
+    Intent       Informational     Competition     Low
+    Target       New /blog/dental-insurance-faq-chatbot
+    Title        Dental Insurance FAQ Examples for Website Chat
+    Meta         Create general insurance answers from published policies while leaving
+                 coverage verification to staff.
+
+
+C. Broader product keywords
+---------------------------
+
+15. AI chatbot for small business website
+    Intent       Commercial     Competition     High
+    Target       Existing /
+    Title        AI Website Chatbot for Small Businesses
+    Meta         Answer visitor questions from your website and documents, capture
+                 leads and collect booking requests.
+
+16. AI chatbot trained on website content
+    Intent       Commercial     Competition     High
+    Target       New /features/website-chatbot
+    Title        AI Chatbot Trained on Your Website Content
+    Meta         Turn your website pages into an AI assistant that answers visitor
+                 questions automatically.
+
+17. AI chatbot trained on PDF
+    Intent       Commercial     Competition     High
+    Target       New /features/pdf-chatbot
+    Title        AI Website Chatbot Trained on Your PDFs
+    Meta         Upload approved PDFs and let visitors ask questions about your
+                 business information.
+
+18. AI lead capture chatbot
+    Intent       Commercial     Competition     High
+    Target       New /features/lead-capture
+    Title        AI Lead Capture Chatbot for Your Website
+    Meta         Collect contact details through website conversations and receive lead
+                 notifications by email.
+
+19. Appointment request chatbot
+    Intent       Commercial     Competition     Medium
+    Target       New /features/appointment-requests
+    Title        Appointment Request Chatbot for Websites
+    Meta         Collect booking preferences and send requests to your team for manual
+                 confirmation.
+
+20. WordPress chatbot without plugin
+    Intent       Transactional     Competition     Medium
+    Target       Existing /wordpress-chatbot
+    Title        Add a WordPress AI Chatbot Without a Plugin
+    Meta         Install an AI chatbot on WordPress using one script and start
+                 answering visitor questions.
+
+21. Salon website chatbot
+    Intent       Commercial     Competition     Medium
+    Target       Unpublished /solutions/salons
+    Title        AI Chatbot for Salon Websites
+    Meta         Answer service and pricing questions and collect appointment requests
+                 for your salon.
+
+22. Online store FAQ chatbot
+    Intent       Commercial     Competition     Medium
+    Target       Unpublished /solutions/online-stores
+    Title        AI FAQ Chatbot for Online Stores
+    Meta         Answer product, shipping and return questions from your published
+                 store information.
+
+
+6. TOP 10 LONG-TAIL KEYWORDS TO TARGET FIRST
+==========================================================================
+
+Priority reflects product fit, search specificity, buyer intent and the
+competing results observed during the audit. PMS means practice management
+software. Lower estimated competition does not establish search demand.
+
+01. Dental website chatbot without PMS integration
+    Competition Low         Buyer intent Very high    New guide
+
+02. How to collect dental appointment requests after hours
+    Competition Low–Medium  Buyer intent Very high    New solution page
+
+03. Dental chatbot that emails appointment requests
+    Competition Medium      Buyer intent Very high    Appointment solution page
+
+04. Dental office chatbot FAQ template for new patients
+    Competition Medium      Buyer intent High         New template article
+
+05. How to answer dental patient questions after hours
+    Competition Medium      Buyer intent High         Improve existing article
+
+06. Chatbot for dental WordPress website without a plugin
+    Competition Low         Buyer intent High         Dental installation guide
+
+07. How to train a dental chatbot on website FAQs
+    Competition Low–Medium  Buyer intent High         New setup guide
+
+08. Dental chatbot scripts for office hours and insurance questions
+    Competition Low         Buyer intent Medium       FAQ template section
+
+09. Dental website chatbot vs live chat for small practices
+    Competition Medium      Buyer intent High         Comparison article
+
+10. How much does a dental website chatbot cost per month
+    Competition Medium      Buyer intent Very high    Pricing comparison article
+
+
+7. KEYWORDS TO AVOID TARGETING
+==========================================================================
+
+AI dental phone receptionist         Tellvira does not answer phone calls.
+Dental AI voice agent                Voice functionality is unavailable.
+HIPAA compliant dental chatbot       Do not claim HIPAA compliance.
+Dental WhatsApp chatbot              WhatsApp is unavailable.
+Automated dental appointment scheduling
+                                     Staff must confirm appointment requests.
+Dental insurance verification AI     Staff verify individual coverage.
+Dental diagnosis chatbot             Clinical diagnosis is outside product scope.
+Dental patient records chatbot       Implies access to clinical records.
+
+
+8. RECOMMENDED FIRST 30 DAYS
+==========================================================================
+
+Week 1
+Optimize the dental landing page and existing after-hours article. Improve
+internal links from the homepage and pricing page.
+
+Week 2
+Publish the dental FAQ template, dental appointment request solution and
+guide to website chat without practice management software integration.
+
+Week 3
+Publish articles about dental chatbot costs, installation and comparison
+with live chat.
+
+Week 4
+Publish the lead capture and after-hours solution pages. Review Google
+Search Console impressions and queries.
+
+Recommended website structure
+-----------------------------
+/solutions/dental-practices
+    /after-hours
+    /appointment-requests
+    /faq-chatbot
+    /lead-capture
+
+/features
+    /website-chatbot
+    /pdf-chatbot
+    /lead-capture
+    /appointment-requests
+
+/blog
+    /dental-chatbot-faq-template
+    /dental-chatbot-cost
+    /dental-chatbot-vs-live-chat
+    /add-chatbot-to-dental-website
+    /dental-chatbot-without-pms-integration
+
+Give each page a distinct purpose with useful examples, screenshots, FAQs
+and relevant internal links. Avoid publishing near-duplicate pages that
+only change a keyword.
+
+Suggested allocation of initial SEO effort
+    70%   Dental-specific content
+    20%   Product feature pages
+    10%   Other industries
+
+Position Tellvira as an affordable dental website chatbot that answers
+routine questions and captures appointment requests 24/7. Staff handle
+confirmation and clinical decisions.

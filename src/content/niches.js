@@ -2,15 +2,15 @@ export const niches = [
   {
     slug: "dental-practices",
     published: true,
-    updatedAt: "2026-11-17",
-    metaTitle: "AI Receptionist for Dental Practices | Tellvira",
+    updatedAt: "2026-12-23",
+    metaTitle: "AI Chatbot for Dental Practices – 24/7 Website Chat | Tellvira",
     metaDescription:
-      "An AI receptionist for your dental office: answers patient questions 24/7 and collects appointment requests on your website. Start free.",
+      "Answer routine patient questions, capture new patient inquiries and collect appointment requests from your dental website 24/7. Start free with Tellvira.",
     name: "Dental practices",
-    h1: "AI receptionist for dental practices",
-    highlight: "dental practices",
+    h1: "AI chatbot for dental practice websites",
+    highlight: "dental practice websites",
     intro:
-      "A dental AI receptionist answers routine office questions while your front desk is busy or closed. This AI receptionist for dental clinics uses your approved public content and collects appointment requests for staff to confirm. Do not share patient health information.",
+      "When your front desk is busy or closed, Tellvira answers questions about hours, services, and first visits using your approved public information. Visitors can request an appointment through website chat. Your staff confirms the time. Do not share patient health information.",
     painPointsHeading: "Built around front desk questions",
     useCasesHeading: "What your assistant can handle",
     howItWorksHeading: "Set up and install",
@@ -80,23 +80,23 @@ export const niches = [
           "No. Paste the script tag into your site. A WordPress footer-scripts plugin can place it without changing theme code.",
       },
       {
-        question: "What does an AI receptionist do for a dental office?",
+        question: "What can an AI chatbot answer on a dental practice website?",
         answer:
-          "A dental AI receptionist explains office hours, directions, and administrative steps from approved content. It does not replace clinical staff, give medical advice, or access patient records.",
+          "The chatbot explains office hours, directions, and new patient procedures using information your practice approves. It does not give medical advice or access patient records.",
       },
       {
-        question: "Can the AI receptionist take appointment requests?",
+        question: "Can the chatbot take appointment requests?",
         answer:
-          "Yes. An AI receptionist for dental office websites can collect a name, contact details, and preferred date. Staff confirm availability directly. Do not include symptoms, records, or other health information.",
+          "Yes. The chatbot can collect a name, contact details, and preferred date. Your staff checks availability and confirms the appointment directly. Do not include symptoms, records, or other health information.",
       },
       {
-        question: "Is this a dental AI chatbot or a phone receptionist?",
+        question: "Does Tellvira answer phone calls?",
         answer:
-          "Tellvira is a dental AI chatbot on your website. It answers routine questions and emails requests to the practice; it does not answer telephone calls.",
+          "No. Tellvira works through website chat only. It answers routine questions and emails appointment requests to your practice.",
       },
     ],
     summary:
-      "Answer routine office questions with an AI receptionist and send appointment requests to your front desk.",
+      "Answer routine questions with a dental website chatbot and send appointment requests to your front desk for confirmation.",
     sampleConversation: [
       {
         from: "visitor",

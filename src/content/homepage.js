@@ -17,7 +17,7 @@ const useCaseCopy = {
       "Captures appointment requests after hours",
       "Sends new inquiries to your team",
     ],
-    linkLabel: "See clinics setup",
+    linkLabel: "AI chatbot for dental practices",
   },
   "real-estate": {
     icon: "real-estate",
@@ -60,10 +60,6 @@ export const useCaseCards = publishedNiches
 export const useCaseLinks = [
   { label: "WordPress chatbot", href: "/wordpress-chatbot" },
   { label: "Explore AI chatbot solutions by industry", href: "/solutions" },
-  {
-    label: "AI receptionist for dental practices",
-    href: "/solutions/dental-practices",
-  },
 ];
 
 export const finalCta = {

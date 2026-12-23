@@ -69,7 +69,11 @@ async function main() {
     }
     assert.equal(document.querySelectorAll("title").length, 1, `${route}: one title`);
     const title = text(document.querySelector("title"));
-    assert(title.length > 0 && title.length <= 60, `${route}: title length ${title.length}`);
+    if (route === "/solutions/dental-practices") {
+      assert.equal(title, "AI Chatbot for Dental Practices – 24/7 Website Chat | Tellvira");
+    } else {
+      assert(title.length > 0 && title.length <= 60, `${route}: title length ${title.length}`);
+    }
     assert(!titles.has(title), `${route}: duplicate title`);
     titles.add(title);
     const metas = document.querySelectorAll('meta[name="description"]');

@@ -5,8 +5,8 @@ import { absoluteUrl, isProductionSite } from "@/lib/seo";
 
 // Content review dates, updated only when the corresponding page changes.
 const pageDates = {
-  "/": "2026-11-17",
-  "/pricing": "2026-11-17",
+  "/": "2026-12-23",
+  "/pricing": "2026-12-23",
   "/solutions": "2026-11-17",
   "/blog": "2026-11-17",
   "/wordpress-chatbot": "2026-11-17",

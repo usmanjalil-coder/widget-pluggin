@@ -46,6 +46,21 @@ export default function PricingPage() {
             Monthly plans
           </h2>
           <MarketingPlans compare />
+          <p className="mt-6 text-center type-body-sm text-muted-foreground">
+            See how businesses use Tellvira for{" "}
+            <Link href="/solutions/real-estate" className="marketing-link font-medium">
+              real estate inquiries
+            </Link>
+            ,{" "}
+            <Link href="/solutions/restaurants" className="marketing-link font-medium">
+              restaurant reservation requests
+            </Link>
+            , and{" "}
+            <Link href="/solutions/dental-practices" className="marketing-link font-medium">
+              dental website chat
+            </Link>
+            .
+          </p>
         </section>
         <p className="mt-8 text-center type-body-sm text-muted-foreground">
           Review our{" "}
