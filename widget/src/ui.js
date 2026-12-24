@@ -2,7 +2,7 @@ import { launcherIcons, normalizeLauncherIcon } from "./launcher-icons.js";
 import { storage } from "./storage.js";
 import { styles } from "./styles.js";
 import { streamChat } from "./chat.js";
-import { applyTheme } from "./theme.js";
+import { bindTheme } from "./theme.js";
 import { brand } from "../../src/lib/brand.js";
 import { renderChatMessage } from "../../src/lib/render-chat-message.js";
 const make = (tag, className, value) => {
@@ -67,12 +67,6 @@ function mountWidget({
   let destroyed = false;
   style.textContent = styles;
   shadow.append(style);
-  applyTheme(host, config);
-  const colorScheme = window.matchMedia?.("(prefers-color-scheme: dark)");
-  const syncColorScheme = () => {
-    if (config.theme.mode === "auto") applyTheme(host, config);
-  };
-  colorScheme?.addEventListener("change", syncColorScheme);
   const root = make(
     "div",
     `cb-root ${container ? "cb-embedded" : "cb-fixed"}${preview ? " cb-preview" : ""} cb-${config.theme.position}`,
@@ -98,6 +92,8 @@ function mountWidget({
   if (!mountTarget) throw new Error("Widget mount target is unavailable.");
   if (mountTarget !== document.body) mountTarget.replaceChildren();
   mountTarget.append(host);
+  const theme = bindTheme(host, preview);
+  theme.update(config);
   let open = false;
   let panel = null;
   const teaserKey = `cb-teaser-${botId}`;
@@ -140,9 +136,9 @@ function mountWidget({
         launcher.firstElementChild.replaceWith(launcherIcon(nextConfig));
       }
       config = nextConfig;
+      theme.update(config);
       if (panel) panel.update(nextConfig);
       else {
-        applyTheme(host, config);
         root.classList.toggle("cb-left", config.theme.position === "left");
         root.classList.toggle("cb-right", config.theme.position === "right");
         launcher.setAttribute("aria-label", `Open ${config.texts.botName} chat`);
@@ -156,7 +152,7 @@ function mountWidget({
       if (destroyed) return;
       destroyed = true;
       clearTimeout(teaserTimer);
-      colorScheme?.removeEventListener("change", syncColorScheme);
+      theme.destroy();
       panel?.destroy();
       host.remove();
     },
@@ -862,7 +858,6 @@ function mountWidget({
         promptLimit = config.limits.conversationPrompts;
         limitReached = promptsUsed >= promptLimit;
         renderUsage();
-        applyTheme(host, config);
         root.classList.toggle("cb-left", config.theme.position === "left");
         root.classList.toggle("cb-right", config.theme.position === "right");
         launcher.setAttribute("aria-label", `${open ? "Close" : "Open"} ${config.texts.botName} chat`);

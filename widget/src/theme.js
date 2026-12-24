@@ -10,11 +10,72 @@ function onPrimary(hex) {
   if ((value + 0.05) / (luminance("#18181b") + 0.05) >= 4.5) return "#18181b";
   return 1.05 / (value + 0.05) >= 4.5 ? "#ffffff" : "#000000";
 }
-function applyTheme(host, config) {
+const themeAttributes = ["data-theme", "data-bs-theme"];
+
+function pageTheme(element) {
+  if (!element) return null;
+  for (const attribute of themeAttributes) {
+    const value = element.getAttribute(attribute);
+    if (value === "light" || value === "dark") return value;
+  }
+  if (element.classList.contains("dark")) return "dark";
+  if (element.classList.contains("light")) return "light";
+
+  const scheme = window.getComputedStyle(element).colorScheme
+    ?.replace(/^only | only$/g, "");
+  return scheme === "light" || scheme === "dark" ? scheme : null;
+}
+
+function bindTheme(host, preview) {
+  let config;
+  let observer;
+  let preference;
+  let appliedMode;
+
+  function sync(force = false) {
+    let mode = config.theme.mode;
+    if (mode === "auto") {
+      const hostMode = preview ? null : pageTheme(document.documentElement) ?? pageTheme(document.body);
+      mode = hostMode ?? (preference?.matches ? "dark" : "light");
+    }
+    if (force || appliedMode !== mode) {
+      applyTheme(host, config, mode === "dark");
+      appliedMode = mode;
+    }
+  }
+
+  const onChange = () => sync();
+  function stop() {
+    observer?.disconnect();
+    observer = undefined;
+    preference?.removeEventListener("change", onChange);
+    preference = undefined;
+  }
+
+  return {
+    update(nextConfig) {
+      const wasAuto = config?.theme.mode === "auto";
+      config = nextConfig;
+      if (config.theme.mode === "auto" && !wasAuto) {
+        preference = window.matchMedia?.("(prefers-color-scheme: dark)");
+        preference?.addEventListener("change", onChange);
+        if (!preview) {
+          observer = new MutationObserver(onChange);
+          for (const element of [document.documentElement, document.body]) {
+            if (element) observer.observe(element, { attributeFilter: [...themeAttributes, "class", "style"] });
+          }
+        }
+      } else if (wasAuto && config.theme.mode !== "auto") {
+        stop();
+      }
+      sync(true);
+    },
+    destroy: stop,
+  };
+}
+
+function applyTheme(host, config, dark) {
   host.classList.toggle("cb-compact", config.theme.windowSize === "compact");
-  const dark =
-    config.theme.mode === "dark" ||
-    (config.theme.mode === "auto" && window.matchMedia?.("(prefers-color-scheme: dark)").matches);
   for (const [field, axis] of [["offsetX", "x"], ["offsetY", "y"]]) {
     const value = Number(config.theme[field]);
     const offset = Number.isInteger(value) ? Math.min(64, Math.max(0, value)) : 0;
@@ -48,4 +109,4 @@ function applyTheme(host, config) {
   host.style.setProperty("--cb-font", config.theme.fontFamily);
   host.style.setProperty("--cb-z", String(config.zIndex || 2147483647));
 }
-export { applyTheme, onPrimary };
+export { bindTheme, onPrimary };

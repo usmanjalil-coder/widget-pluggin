@@ -99,7 +99,7 @@ function Colors({ theme, errors, update }) {
         </div>
         <div className="space-y-1.5">
           <span id="theme-mode" className="block text-sm font-medium leading-[18px]">Light / dark mode</span>
-          <div role="group" aria-labelledby="theme-mode" className="grid grid-cols-3 rounded-lg bg-muted ring-1 ring-inset ring-border">
+          <div role="group" aria-labelledby="theme-mode" aria-describedby="theme-mode-help" className="grid grid-cols-3 rounded-lg bg-muted ring-1 ring-inset ring-border">
             {["light", "dark", "auto"].map((mode) => (
               <Button
                 variant="ghost"
@@ -113,6 +113,9 @@ function Colors({ theme, errors, update }) {
               </Button>
             ))}
           </div>
+          <p id="theme-mode-help" className="text-xs text-muted-foreground">
+            Auto follows your website&apos;s theme, or the visitor&apos;s device setting.
+          </p>
           <FieldError message={errors["theme.mode"]} />
         </div>
       </div>
