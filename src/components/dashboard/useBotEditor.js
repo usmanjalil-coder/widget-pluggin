@@ -12,6 +12,11 @@ import { normalizeWindowSize } from "../../../widget/src/config.js";
 
 const notifyAppearance = (message) => notify(message, { position: "top-right" });
 const textValue = (value) => (typeof value === "string" ? value : "");
+const teaserPayload = ({ teaser }) => ({
+  enabled: teaser?.enabled ?? null,
+  messages: teaser?.messages?.map((message) => message.trim()).filter(Boolean) ?? null,
+  delay: teaser?.delay ?? null,
+});
 
 function withWindowSize(bot) {
   if (!bot?.theme) return bot;
@@ -27,6 +32,7 @@ function appearancePayload(draft, canRemoveBranding) {
   return {
     launcher_icon: draft.launcher_icon ?? "brand",
     font_size: draft.font_size ?? "md",
+    teaser: teaserPayload(draft),
     theme: {
       primaryColor: textValue(theme.primaryColor),
       mode: textValue(theme.mode) || "light",
@@ -158,6 +164,7 @@ export default function useBotEditor({
           JSON.stringify({
             launcher_icon: draft.launcher_icon ?? "brand",
             font_size: draft.font_size ?? "md",
+            teaser: teaserPayload(draft),
             theme: draft.theme,
             texts: draft.texts,
             branding: compareBranding ? draft.branding : undefined,
@@ -165,6 +172,7 @@ export default function useBotEditor({
             JSON.stringify({
               launcher_icon: bot.launcher_icon ?? "brand",
               font_size: bot.font_size ?? "md",
+              teaser: teaserPayload(bot),
               theme: bot.theme,
               texts: bot.texts,
               branding: compareBranding ? bot.branding : undefined,
