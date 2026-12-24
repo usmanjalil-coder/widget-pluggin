@@ -54,7 +54,7 @@ export const platforms = [
             },
             {
                 title: "Allow your Shopify domain",
-                body: "In Bot Settings, add your exact storefront hostname (including www if used, and your .myshopify.com preview domain if testing).",
+                body: "In Bot Settings, add your storefront hostname. Its www version is included. Add your .myshopify.com preview domain separately if testing.",
             },
             {
                 title: "Paste the snippet in theme.liquid",
@@ -165,7 +165,7 @@ export const platforms = [
             },
             {
                 title: "Whitelist your Wix domain",
-                body: "Add your exact live domain (and www version if used) under Allowed domains in Tellvira Settings.",
+                body: "Add your live domain under Allowed domains in Tellvira Settings. Its www version is included.",
             },
             {
                 title: "Paste in Wix Custom Code",

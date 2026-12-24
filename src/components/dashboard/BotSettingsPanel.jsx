@@ -283,7 +283,7 @@ export default function BotSettingsPanel({
 
         <Section id="domains">
           <AllowedDomains key={resetKey} domains={toList(settings.allowedDomains)}
-            savedCount={toList(bot.settings?.allowedDomains).length}
+            savedDomains={toList(bot.settings?.allowedDomains)}
             onChange={(domains) => update("settings", "allowedDomains", domains)}
             error={fieldError("settings.allowedDomains")} />
         </Section>

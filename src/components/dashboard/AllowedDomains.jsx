@@ -9,6 +9,7 @@ import PanelLoading from "@/components/shared/PanelLoading";
 import { getDashboard } from "@/lib/api/dashboard.api";
 import { getBillingOverview } from "@/lib/api/billing.api";
 import { domainHelp } from "./domain-help";
+import { validHost, uniqueDomains } from "@/lib/allowed-domains";
 
 function useDomainUsage() {
   const overview = useQuery({
@@ -39,19 +40,9 @@ function useDomainUsage() {
   };
 }
 
-function validHost(host) {
-  if (host.length > 253 || (!host.includes(".") && host !== "localhost")) return false;
-  if (!host.split(".").every((label) => /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(label))) {
-    return false;
-  }
-  try {
-    return new URL("https://" + host).hostname === host;
-  } catch {
-    return false;
-  }
-}
-
-export default function AllowedDomains({ domains, savedCount, onChange, error }) {
+export default function AllowedDomains({ domains: rawDomains, savedDomains, onChange, error }) {
+  const domains = uniqueDomains(rawDomains);
+  const savedCount = uniqueDomains(savedDomains).length;
   const usage = useDomainUsage();
   const [text, setText] = useState("");
   const [message, setMessage] = useState("");
@@ -82,16 +73,12 @@ export default function AllowedDomains({ domains, savedCount, onChange, error })
       setMessage("Enter a valid hostname without http://, https:// or paths (e.g. example.com).");
       return;
     }
-    const combined = [...domains.map((host) => host.toLowerCase()), ...hosts];
-    if (new Set(combined).size !== combined.length) {
-      setMessage("Each hostname can only be added once.");
-      return;
-    }
-    if (Number.isFinite(usage.limit) && (used ?? domains.length) + hosts.length > usage.limit) {
+    const combined = uniqueDomains([...domains, ...hosts]);
+    if (Number.isFinite(usage.limit) && (used ?? domains.length) + combined.length - domains.length > usage.limit) {
       setMessage("These domains would exceed your plan limit.");
       return;
     }
-    onChange([...domains, ...hosts]);
+    onChange(combined);
     setText("");
     setMessage("");
   }
@@ -174,7 +161,8 @@ export default function AllowedDomains({ domains, savedCount, onChange, error })
       <p id="domains-help" className="text-xs text-muted-foreground">
         {!domains.length && domainHelp + " "}
         <span className="text-foreground">www.example.com</span> and{" "}
-        <span className="text-foreground">example.com</span> are different hosts.
+        <span className="text-foreground">example.com</span> count as one domain and both are allowed.
+        Other subdomains must be added separately.
       </p>
     </div>
   );
