@@ -27,6 +27,7 @@ export default function UsageRow({
   countLimit = false,
   children,
   summary,
+  paused,
 }) {
   if (loading) {
     return (
@@ -50,7 +51,8 @@ export default function UsageRow({
   const warning = percent >= (countLimit ? 100 : 80);
   const format = (value) => [number.format(value), unit].filter(Boolean).join(" ");
   const valueText =
-    summary ?? format(used) + " / " + (limit === null ? "Unlimited" : format(limit));
+    summary ?? format(used) + " / " + (limit === null ? "Unlimited" : format(limit))
+      + (Number.isFinite(paused) ? " · " + number.format(paused) + " paused" : "");
 
   return (
     <div className={children ? "space-y-4" : "space-y-1 text-[13px] leading-[18px]"}>

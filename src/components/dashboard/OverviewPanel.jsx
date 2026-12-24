@@ -54,7 +54,7 @@ function Statistics({ data, plan, bot, capped, pending }) {
   const account = data?.account;
   const cycle = plan.conversations;
   const conversations = cycle?.used ?? account?.total_conversations;
-  const bots = plan.bots?.used ?? account?.total_bots;
+  const bots = plan.bots?.total ?? account?.total_bots;
   const leads = account?.new_leads ?? account?.total_leads;
   const rate = data?.lead_capture_rate;
   let helper = "All time · Across all bots";
@@ -85,6 +85,8 @@ function Statistics({ data, plan, bot, capped, pending }) {
       helper:
         bots === 0
           ? "Create your first bot"
+          : Number.isFinite(plan.bots?.paused)
+            ? `${format(plan.bots.used)} active · ${format(plan.bots.paused)} paused`
           : bot?.status === "active" && bot.name
             ? bot.name + " active"
             : null,
@@ -133,7 +135,7 @@ export default function OverviewPanel({ firstName, overview, billing, sources, b
     cycle && cycle.limit !== null && cycle.used >= cycle.limit
       ? format(cycle.used) + " / " + format(cycle.limit)
       : null;
-  const empty = (plan.bots?.used ?? data?.account?.total_bots) === 0;
+  const empty = (plan.bots?.total ?? data?.account?.total_bots) === 0;
   const botPath = (tab) =>
     botId && !empty ? "/dashboard/bots/" + encodeURIComponent(botId) + "?tab=" + tab : CREATE_BOT_PATH;
   const install = botPath("install");

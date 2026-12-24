@@ -132,6 +132,8 @@ function CurrentPlan({
 }) {
   const conversations = numericFeature(plan, "conversations");
   const bots = numericFeature(plan, "bots");
+  const activeBots = plan.bots_active ?? bots?.used;
+  const pausedBots = plan.bots_paused;
   const messages = numericFeature(plan, "messages_per_conversation");
   const branding = feature(plan, "remove_branding");
   const planPrice = price(plan);
@@ -180,22 +182,23 @@ function CurrentPlan({
           <div>
             <UsageRow
               label="Bots"
-              used={bots.used}
+              used={activeBots}
               limit={bots.value}
               countLimit
-              summary={`${number.format(bots.used)} of ${number.format(bots.value)}`}
+              summary={`${number.format(activeBots)} / ${bots.value === null ? "Unlimited" : number.format(bots.value)}${Number.isFinite(pausedBots) ? " · " + number.format(pausedBots) + " paused" : ""}`}
             >
               <div>
                 <p className="text-sm text-muted-foreground">Bots</p>
                 <p className="mt-1 text-[28px] leading-[34px] font-semibold tracking-tight tabular-nums">
-                  {number.format(bots.used)}{" "}
+                  {number.format(activeBots)}{" "}
                   <span className="text-sm font-normal text-muted-foreground">
-                    of {number.format(bots.value)}
+                    / {bots.value === null ? "Unlimited" : number.format(bots.value)}
+                    {Number.isFinite(pausedBots) && <> · {number.format(pausedBots)} paused</>}
                   </span>
                 </p>
               </div>
             </UsageRow>
-            {bots.used > bots.value && (
+            {bots.value !== null && activeBots > bots.value && (
               <p className="mt-2 text-xs font-medium text-destructive">
                 You have more bots than this plan allows.
               </p>
