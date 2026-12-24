@@ -93,6 +93,9 @@ export default function PlanChangeDialog({
   const informational = alreadyScheduled || alreadyCurrent;
   const preview = informational ? { action: "unchanged" } : result.planKey === plan?.key ? result.preview : null;
   const error = !informational && result.planKey === plan?.key ? result.error : "";
+  const botLimit = plan?.features?.find((item) => item.key === "bots")?.value;
+  const warnBots = ["downgrade_scheduled", "cancel_at_period_end"].includes(preview?.action)
+    && Number.isFinite(botLimit) && currentPlan?.bots_active > botLimit;
 
   useEffect(() => {
     if (plan?.trigger) triggerRef.current = plan.trigger;
@@ -192,11 +195,15 @@ export default function PlanChangeDialog({
           {preview && (
             <div className="space-y-4">
               <p className="text-sm leading-relaxed">{message}</p>
-              {preview.botsOverLimit > 0 && (
+              {warnBots && (
                 <p className="flex items-start gap-2 rounded-lg border border-warning/25 bg-warning-bg p-3 text-sm text-warning-foreground">
                   <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-                  {preview.botsOverLimit} of your bots will be paused when this change takes effect.
-                  Your data is kept.
+                  <span>
+                    {plan.bots_to_pause ?? currentPlan.bots_active - botLimit} bots will be paused
+                    {billingDate(preview.effectiveAt) ? " on " + billingDate(preview.effectiveAt) : " at the end of this billing period"}.
+                    {" "}The oldest {botLimit === 1 ? "bot keeps its" : "bots within the allowance keep their"} current status.
+                    You can pause a bot and activate another from the Bots page after the change.
+                  </span>
                 </p>
               )}
             </div>

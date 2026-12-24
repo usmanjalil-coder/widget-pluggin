@@ -32,12 +32,18 @@ export function planDetails(data, billing) {
     if (disabled(feature) || (key === "crawl_max_pages" && disabled(features.website_crawling)))
       continue;
     const metric = source ? usage[source] : feature;
-    const used = metric?.used;
+    const botList = Array.isArray(data?.bots) ? data.bots : null;
+    const active = botList ? botList.filter((bot) => bot.status === "active").length : current?.bots_active;
+    const paused = botList ? botList.filter((bot) => bot.status === "paused").length : current?.bots_paused;
+    const used = key === "bots" ? active ?? metric?.used : metric?.used;
     const limit = source ? metric?.limit : feature?.value;
     if (disabled(metric) || !Number.isFinite(used) || used < 0) continue;
     if (limit !== null && (!Number.isFinite(limit) || limit < 0)) continue;
     const scale = (source ?? key) === "storage_bytes" ? 1024 ** 2 : 1;
-    rows.push({ ...props, key, used: used / scale, limit: limit === null ? null : limit / scale });
+    rows.push({
+      ...props, key, used: used / scale, limit: limit === null ? null : limit / scale,
+      ...(key === "bots" ? { paused, total: active != null && paused != null ? active + paused : metric?.used } : {}),
+    });
   }
   const start = billingDate(
     plan?.cycle_start ??

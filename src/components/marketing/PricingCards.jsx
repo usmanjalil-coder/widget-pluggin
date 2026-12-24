@@ -11,6 +11,7 @@ import { Check } from "lucide-react";
 import { Badge, Button } from "@/components/ui";
 import { Tooltip } from "@/components/ui/tooltip";
 import { billingDate } from "@/lib/billing-date";
+import PlanDescription from "./PlanDescription";
 
 function DashboardPlanCard({ primary, plan, currentPlan, onSelectPlan, pending, highestPrice, loading }) {
   const isCurrent = !loading && plan.key === currentPlan?.key;
@@ -25,7 +26,7 @@ function DashboardPlanCard({ primary, plan, currentPlan, onSelectPlan, pending, 
     !loading && ["past_due", "paused"].includes(currentPlan?.subscriptionStatus);
   const cancellationBlocksDowngrade =
     !loading && currentPlan?.cancelAtPeriodEnd && isPaidDowngrade;
-  const lines = planCardLines(plan);
+  const lines = planCardLines(plan, { marketing: true });
   const effectiveDate = loading
     ? null
     : billingDate(currentPlan?.pendingPlanChange?.effectiveAt || currentPlan?.currentPeriodEnd);
@@ -53,8 +54,11 @@ function DashboardPlanCard({ primary, plan, currentPlan, onSelectPlan, pending, 
 
   return (
     <article className={cardClassName}>
-      <div className="flex flex-wrap items-start justify-between gap-2">
-        <h3 className="text-lg font-semibold">{plan.name}</h3>
+      <div className="flex min-h-8 flex-wrap items-center justify-between gap-2">
+        <div className="flex min-w-0 items-center gap-1">
+          <h3 className="text-lg font-semibold">{plan.name}</h3>
+          {plan.description && <PlanDescription name={plan.name} description={plan.description} />}
+        </div>
         {isCurrent && (
           <Badge tone="info">
             <Check aria-hidden="true" />
@@ -62,11 +66,6 @@ function DashboardPlanCard({ primary, plan, currentPlan, onSelectPlan, pending, 
           </Badge>
         )}
       </div>
-      {plan.description && (
-        <p className="mt-3 min-h-10 text-[13px] leading-relaxed text-muted-foreground">
-          {plan.description}
-        </p>
-      )}
       {price && (
         <p className="mt-5 text-3xl font-semibold tracking-tight">
           {price}
