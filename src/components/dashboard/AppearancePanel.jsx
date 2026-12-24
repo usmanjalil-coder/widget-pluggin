@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowDown, ArrowUpRight, ArrowUp, Check, ChevronDown, Eye, Plus } from "lucide-react";
+import { ArrowDown, ArrowUpRight, ArrowUp, Check, ChevronDown, Eye, Plus, X } from "lucide-react";
 import { Button, Card, Input, Label, Select, Switch } from "@/components/ui";
 import { RequiredIndicator } from "@/components/ui/label";
 import { SheetTrigger } from "@/components/ui/sheet";
@@ -14,7 +14,13 @@ import LogoPicker from "./LogoPicker";
 import BotSaveBar from "./BotSaveBar";
 import { PlanUpgradeHint } from "./PlanGate";
 import { HEX_COLOR, TEXT_LIMITS } from "@/lib/limits";
-import { DEFAULT_CONFIG } from "../../../widget/src/config.js";
+import {
+  DEFAULT_CONFIG,
+  MAX_TEASER_LENGTH,
+  MAX_TEASER_MESSAGES,
+  TEASER_DELAYS,
+  teaserMessages,
+} from "../../../widget/src/config.js";
 import { launcherIcons, normalizeLauncherIcon } from "../../../widget/src/launcher-icons.js";
 import { onPrimary } from "../../../widget/src/theme.js";
 import styles from "./Appearance.module.css";
@@ -39,6 +45,97 @@ function luminance(hex) {
 
 function FieldError({ message, id }) {
   return message ? <p id={id} className="text-xs text-destructive">{message}</p> : null;
+}
+
+function TeaserSettings({ draft, update, errors, onPreview }) {
+  const messages = teaserMessages(draft);
+  const enabled = draft.teaser?.enabled !== false;
+  const delay = draft.teaser?.delay ?? 3;
+
+  return (
+    <Card>
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <h3 id="teaser-heading" className="text-base font-semibold">Teaser messages</h3>
+          <p className="mt-1 text-[13px] text-muted-foreground">
+            Show rotating messages above the launcher before a visitor opens chat.
+          </p>
+        </div>
+        <Switch
+          aria-labelledby="teaser-heading"
+          checked={enabled}
+          onChange={(value) => update("teaser", "enabled", value)}
+        />
+      </div>
+      <FieldError message={errors["teaser.enabled"]} />
+      <fieldset disabled={!enabled} className="mt-4 min-w-0 space-y-4 border-t pt-4 disabled:opacity-60">
+        <div className="space-y-2">
+          <p className="text-sm font-medium">Messages ({messages.length} / {MAX_TEASER_MESSAGES})</p>
+          <FieldError message={errors["teaser.messages"]} />
+          {messages.map((message, index) => (
+            <div key={index} className="flex items-start gap-2">
+              <CharLimitInput
+                id={`teaser-message-${index}`}
+                aria-label={`Teaser message ${index + 1}`}
+                placeholder="Enter teaser message"
+                maxLength={MAX_TEASER_LENGTH}
+                value={message}
+                error={errors[`teaser.messages.${index}`]}
+                reserveCounterSpace={false}
+                className="min-w-0 flex-1"
+                onChange={(event) => update("teaser", "messages",
+                  messages.map((item, i) => i === index ? event.target.value : item))}
+              />
+              <Button
+                type="button"
+                size="icon-sm"
+                variant="secondary"
+                aria-label={`Remove teaser message ${index + 1}`}
+                onClick={() => update("teaser", "messages", messages.filter((_, i) => i !== index))}
+              >
+                <X aria-hidden="true" />
+              </Button>
+            </div>
+          ))}
+          <Button
+            type="button"
+            variant="secondary"
+            className="border-dashed"
+            disabled={messages.length >= MAX_TEASER_MESSAGES}
+            onClick={() => update("teaser", "messages", [...messages, ""])}
+          >
+            <Plus aria-hidden="true" /> Add message
+          </Button>
+        </div>
+        <div className="space-y-2" role="group" aria-labelledby="teaser-delay-label">
+          <p id="teaser-delay-label" className="text-sm font-medium">Delay before showing</p>
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            {TEASER_DELAYS.map((seconds) => (
+              <Button
+                key={seconds}
+                type="button"
+                size="sm"
+                variant={delay === seconds ? "primary" : "secondary"}
+                aria-pressed={delay === seconds}
+                onClick={() => update("teaser", "delay", seconds)}
+              >
+                {seconds === 0 ? "Immediate" : `${seconds} sec`}
+              </Button>
+            ))}
+          </div>
+          <FieldError message={errors["teaser.delay"]} />
+        </div>
+        <Button
+          type="button"
+          variant="secondary"
+          disabled={!messages.some((message) => message.trim())}
+          onClick={onPreview}
+        >
+          <Eye aria-hidden="true" /> Preview teaser
+        </Button>
+      </fieldset>
+    </Card>
+  );
 }
 
 function Colors({ theme, errors, update }) {
@@ -284,6 +381,7 @@ export default function AppearancePanel({
   appearanceErrors = {},
 }) {
   const errorSummaryRef = useRef(null);
+  const [teaserPreviewRequest, setTeaserPreviewRequest] = useState(0);
   const brandingLocked = !canRemoveBranding;
 
   const starterQuestions = draft?.texts?.starterQuestions ?? [];
@@ -408,10 +506,7 @@ export default function AppearancePanel({
           </div>
         )}
         <Card title="Branding" subtitle="Your public widget identity.">
-          <div className="grid gap-4 sm:grid-cols-2">
-            {textField("botName", "bot-name", "Bot name", true)}
-            {textField("launcherLabel", "launcher-label", "Launcher label")}
-          </div>
+          {textField("botName", "bot-name", "Bot name", true)}
           <div className="my-4 flex items-center justify-between gap-3 rounded-lg border bg-muted/60 p-3">
             <div>
               <Label id="show-badge-label" htmlFor="show-badge">Show powered by badge</Label>
@@ -447,6 +542,13 @@ export default function AppearancePanel({
         </Card>
 
         <Colors theme={draft.theme} update={updateDraftField} errors={appearanceErrors} />
+
+        <TeaserSettings
+          draft={draft}
+          errors={appearanceErrors}
+          update={updateDraftField}
+          onPreview={() => setTeaserPreviewRequest((request) => request + 1)}
+        />
 
         <Card title="Messages" subtitle="Text the bot sends to visitors.">
           <div className="space-y-4">
@@ -519,6 +621,7 @@ export default function AppearancePanel({
               ...current,
               launcher_icon: DEFAULT_CONFIG.launcher_icon,
               font_size: DEFAULT_CONFIG.font_size,
+              teaser: { enabled: null, messages: null, delay: null },
               theme: { ...current.theme, ...DEFAULT_CONFIG.theme, offsetX: 0, offsetY: 0 },
               texts: { ...current.texts, ...DEFAULT_CONFIG.texts },
             }));
@@ -527,7 +630,13 @@ export default function AppearancePanel({
         {settingsLink}
       </fieldset>
 
-      <AppearancePreview botId={selectedBotId} config={draft} forceBranding={brandingLocked} logoFile={logoFile}>
+      <AppearancePreview
+        botId={selectedBotId}
+        config={draft}
+        forceBranding={brandingLocked}
+        logoFile={logoFile}
+        teaserPreviewRequest={teaserPreviewRequest}
+      >
         <BotSaveBar
           dirty={dirty}
           saving={savingAppearance}

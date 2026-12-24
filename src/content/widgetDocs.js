@@ -84,6 +84,7 @@ export const widgetOverviewDoc = {
       "Auto theme follows your website’s theme and falls back to the visitor’s device setting. It updates when either changes. Light and Dark stay fixed. Branding stays visible on plans without branding removal.",
       "Working hours help the bot answer timing questions. The schedule does not turn off the widget.",
       "Use Appearance to choose a launcher icon independently of your bot logo. Message font size applies to messages and the input field. Choose Small (13 px), Medium (14 px), or Large (16 px).",
+      "Use Teaser messages in Appearance to display up to three short messages above the launcher. Choose a delay of 0, 3, 5, or 10 seconds. The messages rotate once, and dismissing the teaser hides it for the rest of the visit.",
     ],
   },
 };

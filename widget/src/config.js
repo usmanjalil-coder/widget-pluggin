@@ -37,6 +37,15 @@ const FONTS = {
   mono: "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace",
 };
 const text = (value, fallback, max) => (typeof value === "string" ? value.slice(0, max) : fallback);
+export const TEASER_DELAYS = [0, 3, 5, 10];
+export const MAX_TEASER_MESSAGES = 3;
+export const MAX_TEASER_LENGTH = 60;
+
+export function teaserMessages(config) {
+  return Array.isArray(config.teaser?.messages)
+    ? config.teaser.messages
+    : [config.texts?.launcherLabel].filter((label) => typeof label === "string" && label.trim());
+}
 function deepMerge(base, value) {
   const result = { ...base };
   Object.keys(value || {}).forEach((key) => {
@@ -52,6 +61,15 @@ export function normalizeWindowSize(value) {
 }
 function sanitizeConfig(raw, preview = false) {
   const config = deepMerge(DEFAULT_CONFIG, raw || {});
+  config.teaser = {
+    enabled: config.teaser?.enabled !== false,
+    delay: TEASER_DELAYS.includes(config.teaser?.delay) ? config.teaser.delay : 3,
+    messages: teaserMessages(config)
+      .slice(0, MAX_TEASER_MESSAGES)
+      .filter((message) => typeof message === "string")
+      .map((message) => Array.from(message.trim()).slice(0, MAX_TEASER_LENGTH).join(""))
+      .filter(Boolean),
+  };
   config.launcher_icon = normalizeLauncherIcon(config.launcher_icon);
   if (!["sm", "lg"].includes(config.font_size)) config.font_size = "md";
   config.theme.primaryColor = HEX_COLOR.test(config.theme.primaryColor)

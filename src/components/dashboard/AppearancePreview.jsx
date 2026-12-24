@@ -29,6 +29,7 @@ export default function AppearancePreview({
   mobileInline = false,
   compact = false,
   previewMessages = [],
+  teaserPreviewRequest = 0,
   children,
 }) {
   const desktopSlot = useRef(null);
@@ -40,6 +41,7 @@ export default function AppearancePreview({
   const widget = useRef(null);
   const latestConfig = useRef(config);
   const initialPreviewMessages = useRef(previewMessages);
+  const lastTeaserPreview = useRef(0);
   const attachMobileSlot = useCallback((node) => {
     mobileSlot.current = node;
     if (node && host.current) node.appendChild(host.current);
@@ -163,6 +165,17 @@ export default function AppearancePreview({
     const frame = requestAnimationFrame(() => widget.current?.update(effectiveConfig));
     return () => cancelAnimationFrame(frame);
   }, [effectiveConfig]);
+
+  useEffect(() => {
+    if (status !== "ready" || teaserPreviewRequest === lastTeaserPreview.current) return;
+    const frame = requestAnimationFrame(() => {
+      lastTeaserPreview.current = teaserPreviewRequest;
+      if (!onPage && window.matchMedia("(max-width: 1023px)").matches) setSheetOpen(true);
+      widget.current?.update(latestConfig.current);
+      widget.current?.replayTeaser();
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [onPage, status, teaserPreviewRequest]);
 
   const exitPage = useCallback(() => {
     setOnPage(false);
@@ -297,14 +310,14 @@ export default function AppearancePreview({
     </>
   );
 
-  function stage(slot, mobile = false) {
+  function stage(mobile = false) {
     return (
       <div className="relative isolate min-h-0 flex-1 overflow-hidden rounded-lg border bg-muted pt-3">
         <div
           className={`relative mx-auto h-full motion-safe:transition-[max-width] ${
             mobile ? "max-w-[390px]" : device === "mobile" ? "max-w-[min(300px,92%)]" : styles.desktopFrame
           }`}
-          ref={slot}
+          ref={mobile ? attachMobileSlot : desktopSlot}
         />
         {onPage && (
           <p className="absolute inset-0 grid place-items-center p-4 text-center text-sm text-muted-foreground">Preview is shown on the page</p>
@@ -345,7 +358,7 @@ export default function AppearancePreview({
             {controls}
           </div>
         </div>
-        {stage(desktopSlot)}
+        {stage()}
       </aside>
       {children}
       {onPage && createPortal(
@@ -375,7 +388,7 @@ export default function AppearancePreview({
             </SheetClose>
           </div>
         </div>
-        <div className="flex min-h-96 flex-1 flex-col">{stage(attachMobileSlot, true)}</div>
+        <div className="flex min-h-96 flex-1 flex-col">{stage(true)}</div>
       </SheetContent>
     </Sheet>
   );

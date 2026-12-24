@@ -5,6 +5,7 @@ import { streamChat } from "./chat.js";
 import { bindTheme } from "./theme.js";
 import { brand } from "../../src/lib/brand.js";
 import { renderChatMessage } from "../../src/lib/render-chat-message.js";
+const openedChats = new Set();
 const make = (tag, className, value) => {
   const el = document.createElement(tag);
   if (className) el.className = className;
@@ -35,6 +36,20 @@ function launcherIcon(config) {
   return presetIcon(config.launcher_icon, "cb-icon cb-icon-chat");
 }
 const botIcon = () => presetIcon("brand", "cb-bot-icon");
+function avatarImage(source, className = "cb-avatar", variant = "header") {
+  if (!source) {
+    const avatar = make("span", `${className} cb-default-avatar`);
+    avatar.append(botIcon());
+    return avatar;
+  }
+
+  const image = make("img", className);
+  image.src = source;
+  image.alt = "";
+  image.width = variant === "header" ? 36 : 24;
+  image.height = image.width;
+  return image;
+}
 const xIcon = (className = "cb-icon cb-icon-close") =>
   svg([{ d: "m7 7 10 10M17 7 7 17" }], className);
 const sendIcon = () => svg([{ d: "M22 2L11 13M22 2L15 22L11 13L2 9L22 2Z" }]);
@@ -77,14 +92,25 @@ function mountWidget({
   launcher.setAttribute("aria-label", `Open ${config.texts.botName} chat`);
   launcher.setAttribute("aria-expanded", "false");
   launcher.append(launcherIcon(config), xIcon());
-  if (config.texts.launcherLabel)
-    launchArea.append(make("span", "cb-launch-label", config.texts.launcherLabel));
   launchArea.append(launcher);
-  const teaser = make("div", "cb-teaser", config.texts.greetingMessage.slice(0, 140));
+  const teaser = make("div", "cb-teaser");
+  teaser.hidden = true;
+  const teaserOpen = make("button", "cb-teaser-open");
+  teaserOpen.type = "button";
+  const teaserHeader = make("span", "cb-teaser-header");
+  const teaserName = make("span", "cb-teaser-name");
+  const teaserPresence = make("span", "cb-online");
+  teaserHeader.append(teaserName, teaserPresence);
+  const teaserMessage = make("span", "cb-teaser-message");
+  const teaserDots = make("span", "cb-teaser-dots");
+  teaserDots.hidden = true;
+  teaserDots.setAttribute("aria-hidden", "true");
+  teaserDots.append(make("span", "cb-dot"), make("span", "cb-dot"), make("span", "cb-dot"));
+  teaserOpen.append(teaserHeader, teaserMessage, teaserDots);
   const teaserClose = make("button", "cb-teaser-close", "\xD7");
   teaserClose.type = "button";
-  teaserClose.setAttribute("aria-label", "Dismiss greeting");
-  teaser.append(teaserClose);
+  teaserClose.setAttribute("aria-label", "Dismiss teaser");
+  teaser.append(teaserOpen, teaserClose);
   launchArea.append(teaser);
   root.append(launchArea);
   shadow.append(root);
@@ -98,6 +124,71 @@ function mountWidget({
   let panel = null;
   const teaserKey = `cb-teaser-${botId}`;
   let teaserTimer = null;
+  let teaserDismissed = false;
+  let teaserAvatar = null;
+  let previewingTeaser = false;
+  let reducedMotion;
+  if (!preview) {
+    try { teaserDismissed = sessionStorage.getItem(teaserKey) === "dismissed"; } catch {}
+  }
+
+  function hideTeaser() {
+    clearTimeout(teaserTimer);
+    teaser.hidden = true;
+  }
+
+  function dismissTeaser() {
+    hideTeaser();
+    if (preview) return;
+    teaserDismissed = true;
+    try { sessionStorage.setItem(teaserKey, "dismissed"); } catch {}
+  }
+
+  function updateTeaserIdentity() {
+    teaserName.textContent = config.texts.botName;
+    const offline = !preview && config.is_online === false;
+    teaserPresence.classList.toggle("cb-offline-dot", offline);
+    teaserPresence.setAttribute("aria-label", offline ? "Offline" : "Online");
+    teaserPresence.setAttribute("role", "img");
+  }
+
+  function startTeaser() {
+    hideTeaser();
+    const { enabled, delay, messages } = config.teaser;
+    if (open || !enabled || !messages.length || teaserDismissed) return;
+    if (!preview && openedChats.has(botId)) return;
+    if (!teaserAvatar) {
+      teaserAvatar = avatarImage(config.texts.avatarUrl, "cb-teaser-avatar", "reply");
+      teaserHeader.prepend(teaserAvatar);
+    }
+    let index = 0;
+    function showMessage() {
+      teaserDots.hidden = true;
+      teaserMessage.hidden = false;
+      teaserMessage.textContent = messages[index];
+      teaserOpen.setAttribute("aria-label", `Open ${config.texts.botName} chat. ${messages[index]}`);
+      teaserMessage.classList.remove("cb-teaser-enter");
+      if (++index < messages.length) teaserTimer = setTimeout(advance, 4200);
+    }
+    function advance() {
+      if (reducedMotion.matches || teaser.contains(shadow.activeElement)) {
+        showMessage();
+        return;
+      }
+      teaserMessage.hidden = true;
+      teaserDots.hidden = false;
+      teaserTimer = setTimeout(showMessage, 400);
+    }
+    function reveal() {
+      reducedMotion ??= window.matchMedia("(prefers-reduced-motion: reduce)");
+      teaser.hidden = false;
+      showMessage();
+    }
+    if (preview || delay === 0) reveal();
+    else teaserTimer = setTimeout(reveal, delay * 1000);
+  }
+
+  updateTeaserIdentity();
   const ensurePanel = () => {
     if (!panel) panel = createPanel(config);
     return panel;
@@ -111,22 +202,27 @@ function mountWidget({
       // An embedded widget must never interrupt the host page.
     }
   };
-  if (!storage.getItem(teaserKey))
-    teaserTimer = setTimeout(() => {
-      if (!destroyed && !open) teaser.classList.add("cb-visible");
-    }, 3000);
   teaserClose.addEventListener("click", () => {
-    teaser.classList.remove("cb-visible");
-    storage.setItem(teaserKey, "seen");
+    previewingTeaser = false;
+    dismissTeaser();
+    launcher.focus();
   });
+  teaserOpen.addEventListener("click", () => setOpen(true));
   launcher.addEventListener("click", () => setOpen(!open));
   if (defaultOpen) setOpen(true);
+  else if (!preview) startTeaser();
   return {
     setPreviewDevice(device) {
       if (preview) host.classList.toggle("cb-mobile-preview", device === "mobile");
     },
     open: () => setOpen(true),
     close: () => setOpen(false),
+    replayTeaser() {
+      if (!preview || destroyed) return;
+      setOpen(false);
+      previewingTeaser = true;
+      startTeaser();
+    },
     resetChat() {
       if (!destroyed) ensurePanel().resetChat();
     },
@@ -135,23 +231,31 @@ function mountWidget({
       if (nextConfig.launcher_icon !== config.launcher_icon) {
         launcher.firstElementChild.replaceWith(launcherIcon(nextConfig));
       }
+      const before = config;
       config = nextConfig;
       theme.update(config);
-      if (panel) panel.update(nextConfig);
-      else {
-        root.classList.toggle("cb-left", config.theme.position === "left");
-        root.classList.toggle("cb-right", config.theme.position === "right");
-        launcher.setAttribute("aria-label", `Open ${config.texts.botName} chat`);
-        launchArea.querySelector(".cb-launch-label")?.remove();
-        if (config.texts.launcherLabel)
-          launchArea.prepend(make("span", "cb-launch-label", config.texts.launcherLabel));
-        teaser.firstChild.textContent = config.texts.greetingMessage.slice(0, 140);
+      root.classList.toggle("cb-left", config.theme.position === "left");
+      root.classList.toggle("cb-right", config.theme.position === "right");
+      launcher.setAttribute("aria-label", `${open ? "Close" : "Open"} ${config.texts.botName} chat`);
+      updateTeaserIdentity();
+      if (teaserAvatar && before.texts.avatarUrl !== config.texts.avatarUrl) {
+        const nextAvatar = avatarImage(config.texts.avatarUrl, "cb-teaser-avatar", "reply");
+        teaserAvatar.replaceWith(nextAvatar);
+        teaserAvatar = nextAvatar;
       }
+      if ((!preview || previewingTeaser) && (
+        before.texts.botName !== config.texts.botName ||
+        before.teaser.enabled !== config.teaser.enabled ||
+        before.teaser.delay !== config.teaser.delay ||
+        before.teaser.messages.length !== config.teaser.messages.length ||
+        before.teaser.messages.some((message, index) => message !== config.teaser.messages[index])
+      )) startTeaser();
+      if (panel) panel.update(nextConfig);
     },
     destroy() {
       if (destroyed) return;
       destroyed = true;
-      clearTimeout(teaserTimer);
+      hideTeaser();
       theme.destroy();
       panel?.destroy();
       host.remove();
@@ -166,20 +270,6 @@ function mountWidget({
     const isOffline = () => !preview && config.is_online === false;
     let offline = isOffline();
     const header = make("header", "cb-header");
-    const avatarImage = (source, className = "cb-avatar", variant = "header") => {
-      if (!source) {
-        const avatar = make("span", `${className} cb-default-avatar`);
-        avatar.append(botIcon());
-        return avatar;
-      }
-
-      const image = make("img", className);
-      image.src = source;
-      image.alt = "";
-      image.width = variant === "header" ? 36 : 24;
-      image.height = image.width;
-      return image;
-    };
     let avatar = avatarImage(config.texts.avatarUrl);
     const copy = make("div", "cb-head-copy");
     const title = make("div", "cb-title", config.texts.botName);
@@ -280,7 +370,6 @@ function mountWidget({
     };
     const history = [];
     const testHistory = [];
-    const teaserKey = `cb-teaser-${botId}`;
     let scrollFrame = null;
     const scroll = () => {
       if (scrollFrame !== null) return;
@@ -370,12 +459,12 @@ function mountWidget({
       open = value;
       win.classList.toggle("cb-open", value);
       launcher.classList.toggle("cb-active", value);
-      launchArea.classList.toggle("cb-open-state", value);
       launcher.setAttribute("aria-label", `${value ? "Close" : "Open"} ${config.texts.botName} chat`);
       launcher.setAttribute("aria-expanded", String(value));
       if (value) {
-        teaser.classList.remove("cb-visible");
-        storage.setItem(teaserKey, "seen");
+        previewingTeaser = false;
+        if (!preview) openedChats.add(botId);
+        hideTeaser();
         if (!preview)
           setTimeout(() => {
             if (!destroyed && open) {
@@ -612,7 +701,10 @@ function mountWidget({
       const lastMessage = message.trim();
       hideChips();
       if (retryNotice) retryNotice.remove();
-      else addMessage("user", lastMessage);
+      else {
+        dismissTeaser();
+        addMessage("user", lastMessage);
+      }
       input.value = "";
       autoGrow();
       sending = true;
@@ -858,9 +950,6 @@ function mountWidget({
         promptLimit = config.limits.conversationPrompts;
         limitReached = promptsUsed >= promptLimit;
         renderUsage();
-        root.classList.toggle("cb-left", config.theme.position === "left");
-        root.classList.toggle("cb-right", config.theme.position === "right");
-        launcher.setAttribute("aria-label", `${open ? "Close" : "Open"} ${config.texts.botName} chat`);
         win.setAttribute("aria-label", `${config.texts.botName} chat`);
         title.textContent = config.texts.botName;
         const nextAvatar = avatarImage(config.texts.avatarUrl);
@@ -869,10 +958,6 @@ function mountWidget({
         root.querySelectorAll(".cb-message-avatar").forEach((node) => {
           node.replaceWith(botAvatar());
         });
-        launchArea.querySelector(".cb-launch-label")?.remove();
-        if (config.texts.launcherLabel)
-          launchArea.prepend(make("span", "cb-launch-label", config.texts.launcherLabel));
-        teaser.firstChild.textContent = config.texts.greetingMessage.slice(0, 140);
         input.placeholder = config.texts.inputPlaceholder;
         autoGrow();
         input.setAttribute("aria-label", config.texts.inputPlaceholder);

@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 import { WIDGET_SCRIPT_URL } from "@/lib/widget-url";
+import { WIDGET_VERSION } from "../../../widget/src/version.js";
 
 const DEMO_BOT_ID = (process.env.NEXT_PUBLIC_DEMO_BOT_ID || "").trim();
 
@@ -26,10 +27,12 @@ export default function DemoWidgetScript() {
     const ended = new Promise((resolve) => { release = resolve; });
     lifecycle = lifecycle.catch(() => {}).then(async () => {
       if (cancelled) return;
-      if (!window.ChatbotWidget?.init) {
+      if (!window.ChatbotWidget?.init || window.ChatbotWidget.version !== WIDGET_VERSION) {
         await new Promise((resolve, reject) => {
           const script = document.createElement("script");
-          script.src = WIDGET_SCRIPT_URL;
+          const url = new URL(WIDGET_SCRIPT_URL, window.location.origin);
+          url.searchParams.set("v", WIDGET_VERSION);
+          script.src = url.href;
           script.onload = () => { script.remove(); resolve(); };
           script.onerror = () => { script.remove(); reject(new Error("Widget unavailable")); };
           document.head.append(script);
