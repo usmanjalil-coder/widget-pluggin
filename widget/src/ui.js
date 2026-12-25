@@ -454,6 +454,63 @@ function mountWidget({
       messages.append(notice);
       scroll();
     };
+    let stopMobileViewport = () => {};
+    const startMobileViewport = () => {
+      if (preview) return;
+      const viewport = window.visualViewport;
+      const phone = window.matchMedia("(max-width: 480px)");
+      let restorePage;
+      const unlock = () => {
+        restorePage?.();
+        restorePage = null;
+        launcher.hidden = false;
+        win.style.removeProperty("--cb-viewport-height");
+        win.style.removeProperty("--cb-viewport-top");
+      };
+      const update = () => {
+        if (!phone.matches) {
+          unlock();
+          return;
+        }
+        if (!restorePage) {
+          const x = window.scrollX;
+          const y = window.scrollY;
+          const body = document.body;
+          const properties = ["position", "top", "left", "width", "overflow"];
+          const previous = properties.map((name) => [
+            name, body.style.getPropertyValue(name), body.style.getPropertyPriority(name),
+          ]);
+          body.style.setProperty("position", "fixed", "important");
+          body.style.setProperty("top", `-${y}px`, "important");
+          body.style.setProperty("left", `-${x}px`, "important");
+          body.style.setProperty("width", "100%", "important");
+          body.style.setProperty("overflow", "hidden", "important");
+          restorePage = () => {
+            previous.forEach(([name, value, priority]) => {
+              if (value) body.style.setProperty(name, value, priority);
+              else body.style.removeProperty(name);
+            });
+            window.scrollTo({ left: x, top: y, behavior: "instant" });
+          };
+        }
+        launcher.hidden = true;
+        win.style.setProperty("--cb-viewport-height", viewport ? `${viewport.height}px` : "100dvh");
+        win.style.setProperty("--cb-viewport-top", `${viewport?.offsetTop ?? 0}px`);
+        scroll();
+      };
+      viewport?.addEventListener("resize", update);
+      viewport?.addEventListener("scroll", update);
+      window.addEventListener("resize", update);
+      phone.addEventListener("change", update);
+      stopMobileViewport = () => {
+        viewport?.removeEventListener("resize", update);
+        viewport?.removeEventListener("scroll", update);
+        window.removeEventListener("resize", update);
+        phone.removeEventListener("change", update);
+        unlock();
+      };
+      update();
+    };
     const setPanelOpen = (value) => {
       if (destroyed || open === value) return;
       open = value;
@@ -462,6 +519,7 @@ function mountWidget({
       launcher.setAttribute("aria-label", `${value ? "Close" : "Open"} ${config.texts.botName} chat`);
       launcher.setAttribute("aria-expanded", String(value));
       if (value) {
+        startMobileViewport();
         previewingTeaser = false;
         if (!preview) openedChats.add(botId);
         hideTeaser();
@@ -469,10 +527,14 @@ function mountWidget({
           setTimeout(() => {
             if (!destroyed && open) {
               const leadField = messages.querySelector("form.cb-form .cb-field input, form.cb-form textarea");
-              (leadField || (input.disabled ? close : input)).focus();
+              (leadField || (input.disabled ? close : input)).focus({ preventScroll: true });
             }
           }, 210);
-      } else launcher.focus();
+      } else {
+        shadow.activeElement?.blur();
+        stopMobileViewport();
+        launcher.focus({ preventScroll: true });
+      }
       onOpenChange?.(value);
     };
     const renderChips = () => {
@@ -929,6 +991,7 @@ function mountWidget({
     }
     const widget = {
       destroy() {
+        stopMobileViewport();
         generation += 1;
         if (scrollFrame !== null) cancelAnimationFrame(scrollFrame);
         activeRequest?.abort();

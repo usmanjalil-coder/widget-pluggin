@@ -817,7 +817,10 @@ input:focus-visible, textarea:not(.cb-input):focus-visible, a:focus-visible { ou
 }
 @media (max-width: 480px) {
   .cb-fixed .cb-teaser { --cb-teaser-width: 236px; }
-  .cb-fixed .cb-window { position: fixed; left: 8px; right: 8px; top: max(8px, env(safe-area-inset-top)); bottom: auto; width: auto; height: calc(100dvh - 16px - env(safe-area-inset-top)); max-height: 640px; }
+  .cb-fixed .cb-window { position: fixed; left: 0; right: 0; top: var(--cb-viewport-top, 0px); bottom: auto; width: 100%; height: var(--cb-viewport-height, 100dvh); max-height: none; border: 0; border-radius: 0; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); box-sizing: border-box; transform: none; }
+  .cb-fixed .cb-input { font-size: 16px; }
+  .cb-fixed .cb-messages { overscroll-behavior: contain; }
+  .cb-fixed .cb-launcher[hidden] { display: none; }
   .cb-form input, .cb-form textarea { min-height: 44px; font-size: 16px; }
   .cb-form button { min-height: 44px; }
   .cb-window { padding-bottom: env(safe-area-inset-bottom); }
