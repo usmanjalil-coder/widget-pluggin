@@ -673,6 +673,7 @@ button {
   background: var(--cb-bg);
   box-shadow: 0 4px 14px rgba(15, 23, 42, .14);
 }
+.cb-appointment { align-self: flex-start; flex: none; }
 .cb-form {
   display: flex;
   flex: none;

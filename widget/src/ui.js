@@ -586,8 +586,21 @@ function mountWidget({
         scroll();
         return;
       }
-      if (messages.querySelector("form.cb-form")) return;
+      if (messages.querySelector("form.cb-form, .cb-appointment")) return;
       const form = make("form", "cb-form");
+      const offer = offlineSubmission ? null : make("button", "cb-chip cb-appointment", "Request appointment");
+      if (offer) {
+        offer.type = "button";
+        offer.addEventListener("click", () => {
+          if (alreadySubmitted()) {
+            offer.replaceWith(submittedNotice());
+            return;
+          }
+          offer.replaceWith(form);
+          form.querySelector(".cb-field input, .cb-field textarea")?.focus();
+          scroll();
+        });
+      }
       const honeypot = offlineSubmission ? make("input") : null;
       if (honeypot) {
         form.dataset.offline = "";
@@ -606,8 +619,13 @@ function mountWidget({
       dismissForm.setAttribute("aria-label", "Close form");
       dismissForm.append(xIcon("cb-icon cb-close-icon"));
       dismissForm.addEventListener("click", () => {
-        form.remove();
-        (input.disabled ? close : input).focus({ preventScroll: true });
+        if (offer) {
+          form.replaceWith(offer);
+          offer.focus({ preventScroll: true });
+        } else {
+          form.remove();
+          close.focus({ preventScroll: true });
+        }
         scroll();
       });
       formHeader.append(make("p", "cb-form-title", submitLabel), dismissForm);
@@ -708,6 +726,7 @@ function mountWidget({
           form.querySelector('[aria-invalid="true"]')?.focus();
           return;
         }
+        dismissForm.disabled = true;
         submit.disabled = true;
         submit.textContent = "Submitting…";
         form.setAttribute("aria-busy", "true");
@@ -762,10 +781,11 @@ function mountWidget({
         } finally {
           form.removeAttribute("aria-busy");
           submit.textContent = submitLabel;
+          dismissForm.disabled = false;
           submit.disabled = false;
         }
       });
-      messages.append(form);
+      messages.append(offer || form);
       if (open && offlineSubmission) form.querySelector(".cb-field input, .cb-field textarea")?.focus();
       scroll();
     };
@@ -782,7 +802,7 @@ function mountWidget({
       const requestGeneration = generation;
       const requestController = new AbortController();
       activeRequest = requestController;
-      messages.querySelector("form.cb-form")?.remove();
+      messages.querySelector("form.cb-form, .cb-appointment")?.remove();
       const lastMessage = message.trim();
       hideChips();
       if (retryNotice) retryNotice.remove();
@@ -808,7 +828,7 @@ function mountWidget({
             if (!preview && !destroyed && requestGeneration === generation) {
               if (id !== currentConversationId()) {
                 storage.removeItem(submittedLeadKey);
-                messages.querySelector("form.cb-form")?.remove();
+                messages.querySelector("form.cb-form, .cb-appointment")?.remove();
               }
               storage.setItem(`cb-conversation-${botId}`, id);
             }
@@ -936,6 +956,7 @@ function mountWidget({
       renderPresence();
       const form = messages.querySelector("form.cb-form");
       if (offline) {
+        messages.querySelector(".cb-appointment")?.remove();
         if (form && !("offline" in form.dataset)) form.remove();
         if (!offlineLeadSubmitted) renderLeadForm({ fields: config.lead_fields }, true);
       } else if (form && "offline" in form.dataset) {
