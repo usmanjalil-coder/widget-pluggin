@@ -683,6 +683,22 @@ button {
   border-radius: 12px;
   background: var(--cb-bg);
 }
+.cb-form-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.cb-form-close {
+  display: grid;
+  place-items: center;
+  flex: 0 0 36px;
+  height: 36px;
+  border: 1px solid var(--cb-outline);
+  border-radius: 50%;
+  background: var(--cb-surface);
+  color: var(--cb-text);
+}
 .cb-form-title {
   margin: 0;
   font-size: 14px;
@@ -722,7 +738,7 @@ button {
   border-color: var(--cb-primary);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--cb-primary) 16%, transparent);
 }
-.cb-form button {
+.cb-form-submit {
   width: 100%;
   min-height: 40px;
   padding: 8px 12px;
@@ -829,7 +845,7 @@ input:focus-visible, textarea:not(.cb-input):focus-visible, a:focus-visible { ou
   .cb-fixed .cb-messages { overscroll-behavior: contain; }
   .cb-fixed .cb-launcher[hidden] { display: none; }
   .cb-form input, .cb-form textarea { min-height: 44px; font-size: 16px; }
-  .cb-form button { min-height: 44px; }
+  .cb-form-submit { min-height: 44px; }
   .cb-window { padding-bottom: env(safe-area-inset-bottom); }
   .cb-chips { flex-wrap: nowrap; overflow-x: auto; }
   .cb-chip { flex: none; }
@@ -838,7 +854,7 @@ input:focus-visible, textarea:not(.cb-input):focus-visible, a:focus-visible { ou
   .cb-preview .cb-teaser { --cb-teaser-width: 236px; }
   .cb-preview:is(.cb-left, .cb-right) .cb-window { left: 8px; right: 8px; top: 8px; width: auto; height: calc(100% - 16px); max-height: 640px; }
   .cb-form input, .cb-form textarea { min-height: 44px; font-size: 16px; }
-  .cb-form button { min-height: 44px; }
+  .cb-form-submit { min-height: 44px; }
   .cb-chips { flex-wrap: nowrap; overflow-x: auto; }
   .cb-chip { flex: none; }
 }

@@ -600,7 +600,18 @@ function mountWidget({
       form.noValidate = true;
       const booking = !offline && payload.fields.some((field) => field.type === "date" || (field.name || field.id) === "preferred_time");
       const submitLabel = payload.submitLabel || (booking ? "Request appointment" : "Send message");
-      form.append(make("p", "cb-form-title", submitLabel));
+      const formHeader = make("div", "cb-form-header");
+      const dismissForm = make("button", "cb-form-close");
+      dismissForm.type = "button";
+      dismissForm.setAttribute("aria-label", "Close form");
+      dismissForm.append(xIcon("cb-icon cb-close-icon"));
+      dismissForm.addEventListener("click", () => {
+        form.remove();
+        (input.disabled ? close : input).focus({ preventScroll: true });
+        scroll();
+      });
+      formHeader.append(make("p", "cb-form-title", submitLabel), dismissForm);
+      form.append(formHeader);
       if (offline) form.append(make("p", "cb-form-intro", "Leave your details and we will get back to you."));
       const error = make("p", "cb-form-error");
       error.hidden = true;
@@ -755,8 +766,7 @@ function mountWidget({
         }
       });
       messages.append(form);
-      chatFooter.hidden = true;
-      if (open) form.querySelector(".cb-field input, .cb-field textarea")?.focus();
+      if (open && offlineSubmission) form.querySelector(".cb-field input, .cb-field textarea")?.focus();
       scroll();
     };
     const sendMessage = async (message, retryNotice) => {
@@ -772,6 +782,7 @@ function mountWidget({
       const requestGeneration = generation;
       const requestController = new AbortController();
       activeRequest = requestController;
+      messages.querySelector("form.cb-form")?.remove();
       const lastMessage = message.trim();
       hideChips();
       if (retryNotice) retryNotice.remove();
@@ -930,7 +941,7 @@ function mountWidget({
       } else if (form && "offline" in form.dataset) {
         form.remove();
       }
-      chatFooter.hidden = offline || Boolean(messages.querySelector("form.cb-form"));
+      chatFooter.hidden = offline;
       input.disabled = offline || limitReached;
       input.setAttribute("aria-disabled", String(input.disabled));
       input.placeholder = offline ? "Chat is currently offline..." : config.texts.inputPlaceholder;
