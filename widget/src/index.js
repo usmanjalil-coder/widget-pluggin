@@ -1,6 +1,5 @@
 import { current } from "./script.js";
-import { deepMerge, loadConfig, sanitizeConfig, scriptOverrides } from "./config.js";
-import { mountWidget } from "./ui.js";
+import { initializeWidget } from "./initialization.js";
 import { WIDGET_VERSION } from "./version.js";
 import brandBadgeIconUrl from "../../public/brand/tellvira-widget-15.png";
 
@@ -25,37 +24,10 @@ function bootstrap() {
       if (instances.has(key)) return await instances.get(key);
       // Reserve before any asynchronous work starts.
       pending = Promise.resolve().then(async () => {
-        const apiBase = options.apiBase || script?.dataset.apiBase
-          || process.env.NEXT_PUBLIC_API_BASE_URL;
-        const raw = options.config || await loadConfig(apiBase, botId);
-        let config = sanitizeConfig(deepMerge(raw, scriptOverrides(script)), Boolean(options.preview));
         await waitForBody();
-        const mounted = mountWidget({
-          container: options.container,
-          botId,
-          apiBase,
-          brandBadgeIconUrl,
-          getAuthToken: options.getAuthToken,
-          config,
-          defaultOpen: options.open ?? options.defaultOpen ?? false,
-          onOpenChange: options.onOpenChange,
-          preview: options.preview,
-          previewMessages: options.previewMessages,
+        return initializeWidget(options, brandBadgeIconUrl, () => {
+          if (instances.get(key) === pending) instances.delete(key);
         });
-        return {
-          update(partial) {
-            config = sanitizeConfig(deepMerge(deepMerge(config, partial), scriptOverrides(script)), Boolean(options.preview));
-            mounted.update(config);
-          },
-          open: () => mounted.open(),
-          close: () => mounted.close(),
-          resetChat: () => mounted.resetChat(),
-          setPreviewDevice: (device) => mounted.setPreviewDevice(device),
-          destroy() {
-            mounted.destroy();
-            if (instances.get(key) === pending) instances.delete(key);
-          },
-        };
       });
       instances.set(key, pending);
       return await pending;
