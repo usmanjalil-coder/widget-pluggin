@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+import NavigationProgress from "@/components/NavigationProgress";
 import { siteTheme, siteBrowserColors } from "@/config/theme";
 import "./globals.css";
 import { brand } from "@/lib/brand";
@@ -45,7 +47,10 @@ export default function RootLayout({ children }) {
         <script dangerouslySetInnerHTML={{ __html: authAppearanceScript }} />
       </head>
       <body className="min-h-full bg-background text-foreground">
-        <ThemeProvider>{children}</ThemeProvider>
+        <ThemeProvider>
+          <Suspense fallback={null}><NavigationProgress /></Suspense>
+          {children}
+        </ThemeProvider>
       </body>
     </html>
   );

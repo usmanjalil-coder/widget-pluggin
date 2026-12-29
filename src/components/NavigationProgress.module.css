@@ -1,0 +1,35 @@
+.bar {
+  position: fixed;
+  inset: 0 0 auto;
+  height: 3px;
+  z-index: 100;
+  pointer-events: none;
+  background: var(--primary);
+  transform: scaleX(0);
+  transform-origin: left;
+  opacity: 0;
+}
+
+.bar[data-state="loading"] {
+  opacity: 1;
+  animation: advance 12s cubic-bezier(0.1, 0.8, 0.2, 1) forwards;
+}
+
+.bar[data-state="complete"] {
+  transform: scaleX(1);
+  opacity: 0;
+  transition: transform 120ms ease-out, opacity 180ms ease-out;
+}
+
+@keyframes advance {
+  from { transform: scaleX(0.08); }
+  to { transform: scaleX(0.9); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bar[data-state="loading"] {
+    animation: none;
+    transform: scaleX(0.75);
+  }
+  .bar[data-state="complete"] { transition: none; }
+}
