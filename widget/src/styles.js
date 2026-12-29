@@ -734,6 +734,13 @@ button {
   line-height: 20px;
   font-weight: 600;
 }
+.cb-config-loading {
+  padding: 6px 10px;
+  border-radius: 12px;
+  background: var(--cb-bg);
+  color: var(--cb-text);
+  font-size: 12px;
+}
 .cb-retry {
   display: grid;
   place-items: center;

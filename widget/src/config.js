@@ -135,25 +135,64 @@ function scriptOverrides(script) {
   if (script.dataset.botName !== void 0) texts.botName = script.dataset.botName;
   return { theme, texts };
 }
-async function loadConfig(apiBase, botId) {
+async function fetchConfig(apiBase, botId, signal) {
   const resolveLogo = (config) => ({
     ...config,
     texts: { ...config.texts, avatarUrl: getAvatarUrl(config.texts?.avatarUrl, apiBase) },
   });
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 5000);
+  signal?.throwIfAborted();
+  const abort = () => controller.abort();
+  signal?.addEventListener("abort", abort, { once: true });
+  const timeout = setTimeout(abort, 5000);
   let config;
   try {
     const response = await fetch(
       `${apiBase.replace(/\/$/, "")}/api/v1/widget/config/${encodeURIComponent(botId)}`,
       { cache: "no-cache", headers: { Accept: "application/json" }, signal: controller.signal },
     );
-    if (!response.ok) throw new Error("Configuration unavailable");
+    if (!response.ok) {
+      const error = new Error("Configuration unavailable");
+      error.status = response.status;
+      const header = response.headers.get("Retry-After");
+      if (header !== null) {
+        const seconds = Number(header);
+        const delay = Number.isFinite(seconds) ? seconds * 1000 : Date.parse(header) - Date.now();
+        if (Number.isFinite(delay)) error.retryAfter = Math.max(0, delay);
+      }
+      throw error;
+    }
     const payload = await response.json();
     config = payload.data || payload;
   } finally {
     clearTimeout(timeout);
+    signal?.removeEventListener("abort", abort);
   }
   return resolveLogo(config);
+}
+async function loadConfig(apiBase, botId, signal) {
+  const delays = [1000, 3000, 8000];
+  for (let attempt = 0; ; attempt += 1) {
+    signal?.throwIfAborted();
+    try {
+      return await fetchConfig(apiBase, botId, signal);
+    } catch (error) {
+      signal?.throwIfAborted();
+      const transient = error instanceof TypeError || error.name === "AbortError"
+        || error.status === 429 || error.status >= 500;
+      if (!transient || attempt === delays.length) throw error;
+      await new Promise((resolve, reject) => {
+        const abort = () => {
+          clearTimeout(timer);
+          reject(signal.reason);
+        };
+        const timer = setTimeout(() => {
+          signal?.removeEventListener("abort", abort);
+          resolve();
+        }, Math.min(error.retryAfter ?? delays[attempt], 2147483647));
+        signal?.addEventListener("abort", abort, { once: true });
+      });
+    }
+  }
 }
 export { DEFAULT_CONFIG, deepMerge, loadConfig, sanitizeConfig, scriptOverrides };

@@ -71,6 +71,7 @@ function mountWidget({
   config: initialConfig,
   defaultOpen,
   onOpenChange,
+  beforeOpen,
   preview = false,
   previewMessages = [],
 }) {
@@ -195,6 +196,7 @@ function mountWidget({
   };
   const setOpen = (value) => {
     if (destroyed) return;
+    if (value && beforeOpen && !beforeOpen()) return;
     try {
       if (value) ensurePanel();
       panel?.setOpen(value);
@@ -212,6 +214,16 @@ function mountWidget({
   if (defaultOpen) setOpen(true);
   else if (!preview) startTeaser();
   return {
+    setLoading(loading) {
+      launcher.setAttribute("aria-busy", String(loading));
+      let notice = launchArea.querySelector(".cb-config-loading");
+      if (loading && !notice) {
+        notice = make("span", "cb-config-loading", "Loading chat…");
+        notice.setAttribute("role", "status");
+        launchArea.prepend(notice);
+      }
+      if (!loading) notice?.remove();
+    },
     setPreviewDevice(device) {
       if (preview) host.classList.toggle("cb-mobile-preview", device === "mobile");
     },
